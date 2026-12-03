@@ -4,6 +4,8 @@ Ontology Platform 是一个在本机运行的本体建模平台。你可以把�
 
 仓库自带一个入厂物流示例。从一条车门线束的要货明细，可以查到司机提货签到晚了 32 分钟，并核对原始打卡记录。示例包含本体定义、资产挂接、业务函数和可重建的模拟数仓。[运行入厂物流示例](examples/inbound-logistics/README.md#创建独立档案)
 
+![入厂物流类型图。18 个对象类型排成五列，21 条链接连接要货、运输、现场作业和签收等环节。](docs/images/inbound-type-graph.jpg)
+
 ## 启动平台
 
 需要 Python 3.12、uv、Node.js 24 和 npm 11。在仓库根目录运行以下命令。
@@ -23,6 +25,21 @@ uv run --frozen --python 3.12 python -B dev.py
 2. 登记 DuckDB 数据源，把对象主键、属性以及关系的外键或关联表映射到资产。可以直接读取来源，也可以构建物化索引。
 3. 发布消费范围，选择允许读取的对象、属性、关系和函数。「接入 Agent → 接口文档」可以用消费令牌查看当前范围开放的 MCP 工具。
 4. 需要网页问答时，安装配套仓库 `ontology-agent`。管理员在「接入 Agent → 问答模型」配置自己的模型服务和凭证。业务人员在「Ontology Agent」里提问，点回答里的引用即可核对来源系统和原始记录号。[接入说明](docs/接口与MCP.md#业务问答)
+
+<details>
+<summary>查看要货明细怎样挂接到数仓字段</summary>
+
+要货明细号取自 `inbound.dwd_inbound_request_line.request_line_id`，作为对象主键。要货数量取自同一行的 `requested_quantity`。
+
+![字段映射页面。要货明细号标为主键，右侧列出要货单号、行号和要货数量各自对应的源字段。](docs/images/inbound-field-mapping.jpg)
+
+</details>
+
+### 平台与 Agent 如何协作
+
+网页问答入口在平台。平台按已发布的消费范围开放对象、关系和函数查询。Agent 通过只读 MCP 调用这些工具，把回答中的引用指向本轮查询返回的具体记录。
+
+![平台负责本体建模、资产挂接和发布授权。基于 Pi Agent Core 的 Agent 通过只读 MCP 定位对象、调用工具并核验凭证。](docs/images/platform-agent-overview.webp)
 
 ## 数据存放位置
 
