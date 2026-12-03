@@ -57,7 +57,8 @@ function editLayout(
 }
 
 test('关系弧线绕过第三张卡片，点击区域沿用同一条路径', async ({ page }, testInfo) => {
-  const model = await publishLibrary(page, testInfo.project.name === 'desktop' ? 'CurveD' : 'CurveC');
+  const suffix = testInfo.project.name === 'desktop' ? 'CurveD' : 'CurveC';
+  const model = await publishLibrary(page, suffix);
   await editLayout(page, 'workspace', {
     positions: {
       [model.branch]: { x: 0, y: 0 },
@@ -83,6 +84,28 @@ test('关系弧线绕过第三张卡片，点击区域沿用同一条路径', as
     return false;
   });
   expect(crossesShelf).toBe(false);
+
+  await editLayout(page, 'workspace', { positions: { [model.book]: { x: 296, y: 0 } } });
+  await page.goto('/p/workspace/graph?group=Collection' + suffix);
+  await expect(path).toHaveAttribute('d', 'M 184,44 L 296,44');
+  const label = page.locator(`.relation-label[data-edge="${model.link}"]`);
+  const coversBadge = await label.evaluate(el => {
+    const box = el.getBoundingClientRect();
+    return [...document.querySelectorAll(`.relation-cardinality[data-edge="${el.getAttribute('data-edge')}"]`)].some(
+      mark => {
+        const badge = mark.getBoundingClientRect();
+        return box.left < badge.right && box.right > badge.left && box.top < badge.bottom && box.bottom > badge.top;
+      },
+    );
+  });
+  expect(coversBadge).toBe(false);
+
+  await editLayout(page, 'workspace', {
+    positions: { [model.book]: { x: 336, y: 176 } },
+    edgePorts: { [model.link]: { source: 'r', target: 't' } },
+  });
+  await page.reload();
+  await expect(path).toHaveAttribute('d', /^[^Q]+Q[^Q]+$/);
 });
 
 test('图上拖线记住指定端口，同端口的平行关系各有路径', async ({ page }, testInfo) => {

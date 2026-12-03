@@ -207,7 +207,23 @@ function caption(points: Point[], width: number, occupied: Box[]) {
     }
     walked += length;
   }
-  return best;
+  if (best) return best;
+
+  // On a short link the endpoint badges can fill the entire gap. Keep the line
+  // direct and put its caption alongside a clear segment.
+  for (const [a, b] of lines.sort(([p, q], [r, s]) => distance(r, s) - distance(p, q))) {
+    if (distance(a, b) < 24) continue;
+    const horizontal = Math.abs(a.y - b.y) < 1;
+    if (!horizontal && Math.abs(a.x - b.x) > 1) continue;
+    const x = (a.x + b.x) / 2,
+      y = (a.y + b.y) / 2;
+    for (const side of [-1, 1]) {
+      const point = horizontal ? { x, y: y + side * 22 } : { x: x + side * (width / 2 + 10), y };
+      const box = boxAt(point, width);
+      if (!occupied.some(other => overlaps(box, other))) return point;
+    }
+  }
+  return undefined;
 }
 function simplify(points: Point[]) {
   return points.filter(
@@ -221,8 +237,17 @@ function simplify(points: Point[]) {
   );
 }
 
-// 把斜线换成横平竖直的折线。优先在两端中间转折，其次单拐；都会压到卡片时保留原线。
-function orthogonal(points: Point[], boxes: Box[]) {
+function orthogonal(points: Point[], boxes: Box[], start?: Port, end?: Port) {
+  const startHorizontal = start === 'l' || start === 'r',
+    endHorizontal = end === 'l' || end === 'r';
+  const direct = points.length === 2 && start !== undefined && end !== undefined;
+  if (direct && start !== end && startHorizontal === endHorizontal) {
+    const dx = Math.abs(points[1].x - points[0].x),
+      dy = Math.abs(points[1].y - points[0].y);
+    const [run, rise] = startHorizontal ? [dx, dy] : [dy, dx];
+    // Closely aligned ports need only a shallow slope between their exit points.
+    if (rise <= 16 && run >= rise * 4 && !boxes.some(box => hits(points[0], points[1], box))) return points;
+  }
   const result = [points[0]];
   for (let i = 1; i < points.length; i++) {
     const a = result[result.length - 1],
@@ -231,7 +256,7 @@ function orthogonal(points: Point[], boxes: Box[]) {
       const x = (a.x + b.x) / 2,
         y = (a.y + b.y) / 2;
       const before = points[i - 2],
-        sideways = !before || Math.abs(before.y - a.y) <= 1;
+        sideways = before ? Math.abs(before.y - a.y) <= 1 : !start || startHorizontal;
       const turns = sideways
         ? [
             [
@@ -257,6 +282,9 @@ function orthogonal(points: Point[], boxes: Box[]) {
               { x, y: b.y },
             ],
           ];
+      if (direct && startHorizontal !== endHorizontal) {
+        turns.unshift([startHorizontal ? { x: b.x, y: a.y } : { x: a.x, y: b.y }]);
+      }
       const clear = turns.find(turn =>
         segments([a, ...turn, b]).every(([p, q]) => !boxes.some(box => hits(p, q, box))),
       );
@@ -267,9 +295,19 @@ function orthogonal(points: Point[], boxes: Box[]) {
   return result;
 }
 
-// A visibility graph follows the outside of cards. Labels are chosen on these
-// same paths, rather than displaced independently from their relationship.
-// All geometry is presentation only; it never becomes a resource definition.
+function routeCost(points: Point[], networkLength: number) {
+  let length = 0,
+    shortBends = 0;
+  for (let i = 1; i < points.length; i++) {
+    const run = distance(points[i - 1], points[i]);
+    length += run;
+    if (i > 1 && i < points.length - 1) shortBends += Math.max(0, 24 - run);
+  }
+  // The visibility search prices diagonals. Score the actual turns the user sees.
+  return Math.max(length, networkLength) + (points.length - 2) * 26 + shortBends * 2;
+}
+
+// The visibility graph follows card boundaries. Coordinates and port choices belong to the view.
 export function routeRelations(
   graph: GraphSnapshot,
   positions: Positions,
@@ -289,7 +327,7 @@ export function routeRelations(
     height: box.height + clearance * 2,
   }));
   const occupied = [
-    ...boxes.map(box => ({ x: box.x - 4, y: box.y - 4, width: box.width + 8, height: box.height + 8 })),
+    ...boxes.map(box => ({ x: box.x - 2, y: box.y - 2, width: box.width + 4, height: box.height + 4 })),
     ...titles,
   ];
   const points: Point[] = [];
@@ -347,9 +385,11 @@ export function routeRelations(
   const count = (rid: string, side: Port) => used.get(rid + side) ?? 0;
   const reserve = (rid: string, side: Port) => used.set(rid + side, count(rid, side) + 1);
   // Only the waypoint outside the card changes lanes. Every line starts at the handle itself.
-  const lane = (rid: string, side: Port) => {
+  const lane = (rid: string, side: Port, toward: Point) => {
     const n = count(rid, side);
-    return (n % 2 ? -1 : 1) * Math.min(Math.ceil(n / 2) * 12, 36);
+    const point = positions[rid];
+    const delta = side === 'l' || side === 'r' ? toward.y - point.y : toward.x - point.x;
+    return (Math.sign(delta) || (n % 2 ? -1 : 1)) * Math.min(n * 12, 36);
   };
   const networkCrossings = new Map<number, { candidate: Line; checked: number; crossed: Uint8Array }>();
   const networkPenalty = (from: number, to: number, source: string, target: string) => {
@@ -441,16 +481,14 @@ export function routeRelations(
       minimum = Infinity;
     const consider = (path: Point[], sourceHandle: Port, targetHandle: Port, length: number) => {
       if (edge.sourceRid !== edge.targetRid) {
-        const out = lane(edge.sourceRid, sourceHandle),
-          into = lane(edge.targetRid, targetHandle);
+        const out = lane(edge.sourceRid, sourceHandle, target),
+          into = lane(edge.targetRid, targetHandle, source);
         const corridor = path.slice(1, -1);
         corridor[0] = port(source, sourceHandle, clearance + Math.abs(out), out);
         corridor[corridor.length - 1] = port(target, targetHandle, clearance + Math.abs(into), into);
         const shifted = [
           port(source, sourceHandle),
-          ...(out ? [port(source, sourceHandle, 4)] : []),
-          ...orthogonal(corridor, boxes),
-          ...(into ? [port(target, targetHandle, 4)] : []),
+          ...orthogonal(corridor, boxes, sourceHandle, targetHandle),
           port(target, targetHandle),
         ];
         // A card can sit directly beside a chosen port. Use its centre lane if
@@ -477,16 +515,17 @@ export function routeRelations(
             (sum, value) => sum + value * 25 + Math.max(0, value - 1) * 30000,
             0,
           );
-      const baseScore = length + crossed(path) * 5000 + shared * 80 + crowded;
+      const shape = simplify(path);
+      const baseScore = (dense ? length : routeCost(shape, length)) + crossed(path) * 5000 + shared * 80 + crowded;
       if (baseScore >= minimum) return;
       const sourceMark = endpointMark(path, occupied),
         targetMark = endpointMark([...path].reverse(), [...occupied, ...(sourceMark ? [markBox(sourceMark)] : [])]);
       const marks = [sourceMark, targetMark].filter((point): point is Point => !!point).map(markBox);
-      const label = caption(path, width, [...occupied, ...marks]);
+      const label = caption(shape, width, [...occupied, ...marks]);
       const score = baseScore + (label ? 0 : 100000) + (marks.length === 2 || dense ? 0 : 10000);
       if (score < minimum) {
         best = {
-          points: simplify(path),
+          points: shape,
           sourceHandle,
           targetHandle,
           sourceMark: sourceMark ?? along(path, 18),
