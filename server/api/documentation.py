@@ -145,6 +145,15 @@ def response_data() -> dict[str, dict[str, Any]]:
             "additionalProperties": object_schema(x={"type": "number"}, y={"type": "number"}),
         },
     )
+    port = {"type": "string", "enum": ["l", "r", "t", "b"]}
+    layout["properties"]["edgePorts"] = {
+        "type": "object",
+        "additionalProperties": {
+            "type": "object",
+            "properties": {"source": port, "target": port},
+            "additionalProperties": False,
+        },
+    }
     diagnostics = object_schema(
         types=JSON_ARRAY, bindings=JSON_ARRAY, alerts=JSON_ARRAY, ontologyVersion=INTEGER
     )

@@ -5,6 +5,16 @@ export interface Point {
   y: number;
 }
 export type Positions = Record<string, Point>;
+export type GraphPort = 'l' | 'r' | 't' | 'b';
+export interface EdgePorts {
+  source?: GraphPort;
+  target?: GraphPort;
+}
+export type LayoutPorts = Record<string, EdgePorts>;
+export const automaticPorts: LayoutPorts = {};
+export function graphPort(value: string | null | undefined): GraphPort | undefined {
+  return value === 'l' || value === 'r' || value === 't' || value === 'b' ? value : undefined;
+}
 export interface GraphSnapshot {
   nodes: Resource[];
   edges: (Resource & { sourceRid: string; targetRid: string })[];
@@ -14,6 +24,7 @@ export interface SavedLayout {
   identity: string;
   viewKind: 'typeGraph';
   positions: Positions;
+  edgePorts?: LayoutPorts;
   layoutVersion: number;
 }
 export const CARD_WIDTH = 184;

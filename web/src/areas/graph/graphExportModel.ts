@@ -2,7 +2,16 @@ import { resourceLabel } from '@/lib/text/displayLabels';
 import type { ClusterNode, GroupNode, RelationEdge, TypeNode } from './GraphParts';
 import { clusterFrames, clusterTitles, type ClusterFrame } from './graphClusters';
 import { domainGraph } from './graphDomains';
-import { CARD_HEIGHT, CARD_WIDTH, memberships, type GraphSnapshot, type Point, type Positions } from './graphModel';
+import {
+  automaticPorts,
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  memberships,
+  type GraphSnapshot,
+  type LayoutPorts,
+  type Point,
+  type Positions,
+} from './graphModel';
 import { createRelationRouter, relationLabelWidth, type RelationRoute } from './graphRouting';
 import type { Resource } from '@/lib/model/types';
 import { exchangeText as text, graphText } from '@/lib/text/uiText';
@@ -114,6 +123,7 @@ export function expandedScene(
   positions: Positions,
   touched: Set<string>,
   selectedGroups?: Set<string>,
+  edgePorts: LayoutPorts = automaticPorts,
 ): GraphScene {
   const members = selectedGroups
     ? new Set(graph.groups.filter(group => selectedGroups.has(group.apiName)).flatMap(group => group.members ?? []))
@@ -131,7 +141,7 @@ export function expandedScene(
   const widths = Object.fromEntries(
     domain.graph.edges.map(edge => [edge.rid, relationLabelWidth(resourceLabel(edge), touched.has(edge.rid))]),
   );
-  const routed = createRelationRouter()(domain.graph, domain.positions, widths, titles);
+  const routed = createRelationRouter()(domain.graph, domain.positions, widths, titles, edgePorts);
   return {
     nodes: nodes.map(resource => ({
       resource,

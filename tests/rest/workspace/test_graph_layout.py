@@ -3,7 +3,7 @@
 from server.kernel.storage.normalization import canonical_json, fingerprint
 from server.kernel.storage.token_records import insert_token
 from tests.fixtures.bindings import consumer_scope
-from tests.fixtures.definitions import draft, object_doc
+from tests.fixtures.definitions import draft, link_doc, object_doc
 from tests.fixtures.http_host import error, success
 
 
@@ -84,3 +84,41 @@ def test_shared_layout_legacy_fallback_conflict_permissions_and_definition_hash(
     live.start()
     assert success(profile.req("GET", "/layouts/typeGraph", role="reviewer")) == saved
     assert fingerprint(success(profile.req("GET", "/metadata/resources"))["items"]) == original_hash
+
+
+def test_link_ports_are_shared_layout_preferences_keyed_by_link_rid(live):
+    profile = live.archive()
+    objects = [object_doc("Branch"), object_doc("Book")]
+    catalogued = link_doc("CataloguedBook", "Branch", "Book", "catalogued", "catalogue")
+    borrowed = link_doc("BorrowedBook", "Branch", "Book", "borrowed", "lender")
+    profile.publish(draft([*objects, catalogued]))
+    cs = success(profile.req("POST", "/changesets", json=draft([borrowed], base=1)), 201)
+    before = success(profile.req("GET", "/metadata/resources"))["items"]
+    path = "/layouts/typeGraph"
+    positions = {objects[0]["rid"]: {"x": 24, "y": 32}}
+
+    def save(**patch):
+        version = success(profile.req("GET", path))["layoutVersion"]
+        return profile.req(
+            "PUT",
+            path,
+            json={
+                "layoutVersion": version,
+                "viewKind": "typeGraph",
+                "positions": positions,
+                **patch,
+            },
+        )
+
+    first = {catalogued["rid"]: {"source": "b", "target": "t"}}
+    second = {borrowed["rid"]: {"source": "b"}}
+    assert success(save(edgePorts=first))["edgePorts"] == first
+    assert success(save(edgePorts=second))["edgePorts"] == first
+    assert success(save(edgePorts=second, changeSetId=cs["id"]))["edgePorts"] == first | second
+    assert success(save())["edgePorts"] == first | second
+    error(save(edgePorts={catalogued["rid"]: {"source": "middle"}}), 422, "SCHEMA_INVALID")
+    assert success(profile.req("GET", path, role="reviewer"))["positions"] == positions
+    assert success(profile.req("GET", "/metadata/resources"))["items"] == before
+    success(profile.req("POST", f"/changesets/{cs['id']}/close", json={"base_version": 1}))
+    assert success(save())["edgePorts"] == first
+    assert not success(save(edgePorts={catalogued["rid"]: {}})).get("edgePorts")

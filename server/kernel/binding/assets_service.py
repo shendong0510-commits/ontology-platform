@@ -419,9 +419,11 @@ class AssetService(UploadedAssetService):
                 return dict(current)
             from pydantic import ValidationError
 
-            data = body_fields(body, {"layoutVersion", "viewKind", "positions", "changeSetId"})
+            data = body_fields(
+                body, {"layoutVersion", "viewKind", "positions", "edgePorts", "changeSetId"}
+            )
             try:
-                data = LayoutInput.model_validate(data).model_dump()
+                data = LayoutInput.model_validate(data).model_dump(exclude_none=True)
             except ValidationError as exc:
                 raise DomainError("SCHEMA_INVALID", "布局只能保存有限坐标和已支持视图") from exc
             if data["layoutVersion"] != current["layoutVersion"]:
@@ -432,8 +434,12 @@ class AssetService(UploadedAssetService):
                     [{"currentLayoutVersion": current["layoutVersion"]}],
                 )
             change_set_id = data.pop("changeSetId", None)
+            port_edits = data.pop("edgePorts")
             if data["viewKind"] == "typeGraph":
                 documents = current_documents(db)
+                published_links = {
+                    rid for rid, doc in documents.items() if doc.get("kind") == "linkType"
+                }
                 if change_set_id:
                     from server.kernel.storage.records import _load
 
@@ -456,6 +462,30 @@ class AssetService(UploadedAssetService):
                 data["positions"] = {
                     rid: point for rid, point in data["positions"].items() if rid in valid_rids
                 }
+                ports = dict(current.get("edgePorts", {}))
+                for rid, pair in port_edits.items():
+                    if documents.get(rid, {}).get("kind") == "linkType":
+                        if pair:
+                            ports[rid] = pair
+                        else:
+                            ports.pop(rid, None)
+                # The layout is shared across drafts. A link absent from this view
+                # may still belong to another open change set.
+                if ports.keys() - published_links:
+                    retained = set(published_links)
+                    for row in db.execute(
+                        "SELECT DISTINCT json_extract(op.value, '$.value.rid') "
+                        "FROM changesets cs, json_each(cs.document_json, '$.operations') op "
+                        "WHERE json_extract(cs.document_json, '$.state') "
+                        "NOT IN ('closed','merged') "
+                        "AND json_extract(op.value, '$.value.kind') = 'linkType'"
+                    ):
+                        retained.add(row[0])
+                    ports = {rid: pair for rid, pair in ports.items() if rid in retained}
+                if ports:
+                    data["edgePorts"] = ports
+            elif port_edits:
+                raise DomainError("SCHEMA_INVALID", "手动端口只适用于类型图")
             result = {"identity": identity, **data, "layoutVersion": current["layoutVersion"] + 1}
             db.execute(
                 "INSERT INTO layouts VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET "

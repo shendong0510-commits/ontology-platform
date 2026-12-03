@@ -13,7 +13,7 @@ import {
   type ExportPalette,
   type ExportScope,
 } from './graphExportModel';
-import type { GraphSnapshot, Positions } from './graphModel';
+import type { GraphSnapshot, LayoutPorts, Positions } from './graphModel';
 import { updateParams } from '@/lib/state/router';
 import { exchangeText as text, ui } from '@/lib/text/uiText';
 import '@/areas/exchange/exchange.css';
@@ -26,6 +26,7 @@ export function GraphExport({
   nodes,
   edges,
   positions,
+  edgePorts,
   touched,
 }: {
   graph: GraphSnapshot;
@@ -33,6 +34,7 @@ export function GraphExport({
   nodes: ExportNode[];
   edges: RelationEdge[];
   positions: Positions;
+  edgePorts: LayoutPorts;
   touched: Set<string>;
 }) {
   const { profile, version, params, notify } = useWorkspace();
@@ -62,8 +64,8 @@ export function GraphExport({
         ? undefined
         : scope === 'current'
           ? currentScene(nodes, edges, visibleGraph, touched)
-          : expandedScene(graph, positions, touched, scope === 'groups' ? selected : undefined),
-    [open, scope, nodes, edges, graph, visibleGraph, positions, touched, selected],
+          : expandedScene(graph, positions, touched, scope === 'groups' ? selected : undefined, edgePorts),
+    [open, scope, nodes, edges, graph, visibleGraph, positions, edgePorts, touched, selected],
   );
   const artifact = useMemo(
     () => (scene && palette ? graphSvg(scene, palette, profile, version, observed) : undefined),

@@ -472,11 +472,24 @@ class Position(StrictModel):
     y: float = Field(allow_inf_nan=False, ge=-1_000_000, le=1_000_000)
 
 
+GraphPort = Literal["l", "r", "t", "b"]
+
+
+class EdgePorts(StrictModel):
+    source: GraphPort | None = None
+    target: GraphPort | None = None
+
+
 class LayoutInput(StrictModel):
     layoutVersion: int = Field(ge=0, le=MAX_SAFE_INTEGER)
     viewKind: Literal["typeGraph", "instanceGraph"]
     positions: dict[Annotated[str, Field(min_length=1, max_length=150)], Position] = Field(
         max_length=1000
+    )
+    edgePorts: dict[Annotated[str, Field(min_length=1, max_length=150)], EdgePorts] = Field(
+        default_factory=dict,
+        max_length=1000,
+        description="按链接 RID 更新手动选择的端口。省略的链接保留原设置，空端口对恢复自动选边。",
     )
     changeSetId: str | None = Field(default=None, min_length=1, max_length=150)
 

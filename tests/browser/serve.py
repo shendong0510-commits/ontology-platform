@@ -11,5 +11,7 @@ from server.local.workspace import prepare_workspace  # noqa: E402
 if __name__ == "__main__":
     with TemporaryDirectory() as directory:
         root = Path(directory)
-        prepare_workspace(root, "asset-binding", {"workspace"})
-        sys.exit(run(data_root=root, allow={"asset-binding"}))
+        profiles = {"asset-binding", "ports-desktop", "ports-compact"}
+        for profile in sorted(profiles):
+            prepare_workspace(root, profile, profiles | {"workspace"})
+        sys.exit(run(data_root=root, allow=profiles))

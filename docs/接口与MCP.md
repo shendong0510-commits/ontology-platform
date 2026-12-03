@@ -17,6 +17,7 @@ $spec.paths.Keys | Where-Object { $_ -like '*/objects/*' }
 | 任务 | 常用接口（省略档案前缀） |
 | --- | --- |
 | 浏览已发布模型 | `GET /metadata/resources`、`GET /metadata/object-types/{apiName}/links`、`GET /metadata/graph` |
+| 读取或保存类型图布局 | `GET /layouts/typeGraph` 读取共享布局。`PUT /layouts/typeGraph` 携带当前 `layoutVersion` 和节点坐标 `positions`。如需固定连线端点，在 `edgePorts` 中按链接 RID 指定 `source` 或 `target`（`l`、`r`、`t`、`b`）。省略的链接沿用原设置，给某个链接传 `{}` 可恢复自动选边。草稿中的新链接还需传 `changeSetId`。 |
 | 保存定义、挂接或范围 | `POST /changesets` → `POST /changesets/{identity}/check` → `POST /changesets/{identity}/publish`。开启双人审阅时按发布策略送审 |
 | 交换本体包 | `POST /imports/preview`、`POST /imports`、`GET /exports` |
 | 恢复历史定义 | `POST /history/restore/preview`、`POST /history/restore`。选中的修订形成新改动单，保存后产生新版本 |

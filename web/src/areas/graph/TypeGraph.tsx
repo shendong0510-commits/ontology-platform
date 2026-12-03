@@ -53,8 +53,11 @@ import {
   CARD_HEIGHT,
   CARD_WIDTH,
   definitionGraph,
+  graphPort,
   incrementalPositions,
   memberships,
+  type EdgePorts,
+  type GraphPort,
   type GraphSnapshot,
   type Positions,
 } from './graphModel';
@@ -273,6 +276,7 @@ function GraphWorkspace() {
   const [gestureHint, setGestureHint] = useState('');
   const [connectionTarget, setConnectionTarget] = useState<string>();
   const connectionSource = useRef<string | undefined>(undefined),
+    connectionPort = useRef<GraphPort | undefined>(undefined),
     connected = useRef(false),
     suppressClick = useRef(false);
   const [moving, setMoving] = useState<string>();
@@ -489,8 +493,8 @@ function GraphWorkspace() {
     [domain.graph, touched],
   );
   const routed = useMemo(
-    () => planRoutes(domain.graph, domain.positions, labelWidths, titleBoxes),
-    [planRoutes, domain, labelWidths, titleBoxes],
+    () => planRoutes(domain.graph, domain.positions, labelWidths, titleBoxes, layout.edgePorts),
+    [planRoutes, domain, labelWidths, titleBoxes, layout.edgePorts],
   );
   const labelByRid = new Map(domain.graph.nodes.map(node => [node.rid, resourceLabel(node)]));
   const edges: RelationEdge[] = domain.graph.edges.map(resource => {
@@ -569,16 +573,28 @@ function GraphWorkspace() {
       y: bounds ? bounds.y + bounds.height / 2 : innerHeight / 2,
     });
   };
-  const connect = (sourceRid: string, targetRid: string) => {
+  const connect = (sourceRid: string, targetRid: string, ports?: EdgePorts) => {
     const from = graph.nodes.find(node => node.rid === sourceRid),
       to = graph.nodes.find(node => node.rid === targetRid);
     if (!from || !to) return;
     setChoosingTarget(false);
-    update({ new: 'linkType', from: from.apiName, to: to.apiName, edit: undefined, step: '0' });
+    update({
+      new: 'linkType',
+      from: from.apiName,
+      to: to.apiName,
+      fromPort: ports?.source,
+      toPort: ports?.target,
+      edit: undefined,
+      step: '0',
+    });
   };
   const onConnect = useGraphEvent((connection: Connection) => {
     connected.current = true;
-    if (editable) connect(connection.source, connection.target);
+    if (editable)
+      connect(connection.source, connection.target, {
+        source: graphPort(connection.sourceHandle),
+        target: graphPort(connection.targetHandle),
+      });
   });
   useEffect(() => {
     if (!placeMode) return;
@@ -695,6 +711,7 @@ function GraphWorkspace() {
   const invalidEdges = resources.filter(resource => resource.kind === 'linkType').length - graph.edges.length;
   const connectStart: NonNullable<CanvasProps['onConnectStart']> = (_event, connection) => {
     connectionSource.current = connection.nodeId ?? undefined;
+    connectionPort.current = graphPort(connection.handleId);
     connected.current = false;
     suppressClick.current = true;
     setGestureHint('');
@@ -708,10 +725,11 @@ function GraphWorkspace() {
     const sourceRid = connectionSource.current;
     if (!connected.current && sourceRid && targetRid) {
       if (!editable) setGestureHint(lockedReason ? '' : text.readonly);
-      else if (sourceRid !== targetRid) connect(sourceRid, targetRid);
+      else if (sourceRid !== targetRid) connect(sourceRid, targetRid, { source: connectionPort.current });
       else setGestureHint(text.selfConnectHint);
     }
     connectionSource.current = undefined;
+    connectionPort.current = undefined;
     setConnectionTarget(undefined);
     window.setTimeout(() => {
       suppressClick.current = false;
@@ -1169,6 +1187,7 @@ function GraphWorkspace() {
             nodes={canvasNodes}
             edges={canvasEdges}
             positions={currentPositions}
+            edgePorts={layout.edgePorts}
             touched={touched}
           />
         </span>
@@ -1191,11 +1210,23 @@ function GraphWorkspace() {
               step: undefined,
               from: undefined,
               to: undefined,
+              fromPort: undefined,
+              toPort: undefined,
               x: undefined,
               y: undefined,
             })
           }
           onStaged={(value, cs) => {
+            if (value.kind === 'linkType' && !editing) {
+              layout.pin(
+                value.rid,
+                {
+                  source: value.source === fromApi ? graphPort(params.get('fromPort')) : undefined,
+                  target: value.target === toApi ? graphPort(params.get('toPort')) : undefined,
+                },
+                cs.id,
+              );
+            }
             if (value.kind === 'objectType' && !editing && Number.isFinite(Number(params.get('x'))) && params.has('x'))
               layout.commit(
                 { ...currentPositions, [value.rid]: { x: Number(params.get('x')), y: Number(params.get('y')) } },
@@ -1211,6 +1242,8 @@ function GraphWorkspace() {
                 step: undefined,
                 from: undefined,
                 to: undefined,
+                fromPort: undefined,
+                toPort: undefined,
                 x: undefined,
                 y: undefined,
                 centerRid: value.kind === 'objectType' ? value.rid : undefined,

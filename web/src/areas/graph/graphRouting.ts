@@ -1,7 +1,15 @@
-import { CARD_HEIGHT, CARD_WIDTH, type GraphSnapshot, type Point, type Positions } from './graphModel';
+import {
+  automaticPorts,
+  CARD_HEIGHT,
+  CARD_WIDTH,
+  type GraphPort as Port,
+  type GraphSnapshot,
+  type LayoutPorts,
+  type Point,
+  type Positions,
+} from './graphModel';
 import type { GraphBox } from './graphClusters';
 
-type Port = 'l' | 'r' | 't' | 'b';
 interface RouteGeometry {
   points: Point[];
   label: Point;
@@ -29,7 +37,6 @@ interface Line {
 }
 const clearance = 16;
 const bendReach = 80;
-const portOffsets = [-10, 10, -26, 26];
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const ports: Port[] = ['l', 'r', 't', 'b'];
 const overlaps = (a: Box, b: Box) =>
@@ -269,6 +276,7 @@ export function routeRelations(
   fixed: Record<string, RelationRoute> = {},
   widths: Record<string, number> = {},
   titles: GraphBox[] = [],
+  edgePorts: LayoutPorts = automaticPorts,
 ): Record<string, RelationRoute> {
   const dense = graph.edges.length > 60;
   const intersects = dense ? strictCrossing : crossing;
@@ -338,9 +346,11 @@ export function routeRelations(
   const used = new Map<string, number>();
   const count = (rid: string, side: Port) => used.get(rid + side) ?? 0;
   const reserve = (rid: string, side: Port) => used.set(rid + side, count(rid, side) + 1);
-  // Space out edges that share a side. Dense views route through the side midpoint.
-  const portOffset = (rid: string, side: Port) =>
-    dense ? 0 : portOffsets[Math.min(count(rid, side), portOffsets.length - 1)];
+  // Only the waypoint outside the card changes lanes. Every line starts at the handle itself.
+  const lane = (rid: string, side: Port) => {
+    const n = count(rid, side);
+    return (n % 2 ? -1 : 1) * Math.min(Math.ceil(n / 2) * 12, 36);
+  };
   const networkCrossings = new Map<number, { candidate: Line; checked: number; crossed: Uint8Array }>();
   const networkPenalty = (from: number, to: number, source: string, target: string) => {
     // Replanning several relationships asks about the same visibility segment
@@ -398,10 +408,13 @@ export function routeRelations(
   // uses semantic identity, so adding a random rid cannot reorder routing.
   const ordered = changing.sort(
     (a, b) =>
+      Number(!!edgePorts[b.rid]) - Number(!!edgePorts[a.rid]) ||
       distance(positions[a.sourceRid], positions[a.targetRid]) -
-        distance(positions[b.sourceRid], positions[b.targetRid]) || a.apiName.localeCompare(b.apiName),
+        distance(positions[b.sourceRid], positions[b.targetRid]) ||
+      a.apiName.localeCompare(b.apiName),
   );
   for (const edge of ordered) {
+    const pinned = edgePorts[edge.rid];
     const width = widths[edge.rid] ?? relationLabelWidth(edge.displayName);
     const source = positions[edge.sourceRid],
       target = positions[edge.targetRid];
@@ -428,15 +441,24 @@ export function routeRelations(
       minimum = Infinity;
     const consider = (path: Point[], sourceHandle: Port, targetHandle: Port, length: number) => {
       if (edge.sourceRid !== edge.targetRid) {
-        const sourceOffset = portOffset(edge.sourceRid, sourceHandle);
-        const targetOffset = portOffset(edge.targetRid, targetHandle);
-        path = [...path];
-        path[0] = port(source, sourceHandle, 0, sourceOffset);
-        path[1] = port(source, sourceHandle, clearance, sourceOffset);
-        path[path.length - 1] = port(target, targetHandle, 0, targetOffset);
-        path[path.length - 2] = port(target, targetHandle, clearance, targetOffset);
-        if (!dense && boxes.some(box => segments(path).some(([a, b]) => hits(a, b, box)))) return;
-        path = orthogonal(path, boxes);
+        const out = lane(edge.sourceRid, sourceHandle),
+          into = lane(edge.targetRid, targetHandle);
+        const corridor = path.slice(1, -1);
+        corridor[0] = port(source, sourceHandle, clearance + Math.abs(out), out);
+        corridor[corridor.length - 1] = port(target, targetHandle, clearance + Math.abs(into), into);
+        const shifted = [
+          port(source, sourceHandle),
+          ...(out ? [port(source, sourceHandle, 4)] : []),
+          ...orthogonal(corridor, boxes),
+          ...(into ? [port(target, targetHandle, 4)] : []),
+          port(target, targetHandle),
+        ];
+        // A card can sit directly beside a chosen port. Use its centre lane if
+        // there is too little clearance for the usual fan.
+        path =
+          (out || into) && segments(shifted).some(([a, b]) => boxes.some(box => hits(a, b, box)))
+            ? orthogonal(path, boxes)
+            : shifted;
       }
       const shared = dense
         ? 0
@@ -474,7 +496,19 @@ export function routeRelations(
         minimum = score;
       }
     };
-    if (edge.sourceRid === edge.targetRid) {
+    const loop = edge.sourceRid === edge.targetRid;
+    if (loop && pinned?.source && pinned.source === pinned.target) {
+      const side = pinned.source;
+      const path = [
+        port(source, side),
+        port(source, side, 20, -14),
+        port(source, side, 56, -14),
+        port(source, side, 56, 14),
+        port(source, side, 20, 14),
+        port(source, side),
+      ];
+      consider(path, side, side, 150);
+    } else if (loop && !pinned) {
       for (const [out, rise] of [
         [76, 48],
         [48, 32],
@@ -523,6 +557,12 @@ export function routeRelations(
       // search an all-card network for a path that is already unobstructed.
       for (const start of ports)
         for (const end of ports) {
+          if (
+            (pinned?.source && start !== pinned.source) ||
+            (pinned?.target && end !== pinned.target) ||
+            (loop && start === end)
+          )
+            continue;
           const a = port(source, start, clearance),
             b = port(target, end, clearance);
           if (!obstacles.some(box => hits(a, b, box)))
@@ -535,6 +575,7 @@ export function routeRelations(
         buildNetwork();
         const penalty = new Map<number, number>();
         for (let start = 0; start < ports.length; start++) {
+          if (pinned?.source && ports[start] !== pinned.source) continue;
           const from = portIds[edge.sourceRid][start],
             distances = new Float64Array(points.length).fill(Infinity),
             parents = new Int32Array(points.length).fill(-1),
@@ -578,6 +619,7 @@ export function routeRelations(
             }
           }
           for (let end = 0; end < ports.length; end++) {
+            if ((pinned?.target && ports[end] !== pinned.target) || (loop && start === end)) continue;
             const to = portIds[edge.targetRid][end];
             if (!Number.isFinite(distances[to])) continue;
             const path: Point[] = [];
@@ -597,12 +639,14 @@ export function routeRelations(
       }
     }
     if (!best) {
-      const a = port(source, 'r'),
-        b = port(target, 'l');
+      const sourceHandle = pinned?.source ?? 'r',
+        targetHandle = pinned?.target ?? 'l';
+      const a = port(source, sourceHandle),
+        b = port(target, targetHandle);
       best = {
-        points: [a, b],
-        sourceHandle: 'r',
-        targetHandle: 'l',
+        points: [a, port(source, sourceHandle, clearance), port(target, targetHandle, clearance), b],
+        sourceHandle,
+        targetHandle,
         label: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
       };
     }
@@ -711,11 +755,18 @@ export function createRelationRouter() {
         routes: Record<string, RelationRoute>;
         widths: Record<string, number>;
         titles: GraphBox[];
+        edgePorts: LayoutPorts;
       }
     | undefined;
-  return (graph: GraphSnapshot, positions: Positions, widths: Record<string, number>, titles: GraphBox[] = []) => {
+  return (
+    graph: GraphSnapshot,
+    positions: Positions,
+    widths: Record<string, number>,
+    titles: GraphBox[] = [],
+    edgePorts: LayoutPorts = automaticPorts,
+  ) => {
     const fixed: Record<string, RelationRoute> = {};
-    if (previous?.graph === graph && previous.widths === widths) {
+    if (previous?.graph === graph && previous.widths === widths && previous.edgePorts === edgePorts) {
       const moved = graph.nodes.filter(
         node =>
           positions[node.rid].x !== previous!.positions[node.rid].x ||
@@ -749,8 +800,8 @@ export function createRelationRouter() {
         fixed[edge.rid] = route;
       }
     }
-    const routes = routeRelations(graph, positions, fixed, widths, titles);
-    previous = { graph, positions, routes, widths, titles };
+    const routes = routeRelations(graph, positions, fixed, widths, titles, edgePorts);
+    previous = { graph, positions, routes, widths, titles, edgePorts };
     return routes;
   };
 }
