@@ -295,22 +295,23 @@ class AssetService(UploadedAssetService):
                 code = report.get("code") if binding else "BINDING_UNBOUND"
                 model = report.get("readModel")
                 if model:
-                    state = (
-                        ("healthy" if model["rowCount"] else "empty")
-                        if model["readable"]
-                        else {
+                    # A failed refresh may still serve the previously published version.
+                    if model["state"] == "failed":
+                        state = (
+                            "readModelRefreshFailed"
+                            if model.get("lastSuccess")
+                            else "readModelFailed"
+                        )
+                    elif model["readable"]:
+                        state = "healthy" if model["rowCount"] else "empty"
+                    else:
+                        state = {
                             "unbuilt": "readModelUnbuilt",
-                            "failed": (
-                                "readModelRefreshFailed"
-                                if model.get("lastSuccess")
-                                else "readModelFailed"
-                            ),
                             "refreshing": "readModelRefreshing",
                             "stale": "readModelStale",
                             "unavailable": "readModelSource",
                             "interrupted": "readModelInterrupted",
                         }[model["state"]]
-                    )
                     code = None if model["readable"] else model.get("code")
                 types.append(
                     {
@@ -331,12 +332,19 @@ class AssetService(UploadedAssetService):
                 if not link.get("objectBacking"):
                     continue
                 legs = [status_by_name[name] for name in concrete_legs(link, by_name)]
-                failed = next(
-                    (item for item in legs if item["state"] not in {"healthy", "empty"}), None
-                )
+                problems = [leg for leg in legs if leg["state"] not in {"healthy", "empty"}]
                 derived = status_by_name[link["apiName"]]
-                if failed:
-                    derived.update(state=failed["state"], code=failed["code"])
+                if problems:
+                    # Surface a blocked leg before a failed refresh that can still serve reads.
+                    cause = next(
+                        (
+                            leg
+                            for leg in problems
+                            if leg["state"] != "readModelRefreshFailed" or leg["code"]
+                        ),
+                        problems[0],
+                    )
+                    derived.update(state=cause["state"], code=cause["code"])
                 else:
                     derived.update(
                         state="empty" if any(s["state"] == "empty" for s in legs) else "healthy",

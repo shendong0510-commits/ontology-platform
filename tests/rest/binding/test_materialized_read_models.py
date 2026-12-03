@@ -115,6 +115,9 @@ async def test_http_materialized_first_build_and_published_reads(live, tmp_path,
     assert refused["details"][0]["cause"] == "PRIMARY_KEY_UNIQUE"
     failed = success(profile.req("GET", BUILD + LOAN))
     assert failed["state"] == "failed" and failed["failureCode"] == "PRIMARY_KEY_UNIQUE"
+    diagnostics = success(profile.req("GET", "/diagnostics"))
+    row = next(item for item in diagnostics["types"] if item["apiName"] == LOAN)
+    assert row["state"] == "readModelFailed" and not failed["readable"]
     public_failure = error(
         consume(profile, token, "POST", query_path, json={}), 409, "READ_MODEL_BUILD_FAILED"
     )

@@ -46,6 +46,10 @@ $page.data.items | Select-Object apiName, displayName
 
 第一张表的映射在 `assetId`、`expectedSchemaVersion`、`primaryKey` 和 `propertyMappings` 中，其余表在 `columnSources` 中分别声明 `assetId`、`expectedSchemaVersion`、`keyColumn` 和 `propertyMappings`。预览能在发布前核对合并结果。读取时看 `provenance.propertySources`，可以区分源单元格为空与缺少整行。调用者有资产读取权限时才会返回资产名和列名。旧挂接若带 `priority`、`missingRow` 或 `nullValue`，仍按保存的策略读取。 [挂接校验](../server/kernel/binding/binding_checks.py) · [凭证测试](../tests/rest/ontology/test_column_sources.py)
 
+### 判断索引失败后能否查询
+
+`GET /diagnostics` 的 `types[].state` 会区分首次索引失败（`readModelFailed`）和刷新索引失败（`readModelRefreshFailed`）。查询 `GET /read-models/{target}` 的 `readable` 可以确定是否还有可读版本。刷新失败且 `readable` 为真时，REST 和 MCP 继续读取上次成功发布的索引。修复来源并成功刷新后，查询才会读到新数据。 [刷新与读取测试](../tests/rest/binding/test_materialized_refresh.py)
+
 ## MCP 连接和授权
 
 | 入口 | 身份 | 用途 |

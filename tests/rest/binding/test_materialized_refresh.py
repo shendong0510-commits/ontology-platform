@@ -136,6 +136,9 @@ async def test_http_refresh_publishes_source_changes_and_rejects_confirmed_failu
         assert receipt["readModel"]["failedAt"] == state["failedAt"]
         assert state["lastSuccess"]["version"] == current["version"]
         assert state["lastSuccess"]["builtAt"] == current["builtAt"]
+        diagnostics = success(profile.req("GET", "/diagnostics"))
+        row = next(item for item in diagnostics["types"] if item["apiName"] == LOAN)
+        assert row["state"] == "readModelRefreshFailed" and row["code"] is None
         following = success(
             consume(
                 profile,
