@@ -1,0 +1,140 @@
+/* 索引与导出 */
+.sync-workspace > .bp6-tabs {
+  margin-bottom: var(--space-3);
+}
+.sync-settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  min-height: 44px;
+  margin-bottom: var(--space-3);
+  padding: var(--space-1) var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+}
+.sync-settings .bp6-switch {
+  margin: 0;
+}
+.sync-settings label:not(.bp6-control) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+}
+.sync-settings .muted {
+  font-size: var(--font-table);
+  font-variant-numeric: tabular-nums;
+}
+.sync-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.sync-tools .bp6-input-group {
+  width: 240px;
+}
+.sync-progress {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.sync-export-tools {
+  justify-content: space-between;
+}
+.sync-table th,
+.sync-table td {
+  vertical-align: middle;
+}
+.sync-table .is-number {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.sync-table time {
+  font-variant-numeric: tabular-nums;
+}
+.sync-table th:first-child {
+  width: 30%;
+}
+.sync-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.sync-name a {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sync-name code {
+  color: var(--text-faint);
+  font-size: var(--font-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sync-error {
+  display: block;
+  max-width: 320px;
+  margin-top: 2px;
+  color: var(--danger);
+  font-size: var(--font-xs);
+  white-space: normal;
+}
+.sync-changes {
+  display: inline-flex;
+  gap: var(--space-2);
+  font-variant-numeric: tabular-nums;
+}
+.sync-changes .is-added {
+  color: var(--success);
+}
+.sync-changes .is-modified {
+  color: var(--warning);
+}
+.sync-changes .is-deleted {
+  color: var(--danger);
+}
+.sync-table .sync-action,
+.sync-table th:last-child {
+  width: 48px;
+  text-align: right;
+}
+.sync-note {
+  margin-top: var(--space-3);
+  color: var(--text-faint);
+  font-size: var(--font-xs);
+}
+.sync-export-dialog {
+  width: 520px;
+}
+.sync-export-types {
+  max-height: 320px;
+  overflow: auto;
+  margin: var(--space-2) 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  list-style: none;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.sync-export-types li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.sync-export-types .bp6-checkbox {
+  margin: 0;
+  padding-block: 3px;
+}
+.sync-export-types code {
+  margin-left: var(--space-2);
+  color: var(--text-faint);
+  font-size: var(--font-xs);
+}
+.sync-export-types .muted {
+  font-size: var(--font-xs);
+  white-space: nowrap;
+}

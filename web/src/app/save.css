@@ -1,0 +1,149 @@
+/* 顶栏的保存入口与保存窗口 */
+.save-button .bp6-button-text {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+}
+.save-others {
+  color: var(--text-muted);
+}
+
+.save-dialog {
+  width: 760px;
+  max-width: calc(100vw - 48px);
+}
+.save-dialog,
+.save-dialog .bp6-dialog-body {
+  background: var(--surface);
+}
+.save-dialog .bp6-dialog-body {
+  margin: 0;
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-height: min(640px, calc(100vh - 220px));
+}
+.save-dialog .bp6-tabs {
+  flex: none;
+}
+.save-dialog .bp6-form-group {
+  margin: 0;
+}
+.save-dialog .bp6-checkbox {
+  margin: 0;
+}
+.save-panel {
+  min-height: 124px;
+  max-height: 360px;
+  overflow: auto;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.save-panel[aria-busy='true'] {
+  opacity: 0.6;
+}
+.save-list,
+.save-findings {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.save-list > li + li,
+.save-findings > li + li {
+  border-top: var(--border-width) solid var(--line-soft);
+}
+.save-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding-right: var(--space-2);
+}
+.save-row:hover,
+.save-list > .is-open > .save-row {
+  background: var(--surface-hover);
+}
+.save-row-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.save-row-main strong {
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.save-row-main code {
+  overflow: hidden;
+  color: var(--text-faint);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.save-kind,
+.save-fields {
+  color: var(--text-faint);
+  font-size: var(--font-xs);
+  white-space: nowrap;
+}
+.save-op {
+  flex: none;
+  width: 36px;
+  color: var(--accent);
+  font-size: var(--font-xs);
+}
+.save-op.is-deleted {
+  color: var(--danger);
+}
+.save-op.is-added {
+  color: var(--success);
+}
+.save-op.is-derived {
+  color: var(--text-faint);
+}
+.save-detail {
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  background: var(--surface-subtle);
+}
+.save-detail p {
+  margin: 0 0 var(--space-2);
+}
+.save-findings > li {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+}
+.save-findings strong {
+  font-weight: 500;
+}
+.save-findings p {
+  margin: 2px 0 0;
+}
+.save-findings small {
+  color: var(--text-faint);
+}
+.save-blocked {
+  color: var(--danger);
+  font-size: var(--font-table);
+}
+.save-dialog .bp6-dialog-footer-main-section {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.save-dialog .bp6-callout .bp6-button {
+  margin-top: var(--space-2);
+}

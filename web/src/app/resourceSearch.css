@@ -1,0 +1,168 @@
+/* 顶栏搜索入口与 Ctrl+K 搜索面板。外观是一个输入框式按钮，不做第二个强调色。 */
+.resource-search-trigger {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 280px;
+  height: 30px;
+  padding: 0 var(--space-2) 0 var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+  color: var(--text-faint);
+  font: inherit;
+  font-size: var(--font-table);
+  cursor: pointer;
+  text-align: left;
+}
+.resource-search-trigger:hover {
+  border-color: var(--edge);
+  color: var(--text-muted);
+}
+.resource-search-label {
+  flex: 1;
+  text-align: left;
+}
+.resource-search-trigger kbd,
+.resource-search-input kbd {
+  font: 11px/16px var(--mono);
+  padding: 0 var(--space-1);
+  border: var(--border-width) solid var(--border);
+  border-radius: 3px;
+  background: var(--surface);
+  color: var(--text-muted);
+}
+
+.resource-search-backdrop {
+  background: rgb(24 32 38 / 0.18);
+}
+.resource-search {
+  position: fixed;
+  top: 12vh;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(680px, calc(100vw - 48px));
+  max-height: 72vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-float);
+  overflow: hidden;
+}
+.resource-search-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: 48px;
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-width) solid var(--border);
+  color: var(--text-muted);
+}
+.resource-search-input input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  font: inherit;
+  font-size: var(--font-body);
+  color: var(--text);
+  background: transparent;
+}
+.resource-search-input input::placeholder {
+  color: var(--text-faint);
+}
+.resource-search-results {
+  overflow-y: auto;
+  padding: var(--space-1) 0 var(--space-2);
+}
+.resource-search-results h3 {
+  margin: var(--space-2) var(--space-4) var(--space-1);
+  font-size: var(--font-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.resource-hit {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 0.8fr);
+  align-items: center;
+  gap: var(--space-3);
+  height: 34px;
+  padding: 0 var(--space-4);
+  color: var(--text);
+  font-size: var(--font-table);
+}
+.resource-hit:hover {
+  text-decoration: none;
+  color: var(--text);
+}
+.resource-hit.is-active {
+  background: var(--surface-accent);
+}
+.resource-hit-icon {
+  color: var(--text-muted);
+}
+.resource-hit.is-active .resource-hit-icon {
+  color: var(--accent);
+}
+.resource-hit-name,
+.resource-hit-api,
+.resource-hit-context {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.resource-hit-api {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.resource-hit-context {
+  color: var(--text-faint);
+  font-size: var(--font-xs);
+  text-align: right;
+}
+.resource-hit mark {
+  background: none;
+  color: var(--accent);
+  font-weight: 600;
+}
+.resource-search-empty {
+  padding: var(--space-6) var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+.resource-search-footer {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-4);
+  border-top: var(--border-width) solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.resource-search-scope {
+  margin-left: auto;
+  color: var(--text-faint);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .resource-search {
+    animation: resource-search-in 90ms ease-out;
+  }
+}
+@keyframes resource-search-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -4px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@media (max-width: 1320px) {
+  .resource-search-trigger {
+    width: 220px;
+  }
+}

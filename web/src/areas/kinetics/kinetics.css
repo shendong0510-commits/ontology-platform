@@ -1,0 +1,382 @@
+/* 行动类型与函数的定义详情。沿用类型工作区的细边框面板与小表格节奏。 */
+.kinetic-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-block: var(--space-4);
+}
+.kinetic-panel {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.kinetic-panel > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.kinetic-panel > header h2 {
+  font-size: var(--font-table);
+  font-weight: 600;
+}
+.kinetic-panel > header > a {
+  margin-left: auto;
+  font-size: var(--font-xs);
+}
+.kinetic-version {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.kinetic-tag.bp6-tag {
+  margin-left: var(--space-2);
+}
+.kinetic-constraints {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.kinetic-object-type {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+.kinetic-object-type .bp6-icon {
+  color: var(--text-muted);
+}
+.kinetic-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.kinetic-list > li {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+  font-size: var(--font-table);
+}
+.kinetic-list > li:last-child {
+  border-bottom: 0;
+}
+.kinetic-rule-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-1);
+}
+.kinetic-rule-head .bp6-icon {
+  color: var(--text-muted);
+}
+.kinetic-rule-head a {
+  font-size: var(--font-xs);
+}
+.kinetic-assignments {
+  border-collapse: collapse;
+  margin-left: var(--space-6);
+  font-size: var(--font-table);
+}
+.kinetic-assignments td {
+  padding: 2px var(--space-3) 2px 0;
+  vertical-align: baseline;
+}
+.kinetic-assignments td code {
+  margin-left: var(--space-2);
+  font-size: var(--font-xs);
+  color: var(--text-faint);
+}
+.kinetic-arrow {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.kinetic-condition {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.kinetic-condition small {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.kinetic-returns {
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  font-size: var(--font-table);
+  color: var(--text-muted);
+  border-top: var(--border-width) solid var(--border);
+}
+.kinetic-returns code {
+  color: var(--text);
+}
+.kinetic-formula {
+  margin: 0;
+  padding: var(--space-3);
+  font: var(--font-table)/var(--line-body) var(--mono);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--surface-subtle);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.kinetic-run {
+  padding: var(--space-3);
+}
+
+/* 定义表单：可增删的行 + 紧凑的条件编辑 */
+.kinetic-hint {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  margin-bottom: var(--space-3);
+}
+.kinetic-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: stretch;
+}
+.kinetic-rows > .bp6-button {
+  align-self: flex-start;
+}
+.kinetic-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) 0;
+  border-top: var(--border-width) solid var(--border);
+}
+.kinetic-row-index {
+  color: var(--text-muted);
+  padding-top: var(--space-6);
+  font-size: var(--font-xs);
+  width: 16px;
+}
+.kinetic-row-fields {
+  flex: 1;
+  min-width: 0;
+}
+.kinetic-row-fields .bp6-form-group {
+  margin-bottom: var(--space-2);
+}
+.kinetic-row-checks {
+  display: flex;
+  gap: var(--space-4);
+}
+.kinetic-row-checks .bp6-checkbox {
+  margin: 0;
+}
+.kinetic-assign-editor {
+  width: 100%;
+  border-collapse: collapse;
+  margin: var(--space-2) 0;
+  font-size: var(--font-table);
+}
+.kinetic-assign-editor th {
+  text-align: left;
+  font-size: var(--font-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: 0 var(--space-2) var(--space-1) 0;
+}
+.kinetic-assign-editor td {
+  padding: 2px var(--space-2) 2px 0;
+}
+.kinetic-assign-editor .bp6-html-select,
+.kinetic-assign-editor .bp6-html-select select {
+  width: 100%;
+}
+.kinetic-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-1);
+}
+.kinetic-add {
+  display: flex;
+  gap: var(--space-2);
+}
+.kinetic-key {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-4);
+  margin-bottom: var(--space-2);
+}
+.kinetic-key .bp6-checkbox,
+.kinetic-key .bp6-form-group {
+  margin: 0;
+}
+.kinetic-key small {
+  font-size: var(--font-xs);
+}
+.kinetic-condition-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr);
+  gap: var(--space-2);
+  align-items: start;
+  margin-bottom: var(--space-2);
+}
+.kinetic-operand {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+.kinetic-operand .bp6-html-select,
+.kinetic-operand .bp6-html-select select {
+  width: 100%;
+}
+.kinetic-editor-block {
+  margin-top: var(--space-3);
+}
+.kinetic-review dl {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+}
+.kinetic-review dl > div {
+  display: contents;
+}
+.kinetic-review pre {
+  max-height: 240px;
+  overflow: auto;
+  font: var(--font-xs)/var(--line-body) var(--mono);
+  background: var(--surface-subtle);
+  padding: var(--space-3);
+}
+.kinetic-formula-input {
+  font-family: var(--mono);
+}
+.kinetic-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+.kinetic-chips button {
+  font: var(--font-xs)/18px var(--mono);
+  padding: 0 var(--space-2);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+.kinetic-chips button:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.kinetic-chips button.is-parameter {
+  background: var(--surface-accent);
+}
+.kinetic-readback {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.kinetic-readback code {
+  color: var(--text);
+}
+.kinetic-chips button.is-relation {
+  border-style: dashed;
+}
+.kinetic-trusted {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+.kinetic-trusted label {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  column-gap: var(--space-2);
+  row-gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.kinetic-trusted label input {
+  grid-row: span 4;
+  align-self: start;
+  margin-top: 3px;
+}
+.kinetic-trusted label.is-current {
+  border-color: var(--accent);
+  background: var(--surface-accent);
+}
+.kinetic-trusted label span {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.kinetic-trusted label code,
+.kinetic-trusted small {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+.kinetic-trusted .tw-mini-table {
+  margin-top: var(--space-1);
+}
+.kinetic-digest {
+  font-family: var(--mono);
+}
+.kinetic-rejected {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.kinetic-rejected h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.kinetic-rejected ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.kinetic-rejected li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 4px 0;
+  font-size: 12px;
+}
+.kinetic-rejected li span {
+  flex-basis: 100%;
+  color: var(--text-muted);
+}
+.kinetic-trusted-info {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--font-table);
+}
+.kinetic-trusted-info dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  min-width: 0;
+}
+.kinetic-trusted-info .muted {
+  font-size: var(--font-xs);
+}
+.kinetic-reads {
+  flex-direction: column;
+}
+.declared-reads td:nth-child(3) {
+  max-width: 380px;
+}
+.declared-reads td:last-child {
+  white-space: nowrap;
+}
+.declared-reads-other {
+  margin: 4px 0 0;
+  font-size: var(--font-xs);
+}

@@ -1,0 +1,92 @@
+/* 派生属性：小标记、失败原因与详情里的计算依据。 */
+.derived-mark.bp6-tag {
+  margin-left: var(--space-1);
+  padding: 0 4px;
+  min-height: 16px;
+  font-size: var(--font-xs);
+  gap: 2px;
+  vertical-align: middle;
+}
+.derived-empty {
+  color: var(--text-faint);
+  font-size: var(--font-xs);
+}
+.derived-failure {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--warning);
+  font-size: var(--font-xs);
+}
+.derived-evidence {
+  margin-top: var(--space-4);
+}
+.derived-evidence h2 {
+  font-size: var(--font-table);
+  font-weight: 600;
+  margin: 0 0 var(--space-2);
+}
+.derived-evidence h2 small {
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.derived-evidence article {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.derived-evidence article > header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+.derived-evidence article > header code {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.derived-result {
+  margin-left: auto;
+  font-weight: 600;
+}
+.derived-implementation {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-xs);
+}
+.derived-implementation code {
+  color: var(--text-muted);
+}
+.derived-inputs,
+.derived-reason {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.derived-reason {
+  color: var(--warning);
+}
+.derived-evidence .function-relations {
+  margin-top: var(--space-2);
+}
+.derived-picker {
+  margin-top: var(--space-2);
+}
+.derived-picker table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-table);
+  margin-top: var(--space-1);
+}
+.derived-picker td {
+  padding: 2px var(--space-2) 2px 0;
+  vertical-align: middle;
+}
+.derived-picker small {
+  display: block;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}

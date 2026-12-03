@@ -1,0 +1,129 @@
+.workspace-main:has(.rebase-workspace) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.workspace-main:has(.rebase-workspace) > * {
+  flex-shrink: 0;
+}
+.rebase-summary {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+.rebase-guidance {
+  margin: var(--space-2) 0 var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+.workspace-main .rebase-workspace {
+  display: grid;
+  grid-template-columns: var(--review-resources-width) minmax(0, 1fr);
+  flex: 1;
+  min-height: 0;
+  border: var(--border-width) solid var(--border);
+}
+.rebase-resources,
+.rebase-detail {
+  min-width: 0;
+  overflow: auto;
+}
+.rebase-resources {
+  border-right: var(--border-width) solid var(--border);
+}
+.rebase-resource {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  text-align: left;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-bottom: var(--border-width) solid var(--border);
+  padding: var(--space-3);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.rebase-resource:hover,
+.rebase-resource.is-selected {
+  background: var(--surface-selected);
+}
+.rebase-resource strong {
+  font-weight: 500;
+}
+.rebase-resource > span,
+.rebase-resource code {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.rebase-resource-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.rebase-resource-heading h2 {
+  font-size: var(--font-body);
+}
+.rebase-resource-heading code {
+  color: var(--text-muted);
+}
+.rebase-choices {
+  padding: var(--space-3);
+  margin: 0;
+  border-bottom: var(--border-width) solid var(--border);
+}
+.rebase-choices > label {
+  font-weight: 500;
+}
+.rebase-choices .bp6-control {
+  margin-bottom: 0;
+}
+.rebase-comparison {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-table);
+}
+.rebase-comparison th,
+.rebase-comparison td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  font-weight: 400;
+}
+.rebase-comparison thead th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.rebase-comparison th:first-child {
+  width: 22%;
+}
+.rebase-comparison td.is-changed > span {
+  background: var(--surface-accent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.rebase-presence {
+  color: var(--text-muted);
+}
+.rebase-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) 0;
+  font-size: var(--font-table);
+  color: var(--text-muted);
+}

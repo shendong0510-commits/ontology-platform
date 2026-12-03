@@ -1,0 +1,91 @@
+.candidate-workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+.candidate-context {
+  flex: none;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-4);
+}
+.candidate-context-title,
+.candidate-context-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.candidate-context-title strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.candidate-context-title > span:last-child,
+.candidate-context > p {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.candidate-context-title > span:last-child {
+  white-space: nowrap;
+}
+.candidate-context > p {
+  margin: 0;
+}
+.candidate-context-actions {
+  font-size: var(--font-xs);
+}
+.candidate-checks {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  font-size: var(--font-xs);
+}
+.candidate-checks[open] {
+  grid-column: 1 / -1;
+  grid-row: auto;
+  justify-self: stretch;
+}
+.candidate-checks summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.candidate-checks ul {
+  max-height: 120px;
+  overflow: auto;
+  margin: var(--space-2) 0;
+}
+.candidate-checks p {
+  margin: var(--space-2) 0;
+}
+.candidate-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.candidate-content > .objects-workspace,
+.candidate-content > .object-full {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 2026-11-21 候选修订过期或已关闭时的去向 */
+.candidate-stale {
+  margin-top: var(--space-3);
+}
+.candidate-stale-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+.candidate-stale-actions a.bp6-button {
+  text-decoration: none;
+}
+.candidate-stale small {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}

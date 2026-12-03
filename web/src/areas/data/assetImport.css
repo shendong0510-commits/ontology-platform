@@ -1,0 +1,89 @@
+/* 文件导入资产 */
+.asset-upload-dialog {
+  width: 760px;
+  max-width: calc(100vw - 48px);
+}
+.asset-upload-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-table);
+}
+.asset-upload-summary span {
+  color: var(--text-muted);
+}
+.asset-upload-preview .bp6-callout {
+  margin-bottom: var(--space-2);
+}
+.asset-upload-preview .bp6-callout p {
+  margin: 2px 0;
+}
+.asset-upload-columns {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--font-table);
+}
+.asset-upload-columns th {
+  text-align: left;
+  font-size: var(--font-xs);
+  font-weight: 500;
+  color: var(--text-muted);
+  padding: var(--space-1) var(--space-2);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.asset-upload-columns td {
+  padding: 2px var(--space-2);
+  border-bottom: var(--border-width) solid var(--border);
+  vertical-align: middle;
+}
+.asset-upload-columns td code {
+  margin-left: var(--space-1);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.asset-upload-columns td .bp6-tag {
+  margin-left: var(--space-1);
+}
+.asset-upload-columns .bp6-control {
+  margin: 0;
+}
+.asset-upload-columns tr.is-excluded td span {
+  color: var(--text-faint);
+  text-decoration: line-through;
+}
+.asset-upload-preview h4 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.asset-upload-sample {
+  overflow: auto;
+  max-height: 240px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.asset-upload-sample table {
+  border-collapse: collapse;
+  font-size: var(--font-xs);
+  white-space: nowrap;
+}
+.asset-upload-sample th,
+.asset-upload-sample td {
+  padding: 2px var(--space-2);
+  border-bottom: var(--border-width) solid var(--border);
+  text-align: left;
+}
+.asset-upload-sample th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-subtle);
+  font-weight: 500;
+}
+.asset-upload-actions {
+  display: flex;
+  gap: var(--space-2);
+  margin: var(--space-1) 0 var(--space-2);
+}

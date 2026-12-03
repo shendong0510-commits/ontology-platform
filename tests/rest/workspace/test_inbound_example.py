@@ -1,0 +1,71 @@
+import subprocess
+import sys
+from pathlib import Path
+
+from server.agent.examples import example_questions
+from server.kernel import AuthContext, OntologyService, ProfileManager
+from server.kernel.functions.trusted_discovery import discover, use_content
+
+ROOT = Path(__file__).resolve().parents[3]
+EXAMPLE = ROOT / "examples" / "inbound-logistics"
+
+
+def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path, monkeypatch):
+    monkeypatch.delenv("ONTOLOGY_AGENT_SCOPE", raising=False)
+    clean = tmp_path / "public"
+    experiment = tmp_path / "experiment"
+    asset_ids = []
+    for directory in (clean, experiment):
+        command = [sys.executable, "-B", str(EXAMPLE / "setup.py"), str(directory)]
+        if directory == experiment:
+            command.extend(["--warehouse", str(clean / "warehouse.duckdb")])
+        subprocess.run(command, cwd=tmp_path, check=True, capture_output=True)
+        manager = ProfileManager(directory / "profiles", {"inbound-demo"})
+        with use_content(discover([EXAMPLE])):
+            service = OntologyService(manager.open("inbound-demo"))
+            ctx = AuthContext(service.open_local_session("test-example")["operator"].secret)
+            try:
+                assert [q["label"] for q in example_questions(service, ctx)] == [
+                    "追查到货延误",
+                    "核对分批签收",
+                ]
+                scope = service.scopes(ctx)[0]
+                reader = service.issue_token(
+                    ctx,
+                    role="consumer",
+                    operations={"instances:read", "metadata:read"},
+                    scope_rid=scope["rid"],
+                )
+                assert example_questions(service, AuthContext(reader.secret)) == []
+                service.revoke_token(ctx, reader.id)
+                assets = service.assets(ctx)
+                assert len(assets) == 18
+                asset_ids.append({a["assetId"] for a in assets})
+                evidence = service.interface_metadata(ctx, "InboundEvidence")
+                assert {t["apiName"] for t in evidence["implementations"]} == {
+                    "StopEvent",
+                    "GoodsReceiptLine",
+                }
+                rows = service.run_function(
+                    ctx,
+                    "TraceInboundDelay",
+                    {
+                        "implementationVersion": "1.0.0",
+                        "parameters": {
+                            "focus": {
+                                "objectType": "InboundRequestLine",
+                                "primaryKey": "RL-20261202-001",
+                            },
+                            "asOf": "2026-12-02T06:00:00Z",
+                        },
+                    },
+                )["result"]
+                assert rows[0]["earliestObservedStage"] == "提货签到"
+                assert rows[0]["pickupDelayMinutes"] == 32
+                assert "TMS_APP | DEMO-EVENT-001" in rows[0]["sourceRecords"]
+                assert len(service.layout(ctx, "typeGraph")["positions"]) == 18
+            finally:
+                service.close_local_session(ctx)
+    assert asset_ids[0].isdisjoint(asset_ids[1])
+    repeated = subprocess.run(command, cwd=tmp_path, capture_output=True)
+    assert repeated.returncode != 0

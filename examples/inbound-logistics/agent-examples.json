@@ -1,0 +1,12 @@
+[
+  {
+    "function": "TraceInboundDelay",
+    "label": "追查到货延误",
+    "question": "工厂 A 要求 09:40 至 10:00 到厂的那批车门线束，最早在哪个环节晚了？"
+  },
+  {
+    "function": "ReconcileWaybillReceipts",
+    "label": "核对分批签收",
+    "question": "工厂 A 要求 09:40 至 10:00 到厂的那批车门线束分几次签收，每次收了多少？"
+  }
+]

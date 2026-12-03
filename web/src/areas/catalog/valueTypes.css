@@ -1,0 +1,54 @@
+.value-version-context {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  margin: var(--space-3) 0;
+}
+
+.value-version-context .bp6-form-group {
+  margin: 0;
+}
+
+.value-version-context .muted {
+  padding-bottom: var(--space-1);
+}
+
+.value-constraint-detail {
+  display: contents;
+}
+
+.value-constraint-detail dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.value-pattern-editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-2);
+}
+
+.value-pattern-expression {
+  margin-top: var(--space-1);
+}
+
+.value-pattern-expression summary {
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.value-pattern-expression code {
+  display: block;
+  margin-top: var(--space-1);
+}
+
+.value-code-labels {
+  display: grid;
+  gap: var(--space-1);
+}
+.value-code-labels label {
+  display: grid;
+  grid-template-columns: minmax(120px, 200px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}

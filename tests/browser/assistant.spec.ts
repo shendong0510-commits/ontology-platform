@@ -1,0 +1,451 @@
+import { expect, test, type Page } from '@playwright/test';
+import starterQuestions from '../../examples/inbound-logistics/agent-examples.json';
+
+// 各轮可以重复使用同一引用编号。样例故意让两轮的 c4/0 指向不同原始记录。
+const chatPath = '**/api/v1/profiles/workspace/agent/chat';
+
+// Exercise conversations created before the model picker was deployed.
+test.beforeEach(async ({ page }) => {
+  await page.route('**/api/v1/profiles/workspace/agent/models', route =>
+    route.fulfill({ status: 404, json: { error: { code: 'ROUTE_NOT_FOUND' } } }),
+  );
+});
+
+type Step = {
+  reply?: Record<string, unknown>;
+  status?: number;
+  error?: { code: string; message: string };
+  gate?: Promise<void>;
+  abort?: boolean;
+};
+
+async function mockChat(page: Page, steps: Step[]) {
+  const bodies: Record<string, unknown>[] = [];
+  await page.route(chatPath, async route => {
+    bodies.push(route.request().postDataJSON());
+    const step = steps.shift();
+    const requestId = 'req-test-' + bodies.length;
+    if (step?.gate) await step.gate;
+    try {
+      if (!step)
+        await route.fulfill({ status: 500, json: { error: { code: 'NO_MOCK', message: '测试没有准备响应' }, requestId } });
+      else if (step.abort) await route.abort('connectionrefused');
+      else if (step.reply)
+        await route.fulfill({
+          json: { data: step.reply, readContext: { profileId: 'workspace', ontologyVersion: 1 }, warnings: [], requestId },
+        });
+      else await route.fulfill({ status: step.status ?? 500, json: { error: step.error, requestId } });
+    } catch {
+      // 页面已经取消了这次请求。
+    }
+  });
+  return bodies;
+}
+
+function gate() {
+  let release!: () => void;
+  const promise = new Promise<void>(resolve => (release = resolve));
+  return { promise, release };
+}
+
+/** 14:00 追查晚点：提货签到约定 07:20、实际 07:52，晚 32 分钟。 */
+const delayReply = {
+  conversationId: 'conv-test-1',
+  outcome: 'verified',
+  asOf: '2026-12-02T14:00:00+08:00',
+  timeZone: 'Asia/Shanghai',
+  message:
+    '最早晚点的环节是提货签到：约定 07:20 前签到，实际 07:52 签到，晚 32 分钟 [c4/0]。\n之后首站发车晚 38 分钟，到厂签到晚 2 分钟 [c4/0]。\n\n提货签到的打卡记录 [c6/0]，到厂签到的打卡记录 [c6/4]。优先找供应商A、承运商D核实。',
+  evidence: [
+    {
+      ref: 'c4/0',
+      title: '追查要货明细晚点环节',
+      record: '运单明细 WL-20261202-01-01',
+      sources: [
+        { system: 'ERP', recordId: 'REQ/20261202-001' },
+        { system: 'TMS', recordId: 'ITEM/WL-20261202-01-01' },
+        { system: 'TMS_APP', recordId: 'APP/EV-20261202-01-1-01' },
+      ],
+      fields: [
+        { label: '提货预约截止', value: '2026/12/02 07:20' },
+        { label: '提货签到', value: '2026/12/02 07:52' },
+        { label: '提货签到相对预约截止的分钟差', value: '32' },
+      ],
+      object: {
+        type: 'WaybillLine',
+        primaryKey: 'WL-20261202-01-01',
+        href: '/p/workspace/objects?type=WaybillLine&pk=WL-20261202-01-01&view=full',
+      },
+    },
+    {
+      ref: 'c6/0',
+      title: '现场作业记录',
+      record: '作业记录号 EV-20261202-01-1-01',
+      sources: [
+        {
+          system: 'TMS_APP',
+          recordId: 'APP/EV-20261202-01-1-01',
+          occurredAt: '2026-12-01T23:52:00.000Z',
+          ingestedAt: '2026-12-01T23:53:00.000Z',
+        },
+      ],
+      fields: [{ label: '作业类型', value: '签到' }],
+    },
+    {
+      ref: 'c6/4',
+      title: '现场作业记录',
+      record: '作业记录号 EV-20261202-01-2-01',
+      sources: [
+        {
+          system: 'TMS_APP',
+          recordId: 'APP/EV-20261202-01-2-01',
+          occurredAt: '2026-12-02T02:02:00.000Z',
+          ingestedAt: '2026-12-02T02:03:00.000Z',
+        },
+      ],
+    },
+  ],
+  steps: [
+    { label: '定位要货明细', summary: '找到 1 条' },
+    { label: '追查晚点环节', summary: '函数返回 1 行' },
+    { label: '读取现场作业记录', summary: '8 条' },
+  ],
+};
+
+/** 追问收齐时间：10:50 和 11:26 各签收 55 套。引用号同样是 c4/0，但指向签收记录。 */
+const receiptReply = {
+  conversationId: 'conv-test-1',
+  outcome: 'verified',
+  asOf: '2026-12-02T14:00:00+08:00',
+  timeZone: 'Asia/Shanghai',
+  message: '这批车门线束 11:26 收齐，分两次签收 [c4]。\n10:50 签收 55 套 [c4/0]；11:26 签收 55 套 [c4/1]。',
+  evidence: [
+    {
+      ref: 'c4/0',
+      title: '仓库签收记录',
+      record: '签收明细 RC-20261202-01-01-1',
+      sources: [
+        {
+          system: 'WMS',
+          recordId: 'RCPT/RC-20261202-01-01-1',
+          occurredAt: '2026-12-02T02:50:00.000Z',
+          ingestedAt: '2026-12-02T02:52:00.000Z',
+        },
+      ],
+      fields: [{ label: '实收数量', value: '55 套' }],
+    },
+    {
+      ref: 'c4/1',
+      title: '仓库签收记录',
+      record: '签收明细 RC-20261202-01-01-2',
+      sources: [
+        {
+          system: 'WMS',
+          recordId: 'RCPT/RC-20261202-01-01-2',
+          occurredAt: '2026-12-02T03:26:00.000Z',
+          ingestedAt: '2026-12-02T03:27:00.000Z',
+        },
+      ],
+      fields: [{ label: '实收数量', value: '55 套' }],
+    },
+  ],
+};
+
+/** 09:45 时点：只有提货侧记录，到厂和签收凭证还没有。 */
+const earlyReply = {
+  conversationId: 'conv-test-2',
+  outcome: 'verified',
+  asOf: '2026-12-02T09:45:00+08:00',
+  timeZone: 'Asia/Shanghai',
+  message:
+    '截至 09:45，最早晚点的环节是提货签到：约定 07:20，实际 07:52，晚 32 分钟 [c4/0]。\n要求 09:40 至 10:00 到厂，这个时点还没有到厂签到和仓库签收记录 [c4/0]。',
+  evidence: [
+    {
+      ref: 'c4/0',
+      title: '追查要货明细晚点环节',
+      record: '运单明细 WL-20261202-01-01',
+      sources: [
+        {
+          system: 'TMS_APP',
+          recordId: 'APP/EV-20261202-01-1-01',
+          occurredAt: '2026-12-01T23:52:00.000Z',
+          ingestedAt: '2026-12-01T23:53:00.000Z',
+        },
+      ],
+      fields: [{ label: '缺失的业务记录', value: '到厂签到、仓库签收' }],
+    },
+  ],
+};
+
+const question1 = starterQuestions[0].question;
+const question2 = '这批料后来几点收齐的？';
+
+async function openAgent(page: Page) {
+  await page.goto('/p/workspace/assistant');
+  await expect(page.getByRole('heading', { name: 'Ontology Agent', level: 1 })).toBeVisible();
+}
+
+const input = (page: Page) => page.getByRole('textbox', { name: '问题' });
+const panel = (page: Page) => page.locator('#assistant-evidence');
+const turn = (page: Page, n: number) => page.locator(`.assistant-turn[data-turn="${n}"]`);
+
+async function setHistory(page: Page, value: string) {
+  await page.getByRole('combobox', { name: '查询时点' }).selectOption('history');
+  await page.getByLabel('历史查询时点（北京时间）').fill(value);
+}
+
+test('问候作为普通对话显示，同一会话接着查业务凭证', async ({ page }) => {
+  await openAgent(page);
+  const bodies = await mockChat(page, [
+    { reply: { ...delayReply, outcome: 'conversation', message: '你好！', evidence: [], steps: [] } },
+    { reply: receiptReply },
+  ]);
+  await input(page).fill('你好');
+  await input(page).press('Enter');
+  const first = turn(page, 1);
+  await expect(first.locator('.answer-status strong')).toHaveText('对话');
+  await expect(first.locator('.answer-text')).toHaveText('你好！');
+  await expect(first.locator('.answer-footer, .answer-note')).toHaveCount(0);
+  await input(page).fill(question2);
+  await input(page).press('Enter');
+  await expect(turn(page, 2).locator('.answer-status strong')).toHaveText('已核实');
+  expect(bodies[1].conversationId).toBe(delayReply.conversationId);
+});
+
+test('从导航进入，按历史时点提问、连续追问，两轮凭证各自打开', async ({ page }, testInfo) => {
+  await page.route('**/api/v1/profiles/workspace/agent/examples', route =>
+    route.fulfill({ json: { data: starterQuestions.map(({ label, question }) => ({ label, question })) } }),
+  );
+  await page.goto('/p/workspace/home');
+  const nav = page.getByRole('navigation', { name: '平台导航' });
+  await nav.getByRole('link', { name: 'Ontology Agent' }).click();
+  await expect(page).toHaveURL(/\/p\/workspace\/assistant$/);
+  await expect(page.getByRole('heading', { name: 'Ontology Agent', level: 1 })).toBeVisible();
+
+  // 空白会话：输入框可见，最多两个示例，时点默认当前时间。
+  await expect(input(page)).toBeVisible();
+  const examples = page.locator('.assistant-examples').getByRole('button');
+  await expect(examples).toHaveCount(2);
+  await expect(examples).toHaveText(['追查到货延误', '核对分批签收']);
+  await expect(page.getByRole('combobox', { name: '查询时点' })).toHaveValue('now');
+  await page.screenshot({ path: testInfo.outputPath('01-empty.png') });
+
+  // 选历史时点时默认填现在，不是演示日期。
+  await page.getByRole('combobox', { name: '查询时点' }).selectOption('history');
+  const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai' }).format(new Date());
+  await expect(page.getByLabel('历史查询时点（北京时间）')).toHaveValue(new RegExp('^' + today + 'T\\d\\d:\\d\\d'));
+  await page.getByLabel('历史查询时点（北京时间）').fill('2026-12-02T14:00');
+
+  const first = gate();
+  const bodies = await mockChat(page, [{ reply: delayReply, gate: first.promise }, { reply: receiptReply }]);
+  await examples.first().click();
+  await expect(input(page)).toHaveValue(question1);
+  await expect(input(page)).toBeFocused();
+  await input(page).press('Enter');
+
+  // 查询中：显示等待，换成停止按钮；再按 Enter 不会重复发送。
+  await expect(turn(page, 1).locator('.answer-pending')).toContainText('正在查询平台记录');
+  await expect(page.getByRole('button', { name: '停止' })).toBeVisible();
+  await expect(input(page)).toHaveValue('');
+  await input(page).fill(question2);
+  await input(page).press('Enter');
+  await expect(page.locator('.composer-notice')).toHaveText('上一问还在查询，回答后再发送');
+  await page.screenshot({ path: testInfo.outputPath('02-pending.png') });
+  expect(bodies).toHaveLength(1);
+  expect(bodies[0]).toEqual({ question: question1, asOf: '2026-12-02T14:00:00+08:00', timeZone: 'Asia/Shanghai' });
+  first.release();
+
+  // 第一轮：结论、时点、引用。
+  const answer1 = turn(page, 1).locator('.answer');
+  await expect(answer1.locator('.answer-status')).toHaveText(/已核实\s*截至 2026\/12\/02 14:00 北京时间/);
+  await expect(answer1).toContainText('晚 32 分钟');
+  await expect(turn(page, 1).locator('.turn-question small')).toHaveText('按 2026/12/02 14:00 查询（北京时间）');
+  await answer1.getByRole('button', { name: '查看第 1 轮凭证 c6/0' }).click();
+  await expect(panel(page)).toBeVisible();
+  await expect(panel(page)).toContainText('第 1 轮回答');
+  await expect(panel(page)).toContainText('TMS_APP');
+  await expect(panel(page)).toContainText('APP/EV-20261202-01-1-01');
+  await expect(panel(page)).toContainText('发生时间2026/12/02 07:52');
+  await expect(panel(page)).toContainText('入库时间2026/12/02 07:53');
+  await page.screenshot({ path: testInfo.outputPath('03-turn1-evidence.png') });
+
+  // 追问沿用会话和时点。
+  await page.getByRole('button', { name: '发送', exact: true }).click();
+  await expect(turn(page, 2).locator('.answer-status')).toContainText('已核实');
+  expect(bodies[1]).toEqual({
+    question: question2,
+    conversationId: 'conv-test-1',
+    asOf: '2026-12-02T14:00:00+08:00',
+    timeZone: 'Asia/Shanghai',
+  });
+
+  // 两轮都有 c4/0，各自打开自己的凭证。
+  const answer2 = turn(page, 2).locator('.answer');
+  await expect(answer2).toContainText('10:50 签收 55 套');
+  await answer2.getByRole('button', { name: '查看第 2 轮凭证 c4/0' }).click();
+  await expect(panel(page)).toContainText('第 2 轮回答');
+  await expect(panel(page)).toContainText('WMS');
+  await expect(panel(page)).toContainText('RCPT/RC-20261202-01-01-1');
+  await expect(panel(page)).toContainText('发生时间2026/12/02 10:50');
+  await expect(panel(page)).not.toContainText('TMS_APP');
+  await page.screenshot({ path: testInfo.outputPath('04-turn2-evidence.png') });
+
+  const chip1 = answer1.getByRole('button', { name: '查看第 1 轮凭证 c4/0' }).first();
+  await chip1.click();
+  await expect(panel(page)).toContainText('第 1 轮回答');
+  await expect(panel(page)).toContainText('运单明细 WL-20261202-01-01');
+  await expect(panel(page)).toContainText('ERP');
+  await expect(panel(page)).toContainText('接口没有提供这条记录的时间');
+  await expect(panel(page)).not.toContainText('WMS');
+
+  // 键盘：Esc 关闭，焦点回到引用号；Enter 也能打开。
+  await page.keyboard.press('Escape');
+  await expect(panel(page)).toHaveCount(0);
+  await expect(chip1).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(panel(page)).toContainText('运单明细 WL-20261202-01-01');
+
+  // 整轮凭证：第二轮两条签收各 55 套。
+  await answer2.getByRole('button', { name: '凭证 2 条' }).click();
+  await expect(panel(page).locator('.evidence-card')).toHaveCount(2);
+  await expect(panel(page)).toContainText('发生时间2026/12/02 11:26');
+  await expect(panel(page).locator('.evidence-fields').first()).toContainText('55 套');
+
+  // 查询过程折叠成一行，展开后看到每一步。
+  await turn(page, 1).getByText(/查询过程 · 3 步/).click();
+  await expect(turn(page, 1).locator('.answer-steps li')).toHaveCount(3);
+
+  // 离开页面再回来，对话还在，可以接着问。
+  await nav.getByRole('link', { name: '概览' }).click();
+  await nav.getByRole('link', { name: 'Ontology Agent' }).click();
+  await expect(turn(page, 2).locator('.answer')).toContainText('11:26 收齐');
+  await expect(page.getByLabel('历史查询时点（北京时间）')).toHaveValue('2026-12-02T14:00');
+});
+
+test('新建对话后按 09:45 查询；旧请求晚到不进新对话；输入法与换行', async ({ page }, testInfo) => {
+  await openAgent(page);
+  const late = gate();
+  const bodies = await mockChat(page, [{ reply: delayReply, gate: late.promise }, { reply: earlyReply }]);
+
+  // 中文输入法组字时按 Enter 只上屏，不发送；Shift+Enter 换行。
+  await input(page).fill('工厂 A 车门线束');
+  await input(page).dispatchEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true });
+  await input(page).press('Shift+Enter');
+  await input(page).pressSequentially('最早在哪里晚了？');
+  await expect(input(page)).toHaveValue('工厂 A 车门线束\n最早在哪里晚了？');
+  expect(bodies).toHaveLength(0);
+
+  await input(page).press('Enter');
+  await expect(turn(page, 1).locator('.answer-pending')).toBeVisible();
+  expect(bodies[0]).toEqual({ question: '工厂 A 车门线束\n最早在哪里晚了？', timeZone: 'Asia/Shanghai' });
+
+  // 回答还没到就新建对话：旧回答到达后不出现。
+  await page.getByRole('button', { name: '新建对话' }).click();
+  await expect(page.locator('.assistant-turn')).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: '查询时点' })).toHaveValue('now');
+  late.release();
+  await page.waitForTimeout(300);
+  await expect(page.locator('.assistant-turn')).toHaveCount(0);
+  await expect(page.getByText('晚 32 分钟')).toHaveCount(0);
+
+  await setHistory(page, '2026-12-02T09:45');
+  await input(page).fill(question1);
+  await input(page).press('Enter');
+  const answer = turn(page, 1).locator('.answer');
+  await expect(answer.locator('.answer-status')).toHaveText(/截至 2026\/12\/02 09:45 北京时间/);
+  expect(bodies[1]).toEqual({ question: question1, asOf: '2026-12-02T09:45:00+08:00', timeZone: 'Asia/Shanghai' });
+  await expect(answer).toContainText('还没有到厂签到和仓库签收记录');
+  await answer.getByRole('button', { name: '查看第 1 轮凭证 c4/0' }).first().click();
+  await expect(panel(page)).toContainText('TMS_APP');
+  await expect(panel(page)).toContainText('到厂签到、仓库签收');
+  await expect(panel(page)).not.toContainText('WMS');
+  await expect(answer.getByRole('button', { name: /c6\/4/ })).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('05-early.png') });
+});
+
+test('需要补充条件、未能核实、无权限和接口不可用', async ({ page }, testInfo) => {
+  await openAgent(page);
+  const bodies = await mockChat(page, [
+    {
+      reply: {
+        conversationId: 'conv-test-3',
+        outcome: 'clarification',
+        asOf: '2026-12-02T14:00:00+08:00',
+        message: '请指定要查的对象，可以给出名称或主键。',
+        evidence: [],
+        candidates: [
+          { index: 1, label: '车门线束（左）', detail: 'RL-20261202-001' },
+          { index: 2, label: '车门线束（右）', detail: 'RL-20261202-002' },
+        ],
+      },
+    },
+    {
+      reply: {
+        conversationId: 'conv-test-3',
+        outcome: 'unverified',
+        asOf: '2026-12-02T14:00:00+08:00',
+        message: '未得到可核实的答案。',
+        evidence: [],
+      },
+    },
+    { status: 403, error: { code: 'OPERATION_FORBIDDEN', message: 'forbidden' } },
+    { status: 503, error: { code: 'AGENT_UNAVAILABLE', message: 'agent offline' } },
+    { abort: true },
+  ]);
+
+  await input(page).fill('车门线束最早在哪里晚了？');
+  await input(page).press('Enter');
+  const first = turn(page, 1).locator('.answer');
+  await expect(first.locator('.answer-status')).toContainText('需要补充条件');
+  await first.getByRole('button', { name: '选第 2 个：车门线束（右）' }).click();
+  expect(bodies[1]).toMatchObject({ question: '第2个', conversationId: 'conv-test-3' });
+  await expect(turn(page, 2).locator('.answer-status')).toContainText('未能核实');
+  await expect(turn(page, 2)).toContainText('这次没有可以核实的结论');
+  await expect(first.getByRole('button', { name: /^选第/ }).first()).toBeDisabled();
+
+  await input(page).fill('收货差异是多少？');
+  await input(page).press('Enter');
+  await expect(turn(page, 3).getByRole('alert')).toContainText('没有使用 Ontology Agent 的权限');
+  await expect(input(page)).toHaveValue('收货差异是多少？');
+  await expect(turn(page, 3)).toContainText('问题已保留在输入框');
+  await page.screenshot({ path: testInfo.outputPath('06-permission.png') });
+
+  await page.getByRole('button', { name: '发送', exact: true }).click();
+  await expect(turn(page, 4).getByRole('alert')).toContainText('Agent 服务暂不可用');
+  await expect(input(page)).toHaveValue('收货差异是多少？');
+  await input(page).fill('');
+  await turn(page, 4).getByRole('button', { name: '重新发送' }).click();
+  await expect(turn(page, 4).getByRole('alert')).toContainText('Agent 服务暂不可用');
+  expect(bodies).toHaveLength(5);
+  expect(bodies[4]).toMatchObject({ question: '收货差异是多少？', conversationId: 'conv-test-3' });
+  await expect(input(page)).toHaveValue('收货差异是多少？');
+});
+
+test('停止后保留问题，空档案的真实聊天接口拒绝越范围查询', async ({ page }, testInfo) => {
+  const starters = page.waitForResponse(reply => reply.url().endsWith('/agent/examples'));
+  await openAgent(page);
+  expect((await (await starters).json()).data).toEqual([]);
+  await expect(page.locator('.assistant-examples')).toHaveCount(0);
+  const hold = gate();
+  const bodies = await mockChat(page, [{ reply: delayReply, gate: hold.promise }]);
+  await input(page).fill(question1);
+  await input(page).press('Enter');
+  await page.getByRole('button', { name: '停止' }).click();
+  await expect(turn(page, 1)).toContainText('已停止。问题已放回输入框。');
+  await expect(input(page)).toHaveValue(question1);
+  // 停止按钮切回提交按钮时，同一次点击不能触发浏览器的默认表单提交。
+  await expect(page.locator('.assistant-turn')).toHaveCount(1);
+  expect(bodies).toHaveLength(1);
+  hold.release();
+
+  // 测试档案没有已发布的消费范围，服务应在启动模型调用前拒绝请求。
+  await page.unrouteAll({ behavior: 'ignoreErrors' });
+  const response = page.waitForResponse(reply => reply.url().endsWith('/agent/chat'));
+  await page.getByRole('button', { name: '发送', exact: true }).click();
+  const real = await response;
+  expect(real.status()).toBe(403);
+  expect((await real.json()).error.code).toBe('AGENT_SCOPE_REQUIRED');
+  await expect(turn(page, 2).getByRole('alert')).toBeVisible();
+  await expect(input(page)).toHaveValue(question1);
+  await page.screenshot({ path: testInfo.outputPath('07-real-endpoint.png') });
+});

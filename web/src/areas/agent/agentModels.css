@@ -1,0 +1,380 @@
+/*
+ * 接入 Agent → 问答模型。上方一行看当前生效的设置，下方三步表单：
+ * 左列是步骤和一句说明，右列是字段，字段左缘对齐。没有卡片套卡片，分隔只用细线。
+ */
+:root {
+  --model-step-width: 184px;
+  --model-body-width: 680px;
+  --model-form-width: calc(var(--model-step-width) + var(--space-6) + var(--model-body-width));
+}
+.agent-models {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  max-width: var(--model-form-width);
+  margin-top: var(--space-4);
+  padding-bottom: var(--space-6);
+}
+.model-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 当前生效 */
+.model-current > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-2);
+}
+.model-current h2 {
+  margin: 0;
+  font-size: var(--font-table);
+  font-weight: 600;
+}
+.model-current > header small {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.model-current dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+}
+.model-current dl > div {
+  min-width: 0;
+  padding: var(--space-3) var(--space-4);
+}
+.model-current dl > div + div {
+  border-left: var(--border-width) solid var(--line-soft);
+}
+.model-current dt {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.model-current dd {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  margin: var(--space-1) 0 0;
+}
+.model-current dd strong {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: hidden;
+  font-size: var(--font-body);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.model-current dd small {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.model-current dd.is-ok strong .bp6-icon {
+  color: var(--success);
+}
+.model-current dd.is-missing strong .bp6-icon {
+  color: var(--warning);
+}
+
+/* 三步表单 */
+.model-form {
+  display: flex;
+  flex-direction: column;
+}
+.model-step {
+  display: grid;
+  grid-template-columns: var(--model-step-width) minmax(0, var(--model-body-width));
+  column-gap: var(--space-6);
+  padding: var(--space-6) 0;
+  border-top: var(--border-width) solid var(--border);
+}
+.model-step > header {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+.model-step-number {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  border: var(--border-width) solid var(--border);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+}
+.model-step h3 {
+  margin: 0;
+  font-size: var(--font-body);
+  font-weight: 600;
+  line-height: var(--line-title);
+}
+.model-step header p {
+  margin: var(--space-1) 0 0;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  line-height: 18px;
+}
+.model-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.model-step-body .bp6-form-group {
+  margin: 0;
+}
+.model-step-body .bp6-form-helper-text {
+  font-size: var(--font-xs);
+}
+
+/* 服务选择：两张单选卡片并排，选中时用平台强调色描边。 */
+.model-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.model-kinds .bp6-control-card {
+  padding: var(--space-3);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.model-kinds .bp6-control-card.bp6-selected {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+.model-kinds .bp6-control-card .bp6-control {
+  margin: 0;
+}
+.model-kinds .bp6-control-card-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.model-kinds strong {
+  font-weight: 600;
+}
+.model-kinds small {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+#agent-model-url[readonly] {
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+.model-key-saved,
+.model-key-input {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.model-key-input .bp6-input-group {
+  flex: 1;
+}
+.model-key-saved > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+  font-weight: 500;
+}
+.model-key-saved > span .bp6-icon {
+  color: var(--success);
+}
+.model-key-saved > span.is-failed .bp6-icon {
+  color: var(--danger);
+}
+
+/* 模型表：启用、名称、模型 ID、默认、测试结果对齐成一张表。 */
+.model-table.data-table {
+  width: 100%;
+  table-layout: fixed;
+}
+.model-table th,
+.model-table td {
+  vertical-align: middle;
+}
+/* 列宽要压过 .data-table 前两列的通用宽度。 */
+.model-table.data-table th.model-col-check,
+.model-table.data-table th.model-col-default {
+  width: 56px;
+}
+.model-table.data-table th.model-col-label {
+  width: 24%;
+}
+.model-table.data-table th.model-col-test {
+  width: 28%;
+}
+.model-table.data-table th.model-col-remove {
+  width: 40px;
+}
+.model-table .model-col-check,
+.model-table .model-col-default {
+  text-align: center;
+}
+.model-table.data-table td {
+  white-space: normal;
+}
+.model-table .bp6-control {
+  margin: 0;
+}
+.model-table .model-col-check .bp6-control,
+.model-table .model-col-default .bp6-control {
+  display: inline-block;
+  min-height: 16px;
+  padding-left: 16px;
+}
+.model-table tr.is-off .model-label,
+.model-table tr.is-off .model-id {
+  color: var(--text-faint);
+}
+.model-label {
+  font-weight: 500;
+}
+.model-id {
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+  word-break: break-all;
+}
+.model-id-input input {
+  font-family: var(--mono);
+}
+.model-result {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--font-xs);
+}
+.model-result-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-weight: 500;
+}
+.model-result small {
+  color: var(--text-muted);
+  line-height: 16px;
+}
+.model-result.is-ok .bp6-icon {
+  color: var(--success);
+}
+.model-result.is-failed .model-result-status {
+  color: var(--danger);
+}
+.model-result.is-muted {
+  color: var(--text-faint);
+}
+.model-add.bp6-button {
+  align-self: flex-start;
+}
+.model-problem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--font-xs);
+}
+
+/* 测试与保存 */
+.model-connection {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.model-connection strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.model-connection.is-ok .bp6-icon {
+  color: var(--success);
+}
+.model-connection.is-failed .bp6-icon,
+.model-connection.is-failed strong {
+  color: var(--danger);
+}
+.model-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+.model-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-left: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.model-status.is-success {
+  color: var(--success);
+}
+.model-status.is-danger {
+  color: var(--danger);
+}
+.model-done {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-left: 3px solid var(--success);
+  border-radius: var(--radius);
+}
+.model-done > .bp6-icon {
+  color: var(--success);
+}
+.model-done > div {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+}
+.model-done span {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.model-failure p {
+  margin: 0 0 var(--space-2);
+}
+
+@media (max-width: 1100px) {
+  .model-step {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-3);
+  }
+  .model-current dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .model-current dl > div:nth-child(3) {
+    border-left: 0;
+  }
+  .model-current dl > div:nth-child(n + 3) {
+    border-top: var(--border-width) solid var(--line-soft);
+  }
+}

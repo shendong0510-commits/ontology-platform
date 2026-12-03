@@ -1,0 +1,300 @@
+import { Button, Icon, Spinner, type IconName } from '@blueprintjs/core';
+import { forwardRef, useEffect, useState } from 'react';
+import { failureKind, type AgentReply } from '@/lib/api/agentChatApi';
+import { agentText as text } from '@/lib/text/agentText';
+import { errors } from '@/lib/text/uiText';
+import { evidenceFor, messageParts, showAt, zoneName } from './answerText';
+import type { ChatModel, Turn, TurnError } from './conversation';
+
+/** 当前打开的凭证：哪一轮、哪几个引用号；refs 为空表示这一轮全部凭证。 */
+export interface OpenEvidence {
+  turnId: string;
+  refs?: string[];
+}
+
+interface TurnProps {
+  turn: Turn;
+  number: number;
+  last: boolean;
+  busy: boolean;
+  open?: OpenEvidence;
+  onEvidence: (refs: string[] | undefined, trigger: HTMLElement) => void;
+  onChoose: (index: number) => void;
+  onRetry: () => void;
+}
+
+/** 一问一答：问题靠右，回答不加气泡；引用号可点，凭证在右侧打开。 */
+export const TurnView = forwardRef<HTMLElement, TurnProps>(function TurnView(
+  { turn, number, last, busy, open, onEvidence, onChoose, onRetry },
+  ref,
+) {
+  return (
+    <article ref={ref} className="assistant-turn" aria-label={`第 ${number} 轮`} data-turn={number}>
+      <div className="turn-question">
+        <p className="question-text">{turn.question}</p>
+        <small>{turn.asOf ? `${text.askedAt(showAt(turn.asOf))}（${text.beijing}）` : text.askedNow}</small>
+      </div>
+      <div className="turn-answer">
+        {turn.state === 'pending' ? (
+          <Pending startedAt={turn.startedAt} />
+        ) : turn.state === 'answered' && turn.reply ? (
+          <Answer
+            reply={turn.reply}
+            number={number}
+            seconds={turn.seconds}
+            asked={turn.model}
+            open={open?.turnId === turn.id ? open : undefined}
+            canChoose={last && !busy}
+            onEvidence={onEvidence}
+            onChoose={onChoose}
+          />
+        ) : turn.state === 'failed' && turn.error ? (
+          <Failure
+            error={turn.error}
+            model={turn.model}
+            restored={turn.restored}
+            canRetry={last && !busy}
+            onRetry={onRetry}
+          />
+        ) : (
+          <p className="answer-stopped">
+            <Icon icon="disable" size={14} />
+            {turn.restored ? text.stoppedRestored : text.stopped}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+});
+
+function Pending({ startedAt }: { startedAt: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
+  return (
+    <div className="answer-pending" role="status">
+      <Spinner size={14} />
+      <span>{text.pending}</span>
+      <span className="pending-time">{text.elapsed(seconds)}</span>
+      {seconds >= 8 && <small>{text.pendingHint}</small>}
+    </div>
+  );
+}
+
+const outcomeIcon: Record<AgentReply['outcome'], IconName> = {
+  conversation: 'chat',
+  verified: 'tick-circle',
+  clarification: 'help',
+  unverified: 'warning-sign',
+};
+
+function Answer({
+  reply,
+  number,
+  seconds,
+  asked,
+  open,
+  canChoose,
+  onEvidence,
+  onChoose,
+}: {
+  reply: AgentReply;
+  number: number;
+  seconds?: number;
+  /** 发问时选的模型，用来核对服务端实际用的模型。 */
+  asked?: ChatModel;
+  open?: OpenEvidence;
+  canChoose: boolean;
+  onEvidence: TurnProps['onEvidence'];
+  onChoose: TurnProps['onChoose'];
+}) {
+  const zone = reply.timeZone;
+  const paragraphs = reply.message.split(/\n{2,}/).filter(part => part.trim());
+  const openKey = open?.refs?.join(',');
+  // 模型名只取服务端返回的实际值；老回答没有这个字段就不显示。
+  const used = reply.effectiveModel;
+  const usedName = used ? (used.label ?? used.modelId) : undefined;
+  const mismatch = !!asked && !!used?.ref && used.ref !== asked.ref;
+  return (
+    <div className={`answer is-${reply.outcome}`}>
+      <p className="answer-status">
+        <Icon icon={outcomeIcon[reply.outcome]} size={14} />
+        <strong>{text.outcome[reply.outcome]}</strong>
+        {reply.outcome !== 'conversation' && (
+          <span>
+            {text.basedOn(showAt(reply.asOf, zone))} {zoneName(zone)}
+          </span>
+        )}
+        {used && (
+          <span className="answer-model" title={[used.provider, used.modelId].filter(Boolean).join(' · ')}>
+            <Icon icon="cube" size={12} />
+            <span className="assistant-sr">{text.model.answeredBy('')}</span>
+            <span className="answer-model-name">{usedName}</span>
+            {used.reasoningEffort && <span>{text.reasoning.current(text.reasoning.levels[used.reasoningEffort])}</span>}
+          </span>
+        )}
+      </p>
+      {mismatch && usedName && (
+        <p className="answer-note is-model">
+          <Icon icon="warning-sign" size={12} />
+          {text.model.mismatch(asked.label, usedName)}
+        </p>
+      )}
+      {reply.outcome === 'unverified' && <p className="answer-note">{text.unverifiedNote}</p>}
+      <div className="answer-text">
+        {paragraphs.map((paragraph, index) => (
+          <p key={index}>
+            {paragraph.split('\n').map((line, row) => (
+              <span key={row} className="answer-line">
+                {messageParts(line).map((part, at) =>
+                  'text' in part ? (
+                    <span key={at}>{part.text}</span>
+                  ) : evidenceFor(reply.evidence, part.refs).length ? (
+                    <button
+                      key={at}
+                      type="button"
+                      className="cite-chip"
+                      aria-label={text.cite(number, part.refs.join('、'))}
+                      aria-expanded={openKey === part.refs.join(',')}
+                      aria-controls="assistant-evidence"
+                      onClick={event => onEvidence(part.refs, event.currentTarget)}
+                    >
+                      {part.refs.join('、')}
+                    </button>
+                  ) : (
+                    <span key={at} className="cite-chip is-missing" title={text.citeMissing(part.refs.join('、'))}>
+                      {part.refs.join('、')}
+                    </span>
+                  ),
+                )}
+              </span>
+            ))}
+          </p>
+        ))}
+      </div>
+      {reply.outcome === 'clarification' && reply.candidates?.length ? (
+        <div className="answer-candidates" role="group" aria-label={text.chooseCandidate}>
+          <span>{text.chooseCandidate}</span>
+          {reply.candidates.map(candidate => (
+            <Button
+              key={candidate.index}
+              small
+              disabled={!canChoose}
+              aria-label={text.candidateLabel(candidate.index, candidate.label)}
+              onClick={() => onChoose(candidate.index)}
+            >
+              <span className="candidate-index">{candidate.index}</span>
+              {candidate.label}
+              {candidate.detail && <small>{candidate.detail}</small>}
+            </Button>
+          ))}
+        </div>
+      ) : null}
+      {(reply.evidence.length > 0 || reply.steps?.length) && (
+        <div className="answer-footer">
+          {reply.evidence.length > 0 && (
+            <Button
+              small
+              variant="minimal"
+              icon="document"
+              aria-expanded={!!open && !open.refs}
+              aria-controls="assistant-evidence"
+              onClick={event => onEvidence(undefined, event.currentTarget)}
+            >
+              {text.evidenceCount(reply.evidence.length)}
+            </Button>
+          )}
+          {reply.steps?.length ? (
+            <details className="answer-steps">
+              <summary>{text.steps(reply.steps.length, seconds)}</summary>
+              <ol>
+                {reply.steps.map((step, index) => (
+                  <li key={index} className={step.failed ? 'is-failed' : undefined}>
+                    <Icon icon={step.failed ? 'cross' : 'tick'} size={12} />
+                    <span>{step.label}</span>
+                    {step.summary && <small>{step.summary}</small>}
+                    {step.failed && <small className="step-failed">{text.stepFailed}</small>}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          ) : null}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function modelFailure(error: TurnError, model?: ChatModel) {
+  const name = model?.label ?? text.model.fallbackName;
+  if (error.code === 'AGENT_MODEL_UNAVAILABLE')
+    return { title: text.model.unavailableTitle(name), description: text.model.unavailableHint, retry: false };
+  if (error.code === 'AGENT_MODEL_NOT_CONFIGURED')
+    return { title: text.model.notConfiguredTitle, description: text.model.notConfiguredHint, retry: false };
+  return {
+    title: text.model.failedTitle(name),
+    description: error.message,
+    hint: text.model.failedHint,
+    retry: true,
+  };
+}
+
+function Failure({
+  error,
+  model,
+  restored,
+  canRetry,
+  onRetry,
+}: {
+  error: TurnError;
+  model?: ChatModel;
+  restored?: boolean;
+  canRetry: boolean;
+  onRetry: () => void;
+}) {
+  const kind = failureKind(error);
+  const modelCase = kind === 'model' ? modelFailure(error, model) : undefined;
+  const title =
+    kind === 'permission'
+      ? text.permission.title
+      : kind === 'expired'
+        ? text.expired.title
+        : modelCase
+          ? modelCase.title
+          : kind === 'unavailable'
+            ? text.unavailable.title
+            : text.failed.title;
+  const description =
+    kind === 'permission'
+      ? text.permission.description
+      : kind === 'expired'
+        ? text.expired.description
+        : modelCase
+          ? modelCase.description
+          : kind === 'unavailable'
+            ? text.unavailable.description
+            : (errors[error.code] ?? error.message);
+  const retryable = kind === 'model' ? !!modelCase?.retry : kind !== 'permission' && kind !== 'expired';
+  return (
+    <div className={`answer-failure is-${kind}`} role="alert">
+      <Icon icon={kind === 'permission' ? 'lock' : kind === 'unavailable' ? 'offline' : 'error'} size={16} />
+      <div>
+        <strong>{title}</strong>
+        <p>{description}</p>
+        {modelCase?.hint && <p>{modelCase.hint}</p>}
+        {restored && <p className="failure-restored">{text.restored}</p>}
+        <small>
+          <code>{error.code}</code> {text.requestId(error.requestId)}
+        </small>
+        {canRetry && retryable && (
+          <Button small icon="refresh" onClick={onRetry}>
+            {text.retry}
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

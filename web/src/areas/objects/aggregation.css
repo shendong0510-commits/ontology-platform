@@ -1,0 +1,112 @@
+.object-perspectives {
+  padding-block: 0;
+  min-height: var(--nav-height);
+}
+.object-perspectives .bp6-tabs {
+  margin-right: var(--space-3);
+}
+.object-perspectives .bp6-tab {
+  font-size: var(--font-table);
+  line-height: var(--nav-height);
+}
+.object-aggregation {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.aggregate-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-2) var(--space-4);
+  border-bottom: var(--border-width) solid var(--border);
+  padding: var(--space-3) var(--space-4);
+}
+.aggregate-controls {
+  flex: 1;
+  min-width: 240px;
+  display: grid;
+  gap: var(--space-2);
+}
+.aggregate-controls select {
+  font-size: var(--font-table);
+  max-width: min(300px, 100%);
+}
+.aggregate-choices,
+.aggregate-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  min-width: 0;
+}
+.aggregate-controls > .aggregate-choices > span,
+.aggregate-metrics > span {
+  color: var(--text-muted);
+  width: 64px;
+  align-self: flex-start;
+  line-height: var(--control-height);
+  flex: none;
+}
+.aggregate-metrics {
+  align-items: flex-start;
+}
+.aggregate-metrics > div {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+}
+.aggregate-actions {
+  display: flex;
+  gap: var(--space-1);
+  margin-left: auto;
+  align-items: center;
+}
+.aggregate-summary-line {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: baseline;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: var(--border-width) solid var(--border);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.aggregate-summary-line strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.aggregate-summary-line small {
+  color: var(--warning);
+  font-size: var(--font-xs);
+  margin-left: auto;
+}
+.aggregate-table-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.aggregate-table th:first-child {
+  width: 31%;
+}
+.aggregate-table th.numeric-value > button {
+  margin-left: auto;
+}
+.aggregate-table tbody tr:hover {
+  cursor: default;
+}
+.aggregate-empty {
+  flex: 1;
+  color: var(--text-muted);
+  padding: var(--space-3) var(--space-4);
+}
+.object-aggregation .bp6-callout {
+  flex: none;
+  margin: var(--space-2) var(--space-4);
+  width: auto;
+}

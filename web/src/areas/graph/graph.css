@@ -1,0 +1,770 @@
+.graph-main {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: var(--space-4) var(--space-6) calc(var(--space-2) + var(--draft-height));
+}
+/* The shell's existing save feedback needs its own row below graph status. */
+body:has(.feedback) .graph-main {
+  padding-bottom: calc(var(--space-2) + var(--draft-height) + var(--header-height));
+}
+body:has(.type-graph-workspace) .feedback {
+  bottom: calc(var(--draft-height) + var(--space-2));
+  max-height: var(--header-height);
+  overflow: auto;
+}
+.type-graph-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1;
+}
+.type-graph-workspace > .page-heading {
+  margin-bottom: var(--space-3);
+}
+.graph-toolbar {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.graph-discovery,
+.graph-layout-tools {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.graph-discovery .bp6-input-group {
+  width: var(--sidebar-width);
+}
+.graph-discovery select {
+  max-width: var(--sidebar-width);
+}
+.graph-context {
+  min-height: var(--row-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.graph-context > .bp6-html-select {
+  margin-left: auto;
+  max-width: var(--graph-drawer-width);
+}
+.graph-context select {
+  font-size: var(--font-xs);
+}
+.graph-legend {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-left: auto;
+}
+.graph-legend > span::before {
+  content: '';
+  display: inline-block;
+  width: var(--space-3);
+  height: var(--space-2);
+  margin-right: var(--space-1);
+  border: var(--border-width) solid var(--edge);
+  background: var(--surface);
+}
+.graph-legend .draft-legend::before {
+  border-style: dashed;
+}
+.graph-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  border: var(--border-width) solid var(--border);
+  background: var(--surface-subtle);
+}
+.type-graph-canvas {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+.has-graph-drawer .type-graph-canvas {
+  margin-right: var(--graph-drawer-width);
+}
+.graph-body .bp6-overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.graph-body .graph-drawer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: 0;
+  box-shadow: none;
+  border-left: var(--border-width) solid var(--border);
+  pointer-events: auto;
+}
+.graph-drawer .bp6-drawer-header {
+  box-shadow: none;
+  border-bottom: var(--border-width) solid var(--border);
+  min-height: var(--header-height);
+  padding: var(--space-2) var(--space-4);
+}
+.graph-drawer .bp6-heading {
+  font-size: var(--font-body);
+}
+.graph-drawer .bp6-drawer-footer {
+  box-shadow: none;
+  border-top: var(--border-width) solid var(--border);
+}
+.graph-drawer-content {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.graph-detail-body {
+  padding: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.graph-detail-body > h2 {
+  font-size: var(--font-title);
+  line-height: var(--line-title);
+  margin-bottom: var(--space-2);
+}
+.graph-detail-body > p {
+  font-size: var(--font-table);
+  color: var(--text-muted);
+  margin-block: var(--space-3);
+}
+.graph-detail-body h3 {
+  font-size: var(--font-table);
+  padding-block: var(--space-2);
+  border-bottom: var(--border-width) solid var(--border);
+  margin-top: var(--space-4);
+}
+.graph-detail-body .copy-value {
+  max-width: 100%;
+  font-size: var(--font-xs);
+}
+.graph-detail-body .copy-value code {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.graph-detail-body .definition-list {
+  margin-block: var(--space-4);
+  font-size: var(--font-table);
+}
+.graph-detail-body .definition-list > div {
+  grid-column: 1 / -1;
+}
+.graph-detail-body .definition-list > div > dd {
+  margin-top: var(--space-1);
+  overflow-wrap: anywhere;
+}
+.graph-property-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.graph-property-list li {
+  padding-block: var(--space-2);
+  border-bottom: var(--border-width) solid var(--border);
+  font-size: var(--font-table);
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--space-2);
+}
+.graph-property-list li > span {
+  flex-basis: 100%;
+}
+.graph-property-list small {
+  color: var(--text-muted);
+  margin-left: var(--space-2);
+  font-size: var(--font-xs);
+}
+.graph-property-list li > code {
+  font-size: var(--font-xs);
+}
+.graph-detail-groups {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.graph-link-item,
+.graph-endpoints button {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-align: left;
+  padding: var(--space-2) 0;
+  cursor: pointer;
+  width: 100%;
+  font-size: var(--font-table);
+}
+.graph-link-item code {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.graph-detail-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.graph-detail-primary {
+  display: flex;
+  gap: var(--space-2);
+  justify-content: flex-end;
+}
+/* 删除单独一行放在左下，和打开、编辑分开，避免误点。 */
+.graph-detail-actions .graph-delete-type {
+  align-self: flex-start;
+}
+.graph-endpoints {
+  display: flex;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+  font-size: var(--font-xs);
+}
+.graph-endpoints > div {
+  min-width: 0;
+  flex: 1;
+}
+.graph-endpoints small {
+  color: var(--text-muted);
+}
+.graph-status {
+  min-height: var(--row-height);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.graph-status small {
+  margin-left: auto;
+  font-size: var(--font-xs);
+}
+.graph-status.layout-error {
+  color: var(--warning);
+}
+.graph-status code {
+  font-size: var(--font-xs);
+}
+.graph-role-note {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.graph-notice {
+  margin-bottom: var(--space-2);
+  font-size: var(--font-table);
+  padding: var(--space-2) var(--space-3);
+}
+.graph-notice .bp6-button,
+.graph-notice code,
+.graph-notice a {
+  margin-left: var(--space-3);
+}
+.type-card {
+  height: var(--type-card-height);
+  width: 100%;
+  padding: var(--space-2);
+  background: var(--surface);
+  border: var(--border-width) solid var(--edge);
+  border-radius: var(--radius);
+  font-size: var(--font-table);
+  box-shadow: none;
+}
+.type-card.is-draft {
+  border-style: dashed;
+}
+.type-card.is-selected {
+  border-color: var(--accent);
+  outline: var(--border-width) solid var(--accent);
+}
+.type-card.is-connection-target {
+  border-color: var(--accent);
+  outline: var(--border-width) solid var(--accent);
+  background: var(--surface-accent);
+}
+.type-card.is-faded {
+  opacity: 0.3;
+}
+.type-card-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  line-height: var(--line-body);
+  white-space: nowrap;
+}
+.type-card-title strong {
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+.type-card-title > .bp6-icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+}
+.type-draft-label {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  margin-left: auto;
+}
+.type-api {
+  display: block;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  line-height: var(--space-4);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.type-card-key {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-xs);
+  line-height: var(--space-4);
+  white-space: nowrap;
+}
+.type-card-key > span {
+  color: var(--text-muted);
+}
+.type-card-key > span:last-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-left: auto;
+}
+.type-card-bottom {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-4);
+}
+.type-group-label {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.type-card-bottom .bp6-tag {
+  font-size: var(--font-xs);
+  line-height: var(--space-4);
+  padding: 0 var(--space-1);
+  min-height: var(--space-4);
+  margin-left: auto;
+  white-space: nowrap;
+}
+.type-card .react-flow__handle {
+  width: var(--graph-handle-size);
+  height: var(--graph-handle-size);
+  min-width: var(--graph-handle-size);
+  min-height: var(--graph-handle-size);
+  border: var(--border-width) solid var(--accent);
+  background: var(--surface);
+  opacity: 0;
+}
+.type-card:hover .react-flow__handle,
+.react-flow__node:focus-within .react-flow__handle,
+.type-card .react-flow__handle.connectingto {
+  opacity: 1;
+}
+.type-card .react-flow__handle.valid {
+  outline: var(--space-1) solid var(--surface-accent);
+  background: var(--accent);
+}
+.type-cluster {
+  width: 100%;
+  height: 100%;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  padding: var(--space-2) var(--space-3);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  pointer-events: none;
+}
+/* 连线从标题后面过，不压字。 */
+.type-cluster > * {
+  background: var(--surface-subtle);
+  box-shadow: 0 0 0 3px var(--surface-subtle);
+}
+.type-cluster > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.type-cluster small {
+  font-size: var(--font-xs);
+  color: var(--text-faint);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.type-cluster > .bp6-button {
+  pointer-events: auto;
+  margin-top: calc(-1 * var(--space-1));
+  min-height: var(--space-6);
+  min-width: var(--space-6);
+  padding: 0;
+}
+.type-cluster > span {
+  max-width: calc(100% - 96px);
+}
+.group-proxy {
+  background: var(--surface-selected);
+}
+.group-proxy-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--font-xs);
+  height: var(--space-4);
+}
+.group-proxy-count .bp6-button {
+  min-height: var(--space-6);
+  min-width: var(--space-6);
+  padding: 0;
+}
+.group-proxy > small {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.group-proxy .react-flow__handle {
+  visibility: hidden;
+}
+.group-relation-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.group-relation-list > li {
+  border-bottom: var(--border-width) solid var(--border);
+}
+.group-relation-list .graph-detail-body > .binding-entry {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+}
+.graph-link-item {
+  padding: var(--space-3) var(--space-1);
+}
+.group-relation-list .graph-link-item:hover {
+  background: var(--surface-hover);
+}
+.group-relation-list small {
+  color: var(--text-muted);
+}
+.graph-domain-tools {
+  margin-left: auto;
+}
+.type-graph-canvas .react-flow__node {
+  box-shadow: none;
+}
+.type-graph-canvas .react-flow__node-cluster {
+  pointer-events: none;
+}
+.type-graph-canvas .react-flow__node:focus-visible {
+  outline: var(--border-width) solid var(--focus);
+  outline-offset: var(--space-1);
+}
+.relation-edge .react-flow__edge-path {
+  stroke: var(--edge);
+  stroke-width: var(--border-width);
+}
+.relation-edge.is-draft .react-flow__edge-path {
+  stroke-dasharray: 5 4;
+}
+.relation-edge.is-selected .react-flow__edge-path {
+  stroke: var(--accent);
+}
+.react-flow__edge:focus-visible .react-flow__edge-path {
+  stroke: var(--focus);
+  stroke-width: calc(var(--border-width) * 2);
+}
+.relation-edge.is-faded {
+  opacity: 0.2;
+}
+.relation-label {
+  position: absolute;
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+  padding: 0 var(--space-1);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  line-height: var(--space-4);
+  pointer-events: none;
+  max-width: var(--graph-label-width);
+  white-space: nowrap;
+}
+.relation-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.relation-label code {
+  font-size: var(--font-xs);
+}
+.relation-label.is-selected {
+  color: var(--accent);
+  background: var(--surface-accent);
+}
+.relation-label.is-faded {
+  opacity: 0.2;
+}
+.relation-label.is-draft {
+  border: var(--border-width) dashed var(--edge);
+}
+.relation-label b {
+  font-size: var(--font-xs);
+  font-weight: normal;
+}
+.relation-label {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.relation-annotations {
+  position: absolute;
+  inset: 0 auto auto 0;
+  pointer-events: none;
+}
+.relation-cardinality {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  font-size: var(--font-xs);
+  line-height: 1;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  pointer-events: auto;
+  cursor: pointer;
+  user-select: none;
+}
+.relation-annotations.is-selected .relation-cardinality {
+  color: var(--accent);
+  background: var(--surface-accent);
+  border-color: var(--accent);
+}
+.relation-cardinality.is-draft {
+  border-style: dashed;
+}
+.relation-annotations.is-faded .relation-cardinality {
+  opacity: 0.2;
+}
+.type-graph-canvas .react-flow__connection-path {
+  stroke: var(--accent);
+  stroke-width: var(--border-width);
+  stroke-dasharray: 5 4;
+}
+.graph-zoom-tools {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+}
+.type-minimap.react-flow__minimap {
+  width: var(--graph-mini-width);
+  height: var(--graph-mini-height);
+  right: var(--space-3);
+  bottom: var(--space-3);
+  margin: 0;
+  background: var(--surface);
+  border: var(--border-width) solid var(--border);
+  box-shadow: none;
+}
+.type-minimap .react-flow__minimap-mask {
+  fill: var(--surface-selected);
+  opacity: 0.45;
+}
+.type-minimap svg {
+  width: 100%;
+  height: 100%;
+}
+.type-minimap .minimap-cluster {
+  fill: transparent;
+  stroke: var(--border);
+}
+.type-minimap .minimap-type {
+  fill: var(--surface);
+  stroke: var(--edge);
+  stroke-width: 2;
+}
+.graph-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+.graph-empty .state-view {
+  pointer-events: auto;
+  align-items: flex-start;
+  background: var(--surface-subtle);
+}
+.graph-empty .state-view > .bp6-icon {
+  display: none;
+}
+.placing-type .react-flow__pane {
+  cursor: crosshair;
+}
+.graph-search-results {
+  position: absolute;
+  left: var(--space-3);
+  top: var(--space-3);
+  max-height: 40%;
+  overflow: auto;
+  width: var(--node-width);
+  border: var(--border-width) solid var(--border);
+  background: var(--surface);
+  padding: var(--space-2);
+}
+.graph-search-results button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  background: transparent;
+  border: 0;
+  padding: var(--space-2) var(--space-1);
+  text-align: left;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: var(--font-table);
+}
+.graph-search-results button:hover {
+  background: var(--surface-hover);
+}
+.graph-search-results code {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  max-width: 50%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rule-summary {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.rule-findings summary {
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: var(--font-xs);
+}
+.rule-findings .finding {
+  padding-left: var(--space-2);
+  border-left: var(--border-width) solid var(--border);
+}
+.rule-findings .finding code {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.actor-label {
+  white-space: nowrap;
+}
+@media (max-width: 1350px) {
+  .graph-main {
+    padding-inline: var(--space-4);
+  }
+  .graph-toolbar {
+    gap: var(--space-1);
+  }
+  .graph-discovery .bp6-input-group {
+    width: var(--wizard-steps-width);
+  }
+  .graph-layout-tools {
+    gap: var(--space-1);
+  }
+}
+
+/* 画布铺满主区，工具条与页头同一行；关系名只在选中或悬停时出现，基数始终可见。 */
+.graph-main.workspace-main {
+  padding: 0;
+}
+body:has(.feedback) .graph-main.workspace-main {
+  padding-bottom: 0;
+}
+.type-graph-workspace .graph-toolbar {
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 52px;
+  padding: 0 var(--space-6);
+  overflow: hidden;
+}
+.graph-toolbar h1 {
+  font-size: 16px;
+  white-space: nowrap;
+}
+.graph-toolbar .bp6-button {
+  white-space: nowrap;
+  flex: none;
+}
+.graph-context {
+  padding: 0 var(--space-6);
+  border-bottom: var(--border-width) solid var(--line-soft);
+}
+.graph-body {
+  border: 0;
+}
+.graph-status {
+  padding: 0 var(--space-6);
+  border-top: var(--border-width) solid var(--line-soft);
+  min-height: 28px;
+}
+.type-graph-workspace > .graph-notice {
+  width: auto;
+  margin: var(--space-2) var(--space-6);
+}
+.graph-role-note {
+  padding: 0 var(--space-6) var(--space-1);
+}
+.type-card {
+  padding: 10px var(--space-3);
+  border-color: #cfd6de;
+  border-radius: 5px;
+}
+.type-card-title {
+  gap: var(--space-2);
+  line-height: 22px;
+}
+.type-card .type-api {
+  margin: 1px 0 2px 30px;
+}
+.type-card-bottom {
+  justify-content: space-between;
+}
+.type-graph-canvas .relation-label {
+  opacity: 0;
+  transition: opacity 120ms;
+}
+.type-graph-canvas .relation-label:hover,
+.type-graph-canvas .relation-label.is-selected,
+.relation-annotations:hover .relation-label {
+  opacity: 1;
+}
+.relation-cardinality {
+  width: 18px;
+  height: 18px;
+  border-color: #cfd6de;
+}

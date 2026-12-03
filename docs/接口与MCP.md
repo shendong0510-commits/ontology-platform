@@ -1,0 +1,129 @@
+# 接口与 MCP
+
+平台在同一端口提供 REST 接口和两个 MCP 入口。集成应用用 REST 查询或管理档案。业务 Agent 连接消费 MCP，在已发布的范围内发现和调用工具。
+
+## REST 入口
+
+从仓库根目录启动平台，打开 `http://127.0.0.1:8015/api/docs`。要查看机器可读的契约，在 PowerShell 7 中执行以下命令。空档案也可以查看。
+
+```powershell
+$origin = 'http://127.0.0.1:8015'
+$spec = (Invoke-WebRequest "$origin/api/openapi.json").Content | ConvertFrom-Json -AsHashtable
+$spec.paths.Keys | Where-Object { $_ -like '*/objects/*' }
+```
+
+档案内的路径以 `/api/v1/profiles/{profileId}` 开头。请求携带 `Authorization: Bearer <令牌>`。成功响应的 `data` 是业务结果，顶层 `requestId` 用于对照请求，查询返回的 `readContext` 标明读取时的本体版本和范围。 [API 封装](../server/api/support.py) · [契约测试](../tests/mcp_integration/test_documentation.py)
+
+| 任务 | 常用接口（省略档案前缀） |
+| --- | --- |
+| 浏览已发布模型 | `GET /metadata/resources`、`GET /metadata/object-types/{apiName}/links`、`GET /metadata/graph` |
+| 保存定义、挂接或范围 | `POST /changesets` → `POST /changesets/{identity}/check` → `POST /changesets/{identity}/publish`。开启双人审阅时按发布策略送审 |
+| 交换本体包 | `POST /imports/preview`、`POST /imports`、`GET /exports` |
+| 恢复历史定义 | `POST /history/restore/preview`、`POST /history/restore`。选中的修订形成新改动单，保存后产生新版本 |
+| 登记来源、构建索引 | `POST /sources`、`GET /assets`、`GET /bindings`、`POST /read-models/{target}/build` |
+| 查对象、沿关系查询 | `POST /objects/{type}/search`、`GET /objects/{type}/{pk}`、`GET /objects/{type}/{pk}/links/{side}`，其中 `side` 是从当前类型出发的关系访问名 |
+| 运行业务逻辑 | `POST /functions/{apiName}/run` 执行函数。行动依次走 `/actions/{type}/preview`、`/actions/{type}/proposals`、`/action-proposals/{identity}/review` 和 `/action-proposals/{identity}/execute`，均为 POST |
+| 管理访问 | `GET /scopes`、`POST /tokens`、`DELETE /tokens/{identity}` |
+
+### 查询可见对象类型
+
+先在「接入 Agent」发布包含对象类型和 `metadata:read` 的消费范围，签发令牌。将令牌放在当前终端的 `ONTOLOGY_CONSUMER_TOKEN` 中。下面查询默认档案 `workspace`。使用其他档案时，把 `$profileId` 改为令牌所属的档案名。
+
+```powershell
+$profileId = 'workspace'
+$base = "$origin/api/v1/profiles/$profileId"
+$headers = @{ Authorization = "Bearer $env:ONTOLOGY_CONSUMER_TOKEN" }
+$page = Invoke-RestMethod "$base/metadata/resources?kind=objectType&pageSize=10" -Headers $headers
+$page.data.items | Select-Object apiName, displayName
+```
+
+返回的是当前范围内的类型定义。需要实例时，再用类型的 `apiName` 调用搜索接口，令牌还要有 `instances:read`。对象、关系和分页的完整请求可以在仓库自带的图书借阅测试中运行。 [REST 契约示例](../tests/mcp_integration/test_documentation.py)
+
+### 按对象主键挂接多个资产
+
+在挂接编辑器选择第一张表并映射主键，再用「添加数据源」指定其他表的对齐列。`sourceMode: sharedPrimaryKey` 取各表主键的并集。每个主键在结果中只生成一个对象。每张表的对齐列须唯一、非空且类型一致，普通属性各由一个来源供值。缺少对应行时该属性为空。
+
+第一张表的映射在 `assetId`、`expectedSchemaVersion`、`primaryKey` 和 `propertyMappings` 中，其余表在 `columnSources` 中分别声明 `assetId`、`expectedSchemaVersion`、`keyColumn` 和 `propertyMappings`。预览能在发布前核对合并结果。读取时看 `provenance.propertySources`，可以区分源单元格为空与缺少整行。调用者有资产读取权限时才会返回资产名和列名。旧挂接若带 `priority`、`missingRow` 或 `nullValue`，仍按保存的策略读取。 [挂接校验](../server/kernel/binding/binding_checks.py) · [凭证测试](../tests/rest/ontology/test_column_sources.py)
+
+## MCP 连接和授权
+
+| 入口 | 身份 | 用途 |
+| --- | --- | --- |
+| `/mcp/consume` | 绑定已发布消费范围的 `consumer` 令牌 | 读类型、查对象、走关系、执行获准函数 |
+| `/mcp/model` | `modelerMcp` 令牌，档案所有者须先启用入口 | 校验建模改动、提交提案、查看提案结果 |
+
+两个入口都使用 Streamable HTTP。请求头包含 `Authorization` 和 `X-Profile-Id`。客户端初始化后用 `tools/list` 发现本次连接可用的工具。收窄范围会立即限制已签发令牌，增加权限需要重新签发。 [传输层](../server/mcp/transport.py) · [范围校验](../server/kernel/access/scopes.py) · [建模入口设置](../server/mcp/settings.py)
+
+### 运行随仓库提供的消费客户端
+
+从平台的「接口文档」复制消费端 JSON 配置，存入仓库外的 `consume.json`。保留其中的 `Bearer <消费令牌>` 占位符。程序从环境变量 `ONTOLOGY_CONSUMER_TOKEN` 读取真实值。在交互式终端也可按提示输入。下例假设文件位于系统临时目录。
+
+```powershell
+$config = Join-Path ([IO.Path]::GetTempPath()) 'consume.json'
+uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $config --discover
+```
+
+把 `--discover` 换成 `--object-type <可见类型的 API 名> --compare-rest`，可以用同一令牌比对 REST 首屏，并在存在可见关系时沿关系查询。输出区分完整结果、空结果和部分结果。 [示例客户端](../scripts/consume_client.py) · [客户端测试](../tests/mcp_integration/test_consume_client.py)
+
+### 工具、分页与证据
+
+`describe_ontology` 和 `get_type` 读目录，`search_objects`、`get_object` 和 `aggregate_objects` 读实例，`traverse_link` 沿已授权的关系查询。函数同时需要 `functions:run` 和 `instances:read`。可独立暴露的函数不超过 16 个时，各自使用 `fn_<API名>`。超过后使用 `run_function`。具体参数、返回列和可见工具以本次 `tools/list` 的契约为准。 [消费能力](../server/mcp/capabilities.py) · [函数工具](../server/mcp/function_tools.py)
+
+返回数组的独立函数工具支持 `columns`、`where`、`pageSize` 和 `cursor`。例如测试中的 `fn_BranchRows` 接受以下 `arguments`，返回分馆中符合状态条件的数量记录。默认每页 25 行，最大 100 行。继续分页时保留原参数并传入 `nextCursor`，直到其值为 `null`。业务参数与 `columns`、`where`、`pageSize` 或 `cursor` 同名时，工具契约将业务参数放入 `parameters`，分页参数保留在顶层。 [可运行的函数示例](../tests/mcp_integration/test_dedicated_functions.py)
+
+```json
+{
+  "branch": "BR-A",
+  "columns": ["status", "quantity"],
+  "where": { "status": ["short", "insufficient"] },
+  "pageSize": 2
+}
+```
+
+消费端可记录 `requestId`、`readContext`、函数实现版本及引用行。来源系统和原始记录号由对象或业务函数提供。核对一条业务结论时，沿引用找到当次返回行，再按原始记录号回到来源系统。
+
+### 业务问答
+
+档案内的「Ontology Agent」通过 `POST /agent/chat` 提问，完整路径是 `/api/v1/profiles/{profileId}/agent/chat`。将独立仓库 `ontology-agent` 与平台放在同一父目录，用 Node.js 24 在 Agent 仓库运行 `npm ci`。平台也支持原有的相邻目录 `pi_agent/`。其他位置用 `ONTOLOGY_AGENT_ENTRY` 指定入口文件的绝对路径。 [子进程启动](../server/agent/worker.py)
+
+管理员在「接入 Agent → 问答模型」选择 DeepSeek 官方或 OpenAI 兼容网关，填入服务地址与 API Key，测试工具调用后保存。配置按档案生效。尚未保存过设置的档案可使用服务进程的 `DEEPSEEK_API_KEY` 和 `ONTOLOGY_AGENT_MODEL`，默认请求 `deepseek-flash`。兼容网关需支持 Chat Completions、流式响应和函数调用。
+
+| 接口 | 用途 |
+| --- | --- |
+| `GET /agent/models` | 有问答权限的用户读取可选模型和默认模型引用。 |
+| `GET /agent/model-settings` | 有 `providers:manage` 权限的管理员读取配置、修订号与预设。 |
+| `POST /agent/model-settings/test` | 用表单中的配置测试指定模型。请求只包含固定测试指令和一个无参数工具。 |
+| `PUT /agent/model-settings` | 带当前修订号和幂等键保存。更换服务地址或提供方时须填写新密钥。 |
+
+密钥密文与设置在同一个档案事务中保存。本机加密密钥保存在服务账号的应用配置目录，部署时可用 `ONTOLOGY_AGENT_KEY_FILE` 指定绝对路径。迁移已有配置时需单独保管和迁移此文件。 [模型配置](../server/agent/model_settings.py) · [密钥存储](../server/agent/credentials.py)
+
+问答首页通过同一档案下的 `GET /agent/examples` 读取示例问题。部署者可在档案目录放置 `agent-examples.json`，每项填函数 API 名 `function`、按钮名称 `label` 和完整问句 `question`。页面只展示当前消费范围允许的函数对应的问题。未配置时返回空列表，仍可自由提问。 [示例文件](../examples/inbound-logistics/agent-examples.json)
+
+每次发送带平台登录令牌和 `Idempotency-Key`，请求填写 `question`。首问可提供带偏移的 `asOf` 和 IANA 时区 `timeZone`。追问带回 `conversationId`。省略 `asOf` 会沿用会话时点，主动切换时点会清掉上一轮定位的对象。使用操作者身份时，平台临时签发只读消费令牌。存在多个合格范围时通过 `ONTOLOGY_AGENT_SCOPE` 指定 API 名或 RID。会话空闲一小时或服务重启后需新建。
+
+普通问候和使用说明返回 `conversation`，不附业务凭证。业务问题返回 `verified`、`clarification` 或 `unverified`。正文引用对应**本轮** `evidence` 的 `ref`。来源记录提供 `system`、`recordId`，并可附上发生时间 `occurredAt` 和入库时间 `ingestedAt`。 [请求与响应](../server/agent/contracts.py) · [会话与权限测试](../tests/rest/access/test_agent_chat.py)
+
+每轮可用 `modelRef` 选择档案中已启用的模型。省略时，首问使用档案默认模型，追问沿用上次收到答复的模型。切换时继续传原 `conversationId`，同一业务时点下可以继续追问已定位的对象。切换失败时会话保留上一次答复的模型与上下文。
+
+每轮的 `effectiveModel.modelId` 优先记录提供方在最终响应中报告的模型 ID。提供方省略该字段时，记录 Pi 实际请求的模型 ID。模型被停用时返回 `AGENT_MODEL_UNAVAILABLE`，提供方调用失败时返回 `AGENT_MODEL_FAILED`。
+
+模型列表中的 `reasoning.levels` 是该模型可选的推理等级，`reasoning.defaultLevel` 是已知的默认值。每轮问答都可以带 `reasoningEffort`。省略时采用该模型的默认设置。聊天输入框会记住当前对话的选择，回执的 `effectiveModel.reasoningEffort` 记录这一轮实际发送的档位。选择模型不支持的等级返回 `422 AGENT_REASONING_UNSUPPORTED`。
+
+DeepSeek Flash 和 Pro 提供关闭、低、高和最高四档，默认高。兼容网关可以在 `GET /models` 的模型条目中声明 `effort.supported_levels` 和 `effort.default_level`。管理员在「接入 Agent → 问答模型」测试连接并保存后，聊天页显示该模型公布的档位。网关协议中的 `none` 在聊天接口中写作 `off`。仅提供基本模型列表的网关沿用自身默认设置。 [DeepSeek 模型目录](https://api-docs.deepseek.com/api/list-models/)
+
+如果兼容网关支持 `reasoning_effort`，但模型目录只返回 ID，管理员也可以通过 `PUT /agent/model-settings` 在对应的 `models[]` 条目里显式配置，例如 `"reasoning": {"levels": ["low", "medium", "high"], "defaultLevel": "medium"}`。可选值以该模型的服务方说明为准。
+
+每条凭证的 `tool` 和 `requestId` 可定位产生该行的 MCP 查询。把 `ONTOLOGY_AGENT_RUNS_DIR` 指向仓库外的绝对路径，每轮会生成 `web-<receiptId>.json`，保存问题、业务时点、本体版本、消费范围指纹、回答和本轮执行的 MCP 查询。可按调用号复核参数、返回条数及函数版本。旧归档只包含被引用的查询。重复发送同一幂等请求会得到同一个 `receiptId`。目录含业务数据，由部署方管理访问和保留期限。 [凭证归档](../server/agent/receipts.py)
+
+## 常见错误
+
+REST 返回 HTTP 状态和 `error.code`。MCP 的协议错误位于 JSON-RPC `error`。工具执行失败时查看 `result.isError` 和 `structuredContent.error`。
+
+| 错误码 | 处理 |
+| --- | --- |
+| `TOKEN_INVALID`、`OPERATION_FORBIDDEN` | 核对令牌所属档案、角色和已发布范围。 |
+| `BASE_VERSION_STALE`、`PUBLISH_DIGEST_MISMATCH` | 对齐草稿基线，重新生成检查报告并确认摘要。 |
+| `BINDING_STALE`、`READ_MODEL_UNBUILT`、`SOURCE_UNAVAILABLE` | 检查来源路径和字段映射，按挂接的读取方式恢复来源或构建索引。 |
+| `CURSOR_INVALID` | 核对客户端身份和分页参数，翻页时沿用原查询。 |
+| `CURSOR_STALE`、`TOOL_DEFINITION_STALE` | 重新发现工具，从第一页开始读取。 |
+| `ACTION_PREVIEW_STALE`、`ACTION_CRITERIA_CHANGED` | 按当前数据重新预览。执行中断时先查询请求状态，再用原幂等键重试。 |

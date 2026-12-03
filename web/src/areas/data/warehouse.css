@@ -1,0 +1,223 @@
+.warehouse-workspace,
+.warehouse-semantics {
+  padding-top: var(--space-4);
+  min-width: 0;
+}
+
+.warehouse-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.warehouse-toolbar h2,
+.warehouse-toolbar h3 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.warehouse-toolbar h2 {
+  font-size: var(--font-title);
+}
+
+.warehouse-toolbar h3 {
+  font-size: var(--font-body);
+}
+
+.warehouse-toolbar > .bp6-button {
+  flex-shrink: 0;
+}
+
+.warehouse-source-grid.has-selection {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--drawer-width));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.warehouse-source-grid .data-table th:nth-child(3) {
+  width: 18%;
+}
+
+.warehouse-source-detail {
+  min-width: 0;
+  border-inline-start: var(--border-width) solid var(--border);
+  padding-inline-start: var(--space-4);
+}
+
+.warehouse-source-actions {
+  display: flex;
+  gap: var(--space-2) var(--space-3);
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: var(--space-3);
+}
+
+.warehouse-facts {
+  display: grid;
+  grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-4);
+  font-size: var(--font-table);
+}
+
+.warehouse-facts dt {
+  color: var(--text-muted);
+}
+
+.warehouse-facts dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.warehouse-filter-note,
+.warehouse-source-capabilities {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+
+.warehouse-source-capabilities {
+  border-top: var(--border-width) solid var(--border);
+  padding-top: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.warehouse-source-capabilities summary {
+  cursor: pointer;
+  margin-bottom: var(--space-2);
+}
+
+.warehouse-source-capabilities ul,
+.warehouse-semantics .bp6-callout ul {
+  margin: var(--space-2) 0 0;
+  padding-inline-start: var(--space-6);
+}
+
+.warehouse-asset-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-6);
+  margin-top: var(--space-3);
+}
+
+.warehouse-dialog.bp6-dialog {
+  width: min(var(--scope-dialog-width), calc(100vw - var(--space-6) * 2));
+  max-height: calc(100vh - var(--space-6) * 2);
+  margin: var(--space-6) 0;
+  padding-bottom: 0;
+}
+
+.warehouse-dialog .bp6-dialog-body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.warehouse-dialog .bp6-dialog-header,
+.warehouse-dialog .bp6-dialog-footer {
+  flex-shrink: 0;
+}
+
+.warehouse-dialog .bp6-dialog-footer {
+  margin: 0;
+  padding: var(--space-3) var(--space-6);
+  border-top: var(--border-width) solid var(--border);
+}
+
+.warehouse-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-3);
+}
+
+.warehouse-form-grid > .bp6-form-group {
+  margin: 0;
+  min-width: 0;
+}
+
+.warehouse-field-wide {
+  grid-column: 1 / -1;
+}
+
+.warehouse-form-grid .bp6-html-select,
+.warehouse-form-grid select {
+  width: 100%;
+}
+
+.warehouse-key-fieldset {
+  min-width: 0;
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--border);
+}
+
+.warehouse-key-fieldset legend {
+  padding-inline: var(--space-1);
+}
+
+.warehouse-key-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  max-height: calc(var(--row-height) * 4);
+  overflow: auto;
+}
+
+.warehouse-key-options label {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.warehouse-field-error {
+  color: var(--danger);
+  font-size: var(--font-xs);
+}
+
+@media (max-width: 960px) {
+  .warehouse-source-grid.has-selection,
+  .warehouse-asset-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .warehouse-source-detail {
+    border-inline-start: none;
+    border-top: var(--border-width) solid var(--border);
+    padding: var(--space-4) 0 0;
+  }
+}
+
+.warehouse-asset-catalog .data-table th:first-child {
+  width: 20%;
+}
+
+.warehouse-asset-catalog .data-table th:nth-child(2) {
+  width: 19%;
+}
+
+.warehouse-asset-catalog .data-table th:nth-child(4) {
+  width: 17%;
+}
+
+.warehouse-asset-name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.warehouse-asset-name .resource-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.warehouse-unavailable {
+  margin-bottom: var(--space-3);
+}

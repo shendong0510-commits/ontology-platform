@@ -1,0 +1,121 @@
+/* 使用方与影响 */
+.impact-panel {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3);
+  margin-bottom: var(--space-4);
+  background: var(--surface);
+}
+.impact-panel > header {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+.impact-panel > header h2 {
+  margin: 0;
+  font-size: var(--font-table);
+  font-weight: 600;
+}
+.impact-panel > header span {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.impact-note {
+  margin: var(--space-1) 0 var(--space-2);
+  font-size: var(--font-xs);
+}
+.impact-gates {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.impact-gates > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+  font-size: var(--font-xs);
+}
+.impact-gates strong {
+  font-weight: 600;
+}
+.impact-gates span {
+  color: var(--text-muted);
+}
+.impact-domains {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+  align-items: center;
+}
+.impact-domain {
+  display: inline-block;
+  padding: 0 6px;
+  border: var(--border-width) solid var(--border);
+  border-radius: 10px;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.impact-panel section h3 {
+  margin: var(--space-3) 0 var(--space-1);
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.impact-panel section h3 small {
+  font-weight: 400;
+}
+.impact-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.impact-list > li {
+  padding: var(--space-2) 0;
+  border-top: var(--border-width) solid var(--border);
+}
+.impact-user {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-table);
+}
+.impact-user code {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.impact-path {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 2px 0 0;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.impact-fields {
+  list-style: none;
+  margin: 2px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  font-size: var(--font-xs);
+}
+.impact-fields code {
+  color: var(--text);
+  background: var(--surface-subtle);
+  padding: 0 4px;
+  border-radius: 3px;
+}
+.impact-fields span {
+  color: var(--text-muted);
+  margin-left: var(--space-1);
+}

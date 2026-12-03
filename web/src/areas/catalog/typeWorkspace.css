@@ -1,0 +1,500 @@
+/* 对象类型资源工作区。版式对照 Ontology Manager 的对象类型概览（I03）：
+   类型身份在上，分区导航在左，概览把属性、链接放主栏，元数据、数据源、使用方放侧栏。
+   只有一层细边框面板，不叠卡片、不加阴影。 */
+:root {
+  --tw-nav-width: 168px;
+  --tw-side-width: 320px;
+  --tw-glyph: 36px;
+  --tw-fact-label: 88px;
+}
+
+.type-workspace {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.tw-crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  margin-bottom: var(--space-2);
+}
+.tw-crumbs > .bp6-button {
+  margin-left: calc(-1 * var(--space-2));
+  color: var(--text-muted);
+}
+
+.tw-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-6);
+  padding-bottom: var(--space-4);
+}
+.tw-identity {
+  display: flex;
+  gap: var(--space-3);
+  min-width: 0;
+}
+.tw-glyph {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--tw-glyph);
+  height: var(--tw-glyph);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+  color: var(--text-muted);
+}
+.tw-identity-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.tw-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.tw-title h1 {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tw-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius);
+}
+.tw-group:hover {
+  color: var(--accent);
+  background: var(--surface-hover);
+  text-decoration: none;
+}
+.tw-group .bp6-icon {
+  color: var(--group-mark);
+}
+.tw-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.tw-meta .copy-value code {
+  color: var(--text);
+}
+.tw-meta-label {
+  margin-right: var(--space-2);
+}
+.tw-actions {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.tw-actions > a.bp6-button {
+  gap: var(--space-2);
+  text-decoration: none;
+}
+.tw-description {
+  margin: 0 0 var(--space-4) calc(var(--tw-glyph) + var(--space-3));
+  max-width: 880px;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+
+.tw-body {
+  flex: 1;
+  display: grid;
+  grid-template-columns: var(--tw-nav-width) minmax(0, 1fr);
+  border-top: var(--border-width) solid var(--border);
+  min-height: 0;
+}
+.tw-nav {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-3) var(--space-2) var(--space-3) 0;
+  border-right: var(--border-width) solid var(--border);
+  min-height: 100%;
+}
+.tw-nav a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius);
+  color: var(--text);
+  font-size: var(--font-table);
+}
+.tw-nav a:hover {
+  background: var(--surface-hover);
+  text-decoration: none;
+  color: var(--text);
+}
+.tw-nav a.is-current {
+  background: var(--surface-selected);
+  font-weight: 600;
+}
+.tw-nav a:focus-visible {
+  outline-offset: -2px;
+}
+.tw-count {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.tw-nav .tw-count,
+.tw-nav .tw-nav-state {
+  margin-left: auto;
+}
+.tw-nav-state {
+  font-size: var(--font-xs);
+  font-weight: 400;
+  color: var(--text-muted);
+}
+.tw-nav-state.state-healthy {
+  color: var(--success);
+}
+.tw-nav-state.state-invalid {
+  color: var(--danger);
+}
+.tw-nav-state.state-stale {
+  color: var(--warning);
+}
+
+.tw-content {
+  min-width: 0;
+  padding: var(--space-4) 0 0 var(--space-6);
+}
+.tw-content.with-drawer {
+  padding-right: calc(var(--drawer-width) - var(--space-6));
+}
+
+/* 概览 */
+.tw-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--tw-side-width);
+  gap: var(--space-4);
+  align-items: start;
+}
+.tw-overview-main,
+.tw-overview-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+.tw-panel {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  min-width: 0;
+}
+.tw-panel > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.tw-panel > header h2 {
+  font-size: var(--font-table);
+  font-weight: 600;
+}
+.tw-panel > header > a {
+  margin-left: auto;
+  font-size: var(--font-xs);
+}
+.tw-note {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+.tw-mini-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: var(--font-table);
+}
+.tw-mini-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.tw-mini-table td {
+  height: 32px;
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tw-mini-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+.tw-mini-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+.tw-mini-table th:nth-child(1) {
+  width: 30%;
+}
+.tw-mini-table th:nth-child(2) {
+  width: 28%;
+}
+.tw-mini-table th:nth-child(3) {
+  width: 18%;
+}
+.tw-roles {
+  display: flex;
+  gap: var(--space-1);
+  align-items: center;
+}
+.tw-roles > span,
+.tw-inline-role {
+  font-size: var(--font-xs);
+  line-height: 18px;
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  padding: 0 var(--space-1);
+  color: var(--text-muted);
+}
+.tw-inline-role {
+  margin-left: var(--space-2);
+}
+.tw-more {
+  display: block;
+  padding: var(--space-2) var(--space-3);
+  border-top: var(--border-width) solid var(--border);
+  font-size: var(--font-xs);
+}
+
+.tw-link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.tw-link-list li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16px minmax(0, 1fr) 40px 116px;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 32px;
+  padding: var(--space-1) var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+  font-size: var(--font-table);
+}
+.tw-link-list li:last-child {
+  border-bottom: 0;
+}
+.tw-link-list li > a,
+.tw-link-list li > code {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tw-link-dir {
+  color: var(--edge);
+}
+.tw-cardinality {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.tw-cross {
+  font-size: var(--font-xs);
+  color: var(--warning);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+
+.tw-facts {
+  display: grid;
+  grid-template-columns: var(--tw-fact-label) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  margin: 0;
+  padding: var(--space-3);
+  font-size: var(--font-table);
+}
+.tw-facts dd {
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  align-items: center;
+}
+.tw-data-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) 0;
+  font-size: var(--font-table);
+}
+.tw-data-line + .tw-facts {
+  padding-top: var(--space-2);
+}
+.tw-panel-actions {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3) var(--space-3);
+  font-size: var(--font-table);
+}
+.tw-footnote {
+  padding: 0 var(--space-3) var(--space-3);
+  font-size: var(--font-xs);
+  color: var(--text-faint);
+}
+.tw-empty {
+  padding: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+
+/* 其他分区沿用原内容，只统一节奏 */
+.tw-section {
+  min-width: 0;
+}
+.tw-section .data-table-section:first-child .column-settings {
+  margin-top: 0;
+}
+.tw-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  margin-bottom: var(--space-3);
+}
+.tw-section-head h2 {
+  font-size: var(--font-body);
+}
+.tw-section-head > div {
+  display: flex;
+  gap: var(--space-2);
+}
+.tw-section-head a.bp6-button {
+  text-decoration: none;
+}
+.tw-facts-wide {
+  grid-template-columns: var(--tw-fact-label) minmax(0, 1fr) var(--tw-fact-label) minmax(0, 1fr);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space-3) var(--space-4);
+}
+.tw-subhead {
+  font-size: var(--font-table);
+  font-weight: 600;
+  margin: var(--space-6) 0 var(--space-2);
+}
+.tw-mapping-table {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  border-collapse: separate;
+  border-spacing: 0;
+}
+.tw-mapping-table th:nth-child(3) {
+  width: 40px;
+  padding: 0;
+}
+.tw-mapping-table td.tw-arrow {
+  padding: 0;
+  color: var(--text-faint);
+  text-align: center;
+}
+.tw-mapping-table th:nth-child(1) {
+  width: 34%;
+}
+.tw-mapping-table th:nth-child(2) {
+  width: 28%;
+}
+.tw-unbound {
+  max-width: 640px;
+  padding: var(--space-6) 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.tw-unbound h2 {
+  font-size: var(--font-body);
+}
+.tw-unbound p {
+  color: var(--text-muted);
+}
+.tw-unbound a.bp6-button {
+  text-decoration: none;
+}
+.tw-section .key-summary {
+  padding-top: 0;
+}
+.tw-section-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--control-height);
+  margin-bottom: var(--space-2);
+}
+.tw-section-toolbar .key-summary {
+  padding: 0;
+}
+.tw-section .type-dependents {
+  margin-top: 0;
+}
+
+@media (max-width: 1320px) {
+  :root {
+    --tw-nav-width: 148px;
+    --tw-side-width: 280px;
+    --tw-fact-label: 76px;
+  }
+  .tw-content {
+    padding-left: var(--space-4);
+  }
+}
+.tw-refreshing {
+  font-size: var(--font-xs);
+  color: var(--warning);
+}
+.tw-kinetic-list li {
+  grid-template-columns: 16px minmax(0, 1fr) 40px minmax(0, auto);
+}
+
+.tw-supplement {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-left: var(--space-2);
+}
+.tw-supplement code {
+  color: var(--accent);
+}
+.tw-supplement small {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}

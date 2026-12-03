@@ -1,0 +1,31 @@
+{
+  "name": "ontology-platform",
+  "license": "MIT",
+  "version": "0.0.0",
+  "private": true,
+  "workspaces": [
+    "web"
+  ],
+  "engines": {
+    "node": ">=24 <25",
+    "npm": ">=11 <12"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace web",
+    "typecheck": "npm run typecheck --workspace web",
+    "build": "npm run build --workspace web",
+    "lint": "npm run lint --workspace web",
+    "format": "npm run format --workspace web",
+    "check": "node scripts/check.mjs",
+    "check:fast": "node scripts/check.mjs --fast",
+    "test:e2e": "node scripts/playwright.mjs test",
+    "browsers:install": "node scripts/playwright.mjs install chromium"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.64.1",
+    "@types/node": "24.19.2",
+    "@types/react": "18.3.31",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

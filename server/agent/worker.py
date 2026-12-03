@@ -1,0 +1,98 @@
+"""在独立 Node 进程中执行一轮 Pi Agent，取消和超时只影响本次工作。"""
+
+import asyncio
+import json
+import os
+import shutil
+import subprocess
+from collections.abc import Awaitable, Callable
+from pathlib import Path
+from typing import Any
+
+from server.kernel import DomainError
+
+from .model_settings import Selection
+
+TURN_TIMEOUT = 180
+
+
+def agent_entry() -> Path:
+    if configured := os.environ.get("ONTOLOGY_AGENT_ENTRY"):
+        return Path(configured)
+    parent = Path(__file__).resolve().parents[3]
+    entry = parent / "ontology-agent" / "src" / "web-turn.ts"
+    return entry if entry.is_file() else parent / "pi_agent" / "src" / "web-turn.ts"
+
+
+async def run_worker(
+    origin: str,
+    profile: str,
+    token: str,
+    payload: dict[str, Any],
+    disconnected: Callable[[], Awaitable[bool]],
+    *,
+    selection: Selection,
+) -> dict[str, Any]:
+    node = shutil.which("node")
+    entry = agent_entry()
+    if not node or not entry.is_file():
+        raise DomainError("AGENT_UNAVAILABLE", "未找到 Node.js 或 Pi Agent 服务入口", 503)
+    environment = {
+        **os.environ,
+        "ONTOLOGY_MCP_ORIGIN": origin,
+        "ONTOLOGY_MCP_PROFILE": profile,
+        "ONTOLOGY_CONSUMER_TOKEN": token,
+        "ONTOLOGY_AGENT_MODEL": selection.spec,
+    }
+    for name in ("DEEPSEEK_API_KEY", "ONTOLOGY_AGENT_GATEWAY_KEY", "ONTOLOGY_AGENT_GATEWAY_URL"):
+        environment.pop(name, None)
+    if selection.spec.startswith("deepseek/"):
+        environment["DEEPSEEK_API_KEY"] = selection.secret
+    elif selection.spec.startswith("openaiCompatible/"):
+        environment["ONTOLOGY_AGENT_GATEWAY_KEY"] = selection.secret
+        environment["ONTOLOGY_AGENT_GATEWAY_URL"] = selection.url
+    try:
+        process = subprocess.Popen(
+            [node, str(entry.resolve())],
+            cwd=entry.resolve().parent,
+            env=environment,
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except OSError as exc:
+        raise DomainError("AGENT_UNAVAILABLE", "无法启动 Pi Agent", 503) from exc
+    # Windows 的 selector 事件循环不能读子进程管道。在线程中收发，主循环仍能响应浏览器取消。
+    encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
+    work = asyncio.create_task(asyncio.to_thread(process.communicate, input=encoded))
+    try:
+        async with asyncio.timeout(TURN_TIMEOUT):
+            while not work.done():
+                await asyncio.wait({work}, timeout=0.25)
+                if await disconnected():
+                    raise DomainError("AGENT_CANCELLED", "本次问答已停止", 409)
+            output, _ = work.result()
+    except TimeoutError as exc:
+        raise DomainError("AGENT_TIMEOUT", "本次问答超时，可以重试", 504) from exc
+    finally:
+        if process.poll() is None:
+            process.kill()
+        await asyncio.shield(work)
+    if process.returncode != 0:
+        raise DomainError("AGENT_UNAVAILABLE", "Pi Agent 进程未完成本轮查询", 503)
+    try:
+        value = json.loads(output)
+    except (UnicodeError, ValueError) as exc:
+        raise DomainError("AGENT_BAD_RESPONSE", "Pi Agent 返回的答复格式无效", 502) from exc
+    if not isinstance(value, dict):
+        raise DomainError("AGENT_BAD_RESPONSE", "Pi Agent 返回的答复格式无效", 502)
+    if value.get("error") == "TIME_ZONE_INVALID":
+        raise DomainError("SCHEMA_INVALID", "timeZone 需要有效的 IANA 时区", 422)
+    if value.get("error") == "AGENT_BAD_RESPONSE":
+        raise DomainError("AGENT_BAD_RESPONSE", "Agent 无法把核验结果转换为答复", 502)
+    if value.get("error") == "AGENT_MODEL_FAILED":
+        raise DomainError("AGENT_MODEL_FAILED", "所选模型调用失败，请检查服务状态后重试", 502)
+    if value.get("error"):
+        raise DomainError("AGENT_UNAVAILABLE", "模型或本体查询服务暂不可用", 503)
+    return value

@@ -1,0 +1,18 @@
+[
+  {
+    "name": "EchoValue",
+    "module": "echo_value.py",
+    "shared": ["value_input.py"],
+    "signatureVersion": "1.0.0",
+    "implementationVersion": "1.0.0",
+    "parameters": [
+      {
+        "apiName": "value",
+        "required": true,
+        "dataType": {"base": "integer", "array": false}
+      }
+    ],
+    "returns": {"base": "integer", "array": false},
+    "inputs": {"value": {"op": "parameter", "name": "value"}}
+  }
+]

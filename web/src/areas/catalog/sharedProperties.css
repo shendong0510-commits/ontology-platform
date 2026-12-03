@@ -1,0 +1,32 @@
+.shared-property-details {
+  margin-top: var(--space-4);
+}
+
+.shared-use-heading {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin: var(--space-4) 0 var(--space-2);
+}
+
+.shared-use-heading h2 {
+  margin: 0;
+  font-size: var(--font-title);
+}
+
+.shared-property-picker .bp6-html-select,
+.shared-property-picker select {
+  width: 100%;
+}
+
+.shared-property-origin {
+  display: block;
+  font-size: var(--font-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.shared-property-picker .shared-property-origin {
+  margin-top: var(--space-1);
+}

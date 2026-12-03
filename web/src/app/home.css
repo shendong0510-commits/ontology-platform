@@ -1,0 +1,94 @@
+.home > *:not(.page-heading) {
+  max-width: 1120px;
+}
+.home-steps {
+  list-style: none;
+  margin: var(--space-6) 0 0;
+  padding: 0;
+  border-top: var(--border-width) solid var(--line-soft);
+}
+.home-steps li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  border-bottom: var(--border-width) solid var(--line-soft);
+}
+.home-step-mark {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: var(--border-width) solid var(--edge);
+  border-radius: 50%;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.home-steps li.is-done .home-step-mark {
+  border-color: var(--success);
+  color: var(--success);
+}
+.home-steps li.is-done strong {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.home-steps strong {
+  display: block;
+  font-weight: 600;
+}
+.home-steps small {
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+.home-steps > li > div:last-child {
+  display: flex;
+  gap: var(--space-2);
+}
+.home-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-6) 40px;
+  padding-top: var(--space-6);
+}
+.home-block h2 {
+  padding-bottom: var(--space-2);
+  border-bottom: var(--border-width) solid var(--border);
+  font-size: var(--font-body);
+}
+.home-block h2 span {
+  margin-left: var(--space-2);
+  color: var(--text-faint);
+  font-weight: 400;
+}
+.home-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.home-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 40px;
+  border-bottom: var(--border-width) solid var(--line-soft);
+}
+.home-list a {
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.home-list a:hover {
+  color: var(--accent);
+}
+.home-list li > :last-child:not(:first-child) {
+  margin-left: auto;
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+.home-empty {
+  padding: var(--space-3) 0;
+  color: var(--text-muted);
+}

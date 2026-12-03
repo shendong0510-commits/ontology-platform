@@ -1,0 +1,200 @@
+/* 关系的表形式：两张表加外键，或两张表加一张关联表。 */
+.rel-diagram {
+  display: grid;
+  grid-template-columns: minmax(180px, 260px) 96px minmax(180px, 260px);
+  align-items: center;
+}
+.rel-diagram.has-join {
+  grid-template-columns: minmax(150px, 230px) 72px minmax(170px, 240px) 72px minmax(150px, 230px);
+}
+.rel-table {
+  border: var(--border-width) solid var(--edge);
+  border-radius: var(--radius);
+  background: var(--surface);
+  font-size: var(--font-table);
+  min-width: 0;
+}
+.rel-table header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 40px;
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.rel-table header strong {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rel-table header code {
+  margin-left: auto;
+  color: var(--text-faint);
+  font-size: var(--font-xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.rel-table ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rel-table li {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  align-items: center;
+  min-height: 32px;
+  padding: 0 var(--space-3);
+  border-bottom: var(--border-width) solid var(--line-soft);
+}
+.rel-table li:last-child {
+  border-bottom: 0;
+}
+.rel-table li span {
+  color: var(--text-faint);
+  font-size: var(--font-xs);
+}
+.rel-table li code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rel-table li.is-pending code {
+  color: var(--text-faint);
+  font-family: var(--font);
+}
+.rel-table.is-join {
+  border-style: dashed;
+  background: var(--surface-subtle);
+}
+.rel-table.is-join header .bp6-icon {
+  color: var(--text-muted);
+}
+.rel-line {
+  width: 100%;
+  height: 24px;
+  fill: none;
+  stroke: var(--edge);
+  stroke-width: 1.3;
+  overflow: visible;
+}
+.rel-line path {
+  vector-effect: non-scaling-stroke;
+}
+.rel-forms {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+.rel-forms button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.rel-forms button:hover:not(:disabled) {
+  border-color: var(--edge);
+}
+.rel-forms button.is-chosen {
+  border-color: var(--accent);
+  background: var(--surface-accent);
+}
+.rel-forms button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+.rel-forms small {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  line-height: 16px;
+}
+.rel-glyph {
+  width: 64px;
+  height: 20px;
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.2;
+}
+.is-chosen .rel-glyph {
+  stroke: var(--accent);
+}
+.relation-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.relation-cell .rel-glyph {
+  width: 48px;
+  height: 16px;
+}
+.lt-section {
+  padding: var(--space-4) 0;
+  border-top: var(--border-width) solid var(--line-soft);
+}
+.lt-section > h2 {
+  margin-bottom: var(--space-3);
+}
+.lt-section > p {
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+.rel-preview {
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-subtle);
+  overflow-x: auto;
+}
+.rel-preview .rel-diagram.has-join {
+  grid-template-columns: minmax(130px, 1fr) 48px minmax(150px, 1fr) 48px minmax(130px, 1fr);
+}
+.rel-many-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+.rel-backing .rel-many-end {
+  margin-bottom: var(--space-3);
+}
+.rel-backing-hint {
+  margin-bottom: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+.form-trio {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+.form-trio .select-field,
+.form-trio .bp6-html-select,
+.form-trio select {
+  width: 100%;
+  max-width: 100%;
+}
+.rel-table li.is-link code {
+  font-family: var(--font);
+}
+.relation-via {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}

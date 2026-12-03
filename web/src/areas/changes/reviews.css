@@ -1,0 +1,338 @@
+.review-queue {
+  margin-top: var(--space-3);
+}
+.review-queue-tools {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+.review-groups {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.review-group-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.review-queue-context {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.review-conditions .finding-context {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+  color: var(--text-muted);
+}
+.review-conditions .finding-context code {
+  overflow-wrap: anywhere;
+}
+.review-conditions .finding .bp6-button {
+  align-self: flex-start;
+}
+.review-context details[open] .review-validation-id {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.review-impact {
+  padding: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.review-impact ul {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-6);
+}
+.review-impact li {
+  overflow-wrap: anywhere;
+}
+.review-diff [tabindex='-1']:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.review-diff .field-differences .before-value,
+.review-diff .field-differences .after-value {
+  background: transparent;
+}
+.review-diff .field-differences .diff-value {
+  padding-inline: var(--space-1);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.review-diff .field-differences .before-value .diff-value {
+  background: var(--old-surface);
+}
+.review-diff .field-differences .after-value .diff-value {
+  background: var(--new-surface);
+}
+
+/* 2026-11-21 行动与函数字段的可读差异 */
+.diff-lines {
+  margin: 0;
+  padding-left: var(--space-4);
+  font-size: var(--font-table);
+}
+.diff-lines li {
+  margin: 2px 0;
+  overflow-wrap: anywhere;
+}
+
+/* 历史版本恢复为新提案 */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.history-pick.bp6-control {
+  margin: 0;
+}
+.history-resource-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0;
+}
+.history-resource-actions code {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.history-resource details summary {
+  cursor: pointer;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.restore-preview {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  margin: var(--space-3) 0;
+  padding: var(--space-3);
+  background: var(--surface);
+}
+.restore-preview > header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-2);
+}
+.restore-preview > header h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-table);
+  font-weight: 600;
+}
+.restore-preview > header .bp6-button {
+  margin-left: auto;
+}
+.restore-picks {
+  list-style: none;
+  margin: 0 0 var(--space-2);
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-4);
+  font-size: var(--font-table);
+}
+.restore-picks li {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+}
+.restore-picks code {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.restore-tombstone {
+  color: var(--warning);
+  font-size: var(--font-xs);
+}
+.restore-issues {
+  margin: 0;
+  padding-left: var(--space-3);
+}
+.restore-issues li {
+  margin-bottom: var(--space-1);
+}
+.restore-issues p {
+  margin: 2px 0 0;
+}
+.restore-issues code,
+.restore-issues small {
+  margin-left: var(--space-1);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.restore-resource {
+  margin-top: var(--space-3);
+}
+.restore-resource h4 {
+  display: flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-table);
+}
+.restore-resource h4 code {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.restore-impact {
+  font-size: var(--font-xs);
+  margin: var(--space-2) 0 0;
+}
+.restore-preview > footer {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-2);
+  border-top: var(--border-width) solid var(--border);
+}
+.restore-preview > footer p {
+  margin: 0;
+  flex: 1;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+
+.history-filter {
+  flex: 0 0 240px;
+  width: 240px;
+}
+.history-number {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.history-choose-revisions.bp6-button {
+  margin-left: auto;
+}
+/* 勾选说明放在能勾选的资源版本表上方。 */
+.history-pick-hint {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface-accent);
+  font-size: var(--font-table);
+}
+.history-pick-hint .bp6-icon {
+  color: var(--accent);
+}
+.history-pick-hint strong {
+  margin-left: auto;
+  font-weight: 600;
+}
+.history-pick-hint:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* 提交行尾操作：悬停或键盘聚焦时从右侧滑出。列宽固定，只变位移和透明度，行内文字不跳动。 */
+.data-table th:has(> .visually-hidden):last-child,
+.data-table td:has(> .history-row-actions) {
+  width: 205px;
+  text-align: right;
+}
+.history-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  overflow: hidden;
+}
+.history-row-action {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(16px);
+  transition:
+    opacity 140ms ease-out,
+    transform 180ms ease-out;
+}
+.history-commit-row:hover .history-row-action,
+.history-commit-row:focus-within .history-row-action {
+  opacity: 1;
+  transform: none;
+}
+button.history-row-action {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+.history-row-action:hover,
+.history-row-action:focus-visible {
+  background: var(--surface-accent);
+  text-decoration: none;
+}
+.history-row-action:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+/* 触屏没有悬停，操作一直显示。 */
+@media (hover: none), (pointer: coarse) {
+  .history-row-action {
+    opacity: 1;
+    transform: none;
+  }
+}
+.data-table th:has(> .visually-hidden),
+.data-table td:has(> .history-pick) {
+  width: 44px;
+}
+
+/* 清理建议 */
+.cleanup-table td code {
+  margin-left: var(--space-1);
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.cleanup-table th.cleanup-pick,
+.cleanup-table td.cleanup-pick {
+  width: 40px;
+}
+.cleanup-table .bp6-control {
+  margin: 0;
+}
+.cleanup-reason {
+  display: block;
+  font-size: var(--font-table);
+}
+.cleanup-impact {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.cleanup-impact small {
+  display: block;
+}
+.cleanup-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.cleanup-footer > div {
+  display: flex;
+  gap: var(--space-2);
+}
+.cleanup-retained.bp6-control {
+  margin: 0 var(--space-2);
+}

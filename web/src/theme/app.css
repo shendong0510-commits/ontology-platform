@@ -1,0 +1,217 @@
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  min-width: 1280px;
+  min-height: 100%;
+}
+body {
+  font: var(--font-body)/var(--line-body) var(--font);
+  background: var(--surface);
+  color: var(--text);
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: var(--font-title);
+  line-height: var(--line-title);
+  font-weight: 600;
+}
+h2 {
+  font-size: var(--font-body);
+  line-height: var(--line-body);
+  font-weight: 600;
+}
+code {
+  font-family: var(--mono);
+  font-size: var(--font-table);
+}
+a {
+  color: var(--accent);
+}
+/* Blueprint styles every focus; let the browser show the keyboard focus ring. */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+.skip-link {
+  position: fixed;
+  inset: var(--space-2) auto auto var(--space-2);
+  transform: translateY(-200%);
+  z-index: 100;
+  background: var(--surface);
+  padding: var(--space-2);
+}
+.skip-link:focus {
+  transform: none;
+}
+.platform-header {
+  height: var(--header-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  padding: 0 var(--space-6);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.wordmark {
+  font-size: var(--font-title);
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.header-right {
+  font-size: var(--font-xs);
+  color: var(--text-muted);
+}
+.header-right {
+  margin-left: auto;
+}
+.shell {
+  display: grid;
+  grid-template-columns: var(--shell-nav-width, var(--sidebar-width)) minmax(0, 1fr);
+  min-height: calc(100vh - var(--header-height));
+  transition: grid-template-columns 160ms ease;
+}
+.sidebar {
+  background: var(--surface-subtle);
+  border-right: var(--border-width) solid var(--border);
+  padding: var(--space-4) var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.sidebar h2 {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  font-weight: 400;
+  margin: 0 var(--space-3) var(--space-1);
+}
+.nav-item {
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 0 var(--space-3);
+}
+.nav-item:hover {
+  background: var(--surface-selected);
+  text-decoration: none;
+  color: var(--text);
+}
+.nav-item.is-current {
+  background: var(--surface-selected);
+  font-weight: 600;
+}
+main {
+  padding: var(--space-6);
+  min-width: 0;
+}
+.page-heading,
+.heading-title,
+.heading-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.page-heading {
+  justify-content: space-between;
+  min-height: var(--nav-height);
+  margin-bottom: var(--space-4);
+}
+.table-section {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: var(--table-min-height);
+}
+.table-scroll {
+  overflow-x: auto;
+}
+.graph-section {
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3);
+  border-bottom: var(--border-width) solid var(--border);
+}
+.graph-canvas {
+  flex: 1;
+  min-height: var(--graph-min-height);
+}
+.react-flow__edge-path {
+  stroke: var(--edge);
+  stroke-width: var(--border-width);
+}
+.react-flow__edge-text {
+  font-size: var(--font-xs);
+  fill: var(--text-muted);
+}
+.detail-body {
+  padding: var(--space-6);
+}
+.drawer-content {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.detail-body h2 {
+  margin: var(--space-4) 0 var(--space-2);
+  overflow-wrap: anywhere;
+}
+.detail-body p {
+  color: var(--text-muted);
+  margin: var(--space-4) 0;
+}
+.bp6-non-ideal-state {
+  min-height: var(--table-min-height);
+}
+@media (max-height: 760px) {
+  :root {
+    --graph-min-height: 344px;
+    --table-min-height: 400px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* 请求级错误的逐条明细（如缺失精确契约、规则阻断） */
+.error-details {
+  list-style: none;
+  margin: var(--space-1) 0;
+  padding: 0;
+  font-size: var(--font-xs);
+}
+.error-details li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+  padding: 2px 0;
+}
+.error-details small {
+  color: var(--text-muted);
+}

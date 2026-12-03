@@ -1,0 +1,47 @@
+# 入厂物流示例
+
+用一笔车门线束要货追溯延误。提货预约截止是北京时间 07:20，司机 07:52 签到，晚了 32 分钟。两笔收货记录在 10:50 和 11:26 各签收 55 套。日期统一为 2026-12-02，数据由仓库里的 SQL 构造。
+
+示例保留入厂物流模型的 18 个对象类型、21 个链接类型、3 个行动类型、5 个函数、4 个共享属性、1 个值类型、1 个分组，以及消费范围。18 个对象挂接和 21 个关系挂接在新档案中重新发布，类型图沿用示例的 18 个节点位置。负责人统一为 `example-team`。 [本体定义](ontology.yaml) · [合成数据](warehouse.sql) · [函数实现](ontology/functions)
+
+示例额外定义了一个接口类型「业务凭证」（`InboundEvidence`），由站次事件和收货明细实现。调用方可以用同一个接口读取两类记录的来源系统、原始记录号和入库时间。
+
+## 业务模型
+
+| 业务问题 | 模型中的处理 |
+| --- | --- |
+| 两张表描述同一件物料 | 按物料主键对齐，各来源提供自己的属性。某个物料只在一个来源出现时，其他来源负责的属性为空。 |
+| 一家工厂接收多张要货单 | 要货单的工厂外键指向工厂主键，可以从要货单找工厂，也可以反查工厂的要货单。 |
+| 一张运单承运多种物料 | 运单明细有自己的主键，逐行记录数量和签收结果，连接运单和对应的要货明细。 |
+
+流程从工厂要货开始，经过备货派车、供应商提货、在途运输和到厂交货，最后由仓库签收。
+
+## 创建独立档案
+
+从平台仓库根目录运行。下面使用 PowerShell 7，将运行目录放在仓库旁边。选择一个尚未创建的目录，每次初始化会生成专用的 SQLite 档案和 DuckDB 数仓。
+
+```powershell
+uv sync --frozen --python 3.12
+npm ci
+npm run build
+$work = Join-Path (Split-Path -Parent $PWD.Path) 'inbound-example-run'
+uv run --frozen --python 3.12 python -B examples/inbound-logistics/setup.py $work --profile inbound-test
+uv run --frozen --python 3.12 python -B dev.py --data-root "$work/profiles" --profile inbound-test --content examples/inbound-logistics --port 8026
+```
+
+打开 `http://127.0.0.1:8026/p/inbound-test`。可以从类型图查看模型，从数据资产查看 18 张已挂接的表，在函数页面选择 `TraceInboundDelay`。分析对象选要货明细 `RL-20261202-001`，查询时点选北京时间 14:00。另一个函数 `ReconcileWaybillReceipts` 接受运单 `WB-001`，同一时点能看到实收 110 套和两笔签收单号。这两项直接在平台中运行即可验证。
+
+## 用同一模型测试 Agent
+
+安装配套仓库 `ontology-agent`，在档案的「接入 Agent → 问答模型」配置模型。打开「Ontology Agent」，选择“追查到货延误”，把查询时点设为 2026-12-02 14:00（北京时间）。示例数仓里这批车门线束要求 09:40 至 10:00 到厂。初始化程序把两条示例问句放在新档案的 `ontology.sqlite` 旁边。 [示例问句](agent-examples.json) · [网页问答接入](../../docs/接口与MCP.md#业务问答)
+
+命令行问答需要单独给 **测试档案** 的 `InboundOperationsRead` 范围签发消费令牌。在 Agent 终端设置以下变量，并通过进程环境提供 `ONTOLOGY_CONSUMER_TOKEN` 和模型凭证。`$work` 指上一步创建的绝对路径。
+
+```powershell
+$env:ONTOLOGY_MCP_ORIGIN = 'http://127.0.0.1:8026'
+$env:ONTOLOGY_MCP_PROFILE = 'inbound-test'
+$env:ONTOLOGY_AGENT_RUNS_DIR = Join-Path $work 'runs'
+node src/cli.ts ask "要货明细 RL-20261202-001 最早在哪一步晚点？" --as-of 2026-12-02T14:00:00+08:00 --time-zone Asia/Shanghai
+```
+
+需要更多记录时，初始化命令可加 `--warehouse "<本机模拟数仓.duckdb>"`。初始化程序在一个只读快照中复制示例挂接的 18 张表，按新来源生成资产 ID。该数仓须提供相同的表名、字段和类型。使用自己的业务记录时，把运行档案中 `agent-examples.json` 的物料和到厂窗口改成该数仓中的值。每个外部运行目录都拥有自己的 `warehouse.duckdb`、`profiles/` 和 Agent 输出。 [初始化程序](setup.py)
