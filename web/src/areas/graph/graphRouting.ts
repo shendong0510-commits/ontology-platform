@@ -29,6 +29,7 @@ interface Line {
 }
 const clearance = 16;
 const bendReach = 80;
+const portOffsets = [-10, 10, -26, 26];
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const ports: Port[] = ['l', 'r', 't', 'b'];
 const overlaps = (a: Box, b: Box) =>
@@ -337,6 +338,9 @@ export function routeRelations(
   const used = new Map<string, number>();
   const count = (rid: string, side: Port) => used.get(rid + side) ?? 0;
   const reserve = (rid: string, side: Port) => used.set(rid + side, count(rid, side) + 1);
+  // Space out edges that share a side. Dense views route through the side midpoint.
+  const portOffset = (rid: string, side: Port) =>
+    dense ? 0 : portOffsets[Math.min(count(rid, side), portOffsets.length - 1)];
   const networkCrossings = new Map<number, { candidate: Line; checked: number; crossed: Uint8Array }>();
   const networkPenalty = (from: number, to: number, source: string, target: string) => {
     // Replanning several relationships asks about the same visibility segment
@@ -423,15 +427,14 @@ export function routeRelations(
     let best: RouteGeometry | undefined,
       minimum = Infinity;
     const consider = (path: Point[], sourceHandle: Port, targetHandle: Port, length: number) => {
-      // Two distinct landings per side preserve the ability to trace a line
-      // even where several relationships share the same pair of cards.
-      const slot = (rid: string, side: Port) => (dense ? 0 : [-10, 10, -26, 26][Math.min(3, count(rid, side))]);
       if (edge.sourceRid !== edge.targetRid) {
+        const sourceOffset = portOffset(edge.sourceRid, sourceHandle);
+        const targetOffset = portOffset(edge.targetRid, targetHandle);
         path = [...path];
-        path[0] = port(source, sourceHandle, 0, slot(edge.sourceRid, sourceHandle));
-        path[1] = port(source, sourceHandle, clearance, slot(edge.sourceRid, sourceHandle));
-        path[path.length - 1] = port(target, targetHandle, 0, slot(edge.targetRid, targetHandle));
-        path[path.length - 2] = port(target, targetHandle, clearance, slot(edge.targetRid, targetHandle));
+        path[0] = port(source, sourceHandle, 0, sourceOffset);
+        path[1] = port(source, sourceHandle, clearance, sourceOffset);
+        path[path.length - 1] = port(target, targetHandle, 0, targetOffset);
+        path[path.length - 2] = port(target, targetHandle, clearance, targetOffset);
         if (!dense && boxes.some(box => segments(path).some(([a, b]) => hits(a, b, box)))) return;
         path = orthogonal(path, boxes);
       }

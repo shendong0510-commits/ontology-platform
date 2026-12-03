@@ -472,7 +472,7 @@ export const consumerAccessText = {
   tokenNeeded: '请粘贴消费令牌原文。',
   unverified: '尚未验证连接',
   cancelled: '已取消诊断',
-  limits: '诊断仅验证 MCP 握手和工具发现。对象查询可用最小客户端验证。真实模型与具体 Agent 框架尚未验证。',
+  limits: '连接诊断会列出这枚令牌可用的工具。要验证一次对象查询，在最小客户端中用 --object-type 指定类型。',
   verified: (count: number) => `握手通过 · 发现 ${count} 个工具`,
   toolList: '可用工具',
   missing: '当前身份未发现',
