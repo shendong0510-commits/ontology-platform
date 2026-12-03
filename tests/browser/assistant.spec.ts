@@ -177,7 +177,8 @@ const earlyReply = {
   ],
 };
 
-const question1 = starterQuestions[0].question;
+const delayExample = starterQuestions.find(example => example.function === 'TraceInboundDelay')!;
+const question1 = delayExample.question;
 const question2 = '这批料后来几点收齐的？';
 
 async function openAgent(page: Page) {
@@ -226,7 +227,7 @@ test('从导航进入，按历史时点提问、连续追问，两轮凭证各�
   await expect(input(page)).toBeVisible();
   const examples = page.locator('.assistant-examples').getByRole('button');
   await expect(examples).toHaveCount(2);
-  await expect(examples).toHaveText(['追查到货延误', '核对分批签收']);
+  await expect(examples).toHaveText(['查收货进度', '查到厂时间']);
   await expect(page.getByRole('combobox', { name: '查询时点' })).toHaveValue('now');
   await page.screenshot({ path: testInfo.outputPath('01-empty.png') });
 
@@ -238,7 +239,7 @@ test('从导航进入，按历史时点提问、连续追问，两轮凭证各�
 
   const first = gate();
   const bodies = await mockChat(page, [{ reply: delayReply, gate: first.promise }, { reply: receiptReply }]);
-  await examples.first().click();
+  await page.getByRole('button', { name: delayExample.label, exact: true }).click();
   await expect(input(page)).toHaveValue(question1);
   await expect(input(page)).toBeFocused();
   await input(page).press('Enter');

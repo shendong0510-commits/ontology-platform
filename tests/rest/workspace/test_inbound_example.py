@@ -26,8 +26,8 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
             ctx = AuthContext(service.open_local_session("test-example")["operator"].secret)
             try:
                 assert [q["label"] for q in example_questions(service, ctx)] == [
-                    "追查到货延误",
-                    "核对分批签收",
+                    "查收货进度",
+                    "查到厂时间",
                 ]
                 scope = service.scopes(ctx)[0]
                 reader = service.issue_token(
