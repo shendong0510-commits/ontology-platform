@@ -33,7 +33,10 @@ export function BindingReadModel({
   const [statusError, setStatusError] = useState<ApiError>();
   const model = binding.health.readModel;
   const readable = readModelCanRead(model);
+  const failed = model?.state === 'failed';
   const last = model?.lastSuccess ?? (model?.version ? model : undefined);
+  // 这次索引失败时，版本和完成时间都属于上次成功的索引，不是本次。
+  const previous = !readable || failed;
   const action = last ? 'refresh' : 'build';
   const active = pending ?? (model?.state === 'refreshing' ? (model.attemptKind ?? 'refresh') : undefined);
   const finishedIssue = issue && (!readable || model?.version === issue.priorVersion) ? issue.error : undefined;
@@ -102,7 +105,10 @@ export function BindingReadModel({
         <h2 ref={heading} tabIndex={-1}>
           {title}
         </h2>
-        <Tag minimal intent={model?.failedAt && !readable ? 'danger' : model?.state === 'stale' ? 'warning' : 'none'}>
+        <Tag
+          minimal
+          intent={failed || (model?.failedAt && !readable) ? 'danger' : model?.state === 'stale' ? 'warning' : 'none'}
+        >
           {status}
         </Tag>
         {model && canRun && (
@@ -137,11 +143,11 @@ export function BindingReadModel({
               </span>
             )}
             <span>
-              {readable ? '版本' : '上次成功版本'} <code title={last.version}>{last.version?.slice(0, 12)}</code>
+              {previous ? '上次成功版本' : '版本'} <code title={last.version}>{last.version?.slice(0, 12)}</code>
             </span>
             {last.builtAt && (
               <span>
-                {readable ? '索引完成' : '上次成功索引'} <Time value={last.builtAt} />
+                {previous ? '上次成功索引' : '索引完成'} <Time value={last.builtAt} />
               </span>
             )}
             {last.sourceObservedAt && (
@@ -152,14 +158,18 @@ export function BindingReadModel({
             <span>来源数据时点 {last.asOf ? <Time value={last.asOf} /> : '未知'}</span>
           </>
         )}
-        {(!active || model?.failedAt) && (!readable || finishedIssue) && (
+        {/* 失败原因来自服务端保存的状态，直接打开或刷新页面也能看到；旧索引可读时同样列出。 */}
+        {(!active || model?.failedAt) && (!readable || failed || finishedIssue) && (
           <p className="read-model-message">
             {model?.failedAt && (
               <>
+                {failed && (last ? '本次刷新失败 ' : '本次索引失败 ')}
                 <Time value={model.failedAt} /> ·{' '}
               </>
             )}
             {model?.failedAt ? model.message : (finishedIssue?.message ?? model?.message ?? '请刷新当前挂接状态。')}
+            {failed && readable && ' 对象页仍可查询上次成功发布的数据。'}
+            {failed && !last && ' 当前没有已发布的对象版本。'}
             {model?.state === 'unbuilt' && !finishedIssue && ' 就绪后可在实例页读取。'}
             {model && !canRun && ' 此操作需要校验与资产读取权限。'}
             {(model?.failureCode || finishedIssue) && <code>{model?.failureCode ?? finishedIssue?.code}</code>}

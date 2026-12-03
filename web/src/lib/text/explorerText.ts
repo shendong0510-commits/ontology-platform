@@ -9,6 +9,9 @@ export const explorerText = {
   ungrouped: '未分组',
   allTypes: '全部类型',
   unknown: '状态未读取',
+  // 类型标签是本次索引失败时，补一句旧版能不能读。
+  previousReadable: '上次发布版本可读',
+  notReadable: '暂不可读',
   searchResources: '搜索名称、API 名或别名…',
   typeCount: (n: number) => `${new Intl.NumberFormat('zh-CN').format(n)} 个类型`,
   attached: (a: number, n: number) => `已挂接 ${a}/${n}`,

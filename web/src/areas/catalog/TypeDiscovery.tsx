@@ -8,7 +8,13 @@ import { compareNames, matchesName, orderedGroups } from '@/lib/model/explorerMo
 import { explorerText as text } from '@/lib/text/explorerText';
 import { route } from '@/lib/state/router';
 import { preference, setPreference } from '@/lib/state/storage';
+import { readModelCanRead } from '@/lib/text/readModelText';
+import type { ReadModelStatus } from '@/lib/model/bindingTypes';
 import type { Resource } from '@/lib/model/types';
+
+const usable = ['healthy', 'empty', 'unknown'];
+// 本次索引失败沿用挂接页的说法；旧版能不能读另看服务端的 readable。
+const indexFailures = ['readModelFailed', 'readModelRefreshFailed'];
 
 export function TypeDiscovery({
   all,
@@ -55,13 +61,30 @@ export function TypeDiscovery({
     return index;
   }, [groups]);
   const canDiagnose = identity.operations.includes('rules:read');
-  const knownStates =
-    diagnostics && !diagnosticsError ? new Map(diagnostics.types.map(type => [type.rid, type.state])) : undefined;
-  const state = (doc: Resource) =>
-    readState?.type === doc.apiName
-      ? readState.state
-      : (knownStates?.get(doc.rid) ?? (knownStates ? 'unbound' : 'unknown'));
-  const readable = (doc: Resource) => ['healthy', 'empty', 'unknown'].includes(state(doc));
+  const known = diagnostics && !diagnosticsError ? diagnostics : undefined;
+  const knownStates = known ? new Map(known.types.map(type => [type.rid, type])) : undefined;
+  const readModels = new Map<string, ReadModelStatus>(
+    known?.bindings?.flatMap(check => (check.readModel ? [[check.bindingRid, check.readModel]] : [])),
+  );
+  const readModel = (doc: Resource) => {
+    const binding = knownStates?.get(doc.rid)?.bindingRid;
+    return binding ? readModels.get(binding) : undefined;
+  };
+  const diagnosed = (doc: Resource) => knownStates?.get(doc.rid)?.state ?? (knownStates ? 'unbound' : 'unknown');
+  const state = (doc: Resource) => {
+    if (readState?.type !== doc.apiName) return diagnosed(doc);
+    // 查询成功只说明已发布的索引能读；诊断记着本次索引失败时保留失败标签。
+    const failure = diagnosed(doc);
+    return indexFailures.includes(failure) && ['healthy', 'empty'].includes(readState.state)
+      ? failure
+      : readState.state;
+  };
+  const readable = (doc: Resource) => {
+    const model = readModel(doc);
+    // 来源可能在页面打开期间被替换。上一次查询成功的记录不能证明当前索引仍可读。
+    if (model) return readModelCanRead(model);
+    return usable.includes(readState?.type === doc.apiName ? readState.state : diagnosed(doc));
+  };
   const search = query.trim().toLocaleLowerCase();
   // 一个可读的类型都没有时不筛选，直接列出各自的挂接状态，避免首次进入看到空列表。
   const filtering = canDiagnose && onlyReadable && all.some(doc => doc.kind === 'objectType' && readable(doc));
@@ -161,8 +184,15 @@ export function TypeDiscovery({
                             </span>
                           )}
                         </span>
-                        {canDiagnose && current && filtering && !readable(doc) && (
+                        {canDiagnose && current && filtering && !readable(doc) ? (
                           <small className="discovery-type-note">保留当前选择 · 暂不可读</small>
+                        ) : (
+                          canDiagnose &&
+                          indexFailures.includes(state(doc)) && (
+                            <small className="discovery-type-note">
+                              {readable(doc) ? text.previousReadable : text.notReadable}
+                            </small>
+                          )
                         )}
                       </a>
                     </li>

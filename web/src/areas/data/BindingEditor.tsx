@@ -519,9 +519,12 @@ export function BindingEditor({
           <Tab id="samples" title={text.samples} disabled={busy || !sourceAsset} />
           <Tab id="checks" title={text.checks} disabled={busy} />
         </Tabs>
-        {!targetUnavailable && target.kind === 'objectType' && ['healthy', 'empty'].includes(activeState ?? '') && (
-          <a href={route(profile, 'objects', { type: target.apiName })}>{explorerText.viewInstances} →</a>
-        )}
+        {/* 索引到对象库的挂接以索引是否可读为准：刷新失败但旧索引仍在时照常能看对象。 */}
+        {!targetUnavailable &&
+          target.kind === 'objectType' &&
+          (readModel ? readModelCanRead(readModel) : ['healthy', 'empty'].includes(activeState ?? '')) && (
+            <a href={route(profile, 'objects', { type: target.apiName })}>{explorerText.viewInstances} →</a>
+          )}
         {targetUnavailable ? (
           <span className="muted">{text.noCurrentDefinition}</span>
         ) : (
@@ -554,7 +557,9 @@ export function BindingEditor({
           ) : (
             <span>
               {readModelCanRead(readModel)
-                ? '实例查询使用对象库里已发布的数据'
+                ? readModel?.state === 'failed'
+                  ? '本次刷新失败，实例查询仍使用上次发布的数据'
+                  : '实例查询使用对象库里已发布的数据'
                 : activeState
                   ? text.stateNext[activeState]
                   : text.stageHint}
