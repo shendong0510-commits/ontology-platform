@@ -24,7 +24,7 @@ uv run --frozen --python 3.12 python -B dev.py
 1. 定义对象类型、属性和链接类型。用类型图检查网络，用改动单审阅、发布或恢复定义。
 2. 登记 DuckDB 数据源，把对象主键、属性以及关系的外键或关联表映射到资产。可以直接读取来源，也可以构建物化索引。
 3. 发布消费范围，选择允许读取的对象、属性、关系和函数。「接入 Agent → 接口文档」可以用消费令牌查看当前范围开放的 MCP 工具。
-4. 需要网页问答时，安装配套仓库 `ontology-agent`。管理员在「接入 Agent → 问答模型」配置自己的模型服务和凭证。业务人员在「Ontology Agent」里提问，点回答里的引用即可核对来源系统和原始记录号。[接入说明](docs/接口与MCP.md#业务问答)
+4. 需要网页问答时，安装配套的 [Ontology Agent](https://github.com/shendong0510-commits/ontology-agent)。管理员在「接入 Agent → 问答模型」配置自己的模型服务和凭证。业务人员在「Ontology Agent」里提问，点回答里的引用即可核对来源系统和原始记录号。[接入说明](docs/接口与MCP.md#业务问答)
 
 <details>
 <summary>查看要货明细怎样挂接到数仓字段</summary>
@@ -61,7 +61,7 @@ uv run --frozen --python 3.12 python -B dev.py
 
 ## 反馈与联系
 
-欢迎在本仓库的 GitHub Issues 提交问题和功能建议。项目交流可邮件联系作者 [shendong020510@163.com](mailto:shendong020510@163.com)。
+欢迎在本仓库的 [GitHub Issues](https://github.com/shendong0510-commits/ontology-platform/issues) 提交问题和功能建议。项目交流可邮件联系作者 [shendong020510@163.com](mailto:shendong020510@163.com)。
 
 ## 许可证
 
