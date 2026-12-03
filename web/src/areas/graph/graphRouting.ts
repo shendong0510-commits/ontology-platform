@@ -21,6 +21,33 @@ interface RouteGeometry {
 export interface RelationRoute extends RouteGeometry {
   path: string;
 }
+
+// Compare routes outside the drag loop. Their waypoints include card detours
+// and the fan-out from shared handles, which centre-to-centre edges omit.
+export function routeClutter(routes: Record<string, RelationRoute>) {
+  const previous: Line[][] = [];
+  let crossings = 0,
+    shared = 0,
+    length = 0,
+    bends = 0;
+  for (const route of Object.values(routes)) {
+    const segments = lines(route.points);
+    bends += Math.max(0, segments.length - 1);
+    for (const segment of segments) length += Math.hypot(segment.dx, segment.dy);
+    for (const other of previous) {
+      let crosses = false;
+      for (const a of segments)
+        for (const b of other) {
+          if (a.right < b.left || b.right < a.left || a.bottom < b.top || b.bottom < a.top) continue;
+          crosses ||= crossing(a, b);
+          shared += sharedLength(a, b);
+        }
+      if (crosses) crossings++;
+    }
+    previous.push(segments);
+  }
+  return { crossings, cost: Math.round(length + bends * 26 + shared * 8) };
+}
 interface Box extends Point {
   width: number;
   height: number;

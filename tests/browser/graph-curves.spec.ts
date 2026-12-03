@@ -1,5 +1,47 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
+import { suggestGraphLayout } from '../../web/src/areas/graph/graphArrangement';
+import { arrange, definitionGraph } from '../../web/src/areas/graph/graphModel';
 import { publishLibrary } from './model';
+
+test('按实际走线选择较清晰的排列，平移画布位置不影响选择', () => {
+  const node = (name: string) => ({
+    kind: 'objectType',
+    rid: name,
+    apiName: name,
+    displayName: name,
+    description: '',
+    aliases: [],
+    status: 'active',
+    owner: 'test',
+    protected: false,
+    version: 1,
+  });
+  const nodes = ['A', 'B', 'C', 'D'].map(node);
+  const links = [
+    ['A', 'C'],
+    ['B', 'D'],
+  ].map(([source, target]) => ({
+    ...node(source + target),
+    kind: 'linkType',
+    source,
+    target,
+  }));
+  const graph = definitionGraph([...nodes, ...links]);
+  const clear = {
+    A: { x: 0, y: 0 },
+    B: { x: 0, y: 192 },
+    C: { x: 384, y: 0 },
+    D: { x: 384, y: 192 },
+  };
+  const tangled = { ...clear, C: clear.D, D: clear.C };
+  expect(suggestGraphLayout(graph, clear, tangled)).toBe(clear);
+  expect(suggestGraphLayout(graph, tangled, clear)).toBe(clear);
+  expect(suggestGraphLayout(graph, { ...clear, B: clear.A }, clear)).toBe(clear);
+  const translated = Object.fromEntries(Object.entries(clear).map(([id, p]) => [id, { x: p.x - 504, y: p.y + 144 }]));
+  expect(suggestGraphLayout(graph, translated, clear)).toBe(translated);
+  const shelf = arrange(definitionGraph(Array.from({ length: 18 }, (_, i) => node(String(i)))));
+  expect(new Set(Object.values(shelf).map(p => p.x)).size).toBe(5);
+});
 
 function renderedPorts(path: Locator, source: string, target: string) {
   return path.evaluate(

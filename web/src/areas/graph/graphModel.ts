@@ -70,8 +70,10 @@ export function layoutScore(graph: GraphSnapshot, positions: Positions) {
     for (const [c, d] of lines.slice(index + 1)) if (crossing(a, b, c, d)) intersections++;
   });
   const points = Object.values(positions);
-  const width = Math.max(0, ...points.map(point => point.x + CARD_WIDTH));
-  const height = Math.max(0, ...points.map(point => point.y + CARD_HEIGHT));
+  const xs = points.map(point => point.x),
+    ys = points.map(point => point.y);
+  const width = points.length ? Math.max(...xs) - Math.min(...xs) + CARD_WIDTH : 0;
+  const height = points.length ? Math.max(...ys) - Math.min(...ys) + CARD_HEIGHT : 0;
   return {
     intersections,
     length,
@@ -93,7 +95,8 @@ export function arrange(graph: GraphSnapshot): Positions {
     graph.edges.filter(edge => edge.sourceRid !== edge.targetRid && (edge.sourceRid === rid || edge.targetRid === rid))
       .length;
   const clusters = [...buckets].map(([id, resources]) => {
-    const columns = resources.length >= 5 ? 3 : Math.min(2, resources.length);
+    // Six columns fit inside the 1450px group packing area.
+    const columns = Math.min(6, Math.ceil(Math.sqrt(resources.length)));
     const ordered = resources.sort((a, b) => degree(b.rid) - degree(a.rid) || a.apiName.localeCompare(b.apiName));
     return {
       id,

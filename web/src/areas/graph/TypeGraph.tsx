@@ -65,6 +65,7 @@ import { clusterFrames, clusterTitles } from './graphClusters';
 import { domainGraph } from './graphDomains';
 import { createGraphElementCache } from './graphElements';
 import { createRelationRouter, moveRelation, relationLabelWidth } from './graphRouting';
+import { suggestGraphLayout } from './graphArrangement';
 import { mutableStates, newResource, project } from '@/lib/model/model';
 import { ResourceEditor } from '@/areas/catalog/ResourceEditor';
 import { ResourceDeletion } from '@/areas/catalog/ResourceDeletion';
@@ -227,6 +228,9 @@ function GraphWorkspace() {
   const [dragPositions, setDragPositions] = useState<Positions>({});
   const dragStart = useRef<Positions>({});
   const currentPositions = { ...positions, ...dragPositions };
+  // 「整理布局」判断现有布局已经够好时记下这份坐标；坐标一变，提示随之消失。
+  const [keptPositions, setKeptPositions] = useState<Positions>();
+  const layoutKept = keptPositions === positions && !Object.keys(dragPositions).length;
   const group = graph.groups.find(item => item.apiName === params.get('group') || item.rid === params.get('group'));
   const visible = graph.nodes.filter(node => !group || group.members?.includes(node.apiName));
   const visibleRids = new Set(visible.map(node => node.rid));
@@ -708,6 +712,12 @@ function GraphWorkspace() {
                 ? text.layoutSaved
                 : text.layoutDefault
               : text.layoutReadOnly;
+  // 保留布局不会改变保存状态；已有失败或冲突时两句都显示，重试入口照旧。
+  const layoutStatus = layoutKept
+    ? layout.status === 'saved'
+      ? text.layoutKept
+      : `${text.layoutKept} · ${layoutLabel}`
+    : layoutLabel;
   const invalidEdges = resources.filter(resource => resource.kind === 'linkType').length - graph.edges.length;
   const connectStart: NonNullable<CanvasProps['onConnectStart']> = (_event, connection) => {
     connectionSource.current = connection.nodeId ?? undefined;
@@ -849,9 +859,16 @@ function GraphWorkspace() {
             icon="layout-auto"
             disabled={!canWriteLayout || !layout.ready || !graph.nodes.length}
             onClick={() => {
+              // 只在点击时计算。算法认为现有布局已经排好时原样返回，不保存、不记撤销、不动视角。
+              const next = suggestGraphLayout(graph, currentPositions, defaultPositions, layout.edgePorts);
+              if (next === currentPositions) {
+                setKeptPositions(positions);
+                return;
+              }
+              setKeptPositions(undefined);
               if (window.confirm(text.layoutArrange)) {
                 setDragPositions({});
-                layout.commit(arrange(graph), currentPositions);
+                layout.commit(next, currentPositions);
                 void flow.fitView({ padding: 0.08 });
               }
             }}
@@ -1162,7 +1179,7 @@ function GraphWorkspace() {
           {selectedDraft && <span> · {statuses[selectedDraft.state]}</span>}
         </span>
         <span role="status" aria-live="polite" data-layout-status={layout.status}>
-          {layoutLabel}
+          {layoutStatus}
         </span>
         {layout.error && (
           <>

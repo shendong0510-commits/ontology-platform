@@ -47,7 +47,9 @@ test('历史提交行尾滑出查看差异，从提交进入可勾选的资源�
   await expect(hint).toContainText('勾选要恢复的资源版本');
   const revisions = page.getByRole('table', { name: '资源版本' });
   await page.getByRole('searchbox', { name: '筛选资源名称或 API 名' }).fill(names.book);
-  const bookRows = revisions.locator('tbody tr', { hasText: 'Book' + suffix });
+  const resourceRows = (name: string) =>
+    revisions.getByRole('row').filter({ has: page.getByRole('link', { name, exact: true }) });
+  const bookRows = resourceRows(names.book);
   await expect(bookRows).toHaveCount(2);
   const second = bookRows.filter({ hasText: '修订 2' }),
     first = bookRows.filter({ hasText: '修订 1' });
@@ -58,10 +60,7 @@ test('历史提交行尾滑出查看差异，从提交进入可勾选的资源�
   await expect(second.getByRole('checkbox')).not.toBeChecked();
   await expect(hint).toContainText('已选 1 个资源');
   await page.getByRole('searchbox', { name: '筛选资源名称或 API 名' }).fill(names.branch);
-  await revisions
-    .locator('tbody tr', { hasText: 'Branch' + suffix })
-    .getByRole('checkbox')
-    .check({ force: true });
+  await resourceRows(names.branch).getByRole('checkbox').check({ force: true });
   await expect(hint).toContainText('已选 2 个资源');
 
   // 预览只读：显示真实字段差异，不新建改动单。

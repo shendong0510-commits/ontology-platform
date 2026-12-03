@@ -86,6 +86,36 @@ def test_shared_layout_legacy_fallback_conflict_permissions_and_definition_hash(
     assert fingerprint(success(profile.req("GET", "/metadata/resources"))["items"]) == original_hash
 
 
+def test_repeating_a_layout_save_does_not_invalidate_another_edit(live):
+    profile = live.archive()
+    device = object_doc("Device")
+    profile.publish(draft([device]))
+    rid = device["rid"]
+    path = "/layouts/typeGraph"
+
+    def put(version, x):
+        return profile.req(
+            "PUT",
+            path,
+            json={
+                "viewKind": "typeGraph",
+                "layoutVersion": version,
+                "positions": {rid: {"x": x, "y": 8}},
+            },
+        )
+
+    saved = success(put(0, 24))
+    version = saved["layoutVersion"]
+    assert success(put(version, 24)) == saved
+    assert success(put(version, 48))["layoutVersion"] == version + 1
+    error(put(version, 72), 409, "LAYOUT_CONFLICT")
+    with live.manager.open(profile.name).read() as db:
+        count = db.execute(
+            "SELECT count(*) FROM audit_events WHERE operation='layoutSaved'"
+        ).fetchone()
+    assert count[0] == 2
+
+
 def test_link_ports_are_shared_layout_preferences_keyed_by_link_rid(live):
     profile = live.archive()
     objects = [object_doc("Branch"), object_doc("Book")]

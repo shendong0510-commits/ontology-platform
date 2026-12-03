@@ -8,7 +8,7 @@ import { readModelCanRead, readModelTime } from '@/lib/text/readModelText';
 const statusLabels = {
   unbuilt: '未索引',
   ready: '可读取',
-  failed: '索引失败',
+  failed: '首次索引失败',
   stale: '待重新索引',
   refreshing: '正在索引',
   unavailable: '来源不可读取',
@@ -48,7 +48,7 @@ export function BindingReadModel({
     : model?.state === 'unavailable' && model.code === 'READ_MODEL_SOURCE_CHANGED'
       ? '来源已变化'
       : model?.state === 'failed' && last
-        ? '索引失败'
+        ? '刷新索引失败'
         : model?.state === 'interrupted' && last
           ? '索引中断'
           : model

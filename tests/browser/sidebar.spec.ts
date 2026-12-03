@@ -35,14 +35,15 @@ test('左栏收起成图标栏：名称在提示里，刷新后保持，Ctrl+B �
   expect(await width(objects)).toBeLessThanOrEqual(34);
 
   // 鼠标悬停和键盘聚焦都能看到名称。
+  // 按文字找提示：开关自己的提示可能还在淡出。
   await objects.hover();
-  await expect(page.locator('.bp6-tooltip')).toContainText('对象类型');
+  await expect(page.locator('.bp6-tooltip', { hasText: '对象类型' })).toBeVisible();
   await page.mouse.move(720, 450);
   await expect(page.locator('.bp6-tooltip')).toHaveCount(0);
   await page.locator('.identity-button').focus();
   await page.keyboard.press('Tab');
   await expect(nav.getByRole('link', { name: '概览' })).toBeFocused();
-  await expect(page.locator('.bp6-tooltip')).toContainText('概览');
+  await expect(page.locator('.bp6-tooltip', { hasText: '概览' })).toBeVisible();
   await page.screenshot({ path: testInfo.outputPath('01-collapsed-home.png') });
 
   // 收起状态下照常导航，当前页仍有标记；刷新后保持收起。

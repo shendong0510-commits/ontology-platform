@@ -398,6 +398,7 @@ class AssetService(UploadedAssetService):
             # 布局属于档案。操作者与审阅者共用同一张画布，调整位置无需送审。
             key = "profile:" + identity
             row = db.execute("SELECT * FROM layouts WHERE id=?", (key,)).fetchone()
+            has_shared_layout = row is not None
             if row is None:
                 # Existing actor layouts remain readable until the next explicit shared write.
                 row = db.execute(
@@ -486,7 +487,12 @@ class AssetService(UploadedAssetService):
                     data["edgePorts"] = ports
             elif port_edits:
                 raise DomainError("SCHEMA_INVALID", "手动端口只适用于类型图")
-            result = {"identity": identity, **data, "layoutVersion": current["layoutVersion"] + 1}
+            result = {"identity": identity, **data}
+            # A repeated save must not invalidate another editor's pending move.
+            # The first shared write still promotes a legacy actor layout.
+            if has_shared_layout and result == current:
+                return current
+            result["layoutVersion"] = current["layoutVersion"] + 1
             db.execute(
                 "INSERT INTO layouts VALUES (?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET "
                 "document_json=excluded.document_json,layout_version=excluded.layout_version,"
