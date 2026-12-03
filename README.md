@@ -59,6 +59,10 @@ uv run --frozen --python 3.12 python -B dev.py
 - [决策记录](docs/决策记录.md) · 选择 SQLite、只读数仓、整组索引发布和受控行动的原因。
 - [接口与 MCP](docs/接口与MCP.md) · REST、消费范围和 Agent。运行中可打开 `/api/docs`。
 
+## 反馈与联系
+
+欢迎在本仓库的 GitHub Issues 提交问题和功能建议。项目交流可邮件联系作者 [shendong020510@163.com](mailto:shendong020510@163.com)。
+
 ## 许可证
 
 本项目采用 [MIT 许可证](LICENSE)。
