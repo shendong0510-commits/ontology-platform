@@ -5,7 +5,7 @@ const roles: Record<SemanticRole, string> = {
   sourceSystem: '来源系统',
   sourceRecordId: '原始记录号',
   occurredAt: '发生时间',
-  knowledgeTime: '入库时间',
+  knowledgeTime: '同步时间',
   plannedAt: '计划时间',
 };
 
@@ -16,8 +16,9 @@ export const semanticRoleText = {
   none: '未指定',
   roles,
   hints: {
-    occurredAt: '业务上发生的时刻。例如签收发生在 11:26。',
-    knowledgeTime: '系统收到记录的时刻。签收发生在 11:26，系统在 11:28 才收到记录，历史查询按 11:28 判断可见性。',
+    occurredAt: '业务上发生的时刻。例如仓库在 11:26 收货。',
+    knowledgeTime:
+      '记录同步到平台的时刻，不是货物入库的时间。仓库 11:26 收货，记录 11:28 才同步过来，按历史时点查询时以 11:28 判断能否看到。',
   } as Partial<Record<SemanticRole, string>>,
   /** 下拉选项后面的括注，说明为什么不能选。 */
   blocked: (problem: RoleProblem) =>
@@ -35,7 +36,7 @@ export const semanticRoleText = {
       : problem.kind === 'array'
         ? `${roles[role]}需要单值属性，当前是 ${current.base}[]。改回单值或清除角色。`
         : problem.kind === 'derived'
-          ? '入库时间不能由派生属性提供。取消“由函数计算”或清除角色。'
+          ? `${roles.knowledgeTime}不能由派生属性提供。取消“由函数计算”或清除角色。`
           : `${roles[role]}已由 ${name(problem.by)} 使用，同一类型只能指定一个。`,
   clear: '清除角色',
 };

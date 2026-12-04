@@ -267,7 +267,7 @@ test('从导航进入，按历史时点提问、连续追问，两轮凭证各�
   await expect(panel(page)).toContainText('TMS_APP');
   await expect(panel(page)).toContainText('APP/EV-20261202-01-1-01');
   await expect(panel(page)).toContainText('发生时间2026/12/02 07:52');
-  await expect(panel(page)).toContainText('入库时间2026/12/02 07:53');
+  await expect(panel(page)).toContainText('同步时间2026/12/02 07:53');
   await page.screenshot({ path: testInfo.outputPath('03-turn1-evidence.png') });
 
   // 追问沿用会话和时点。

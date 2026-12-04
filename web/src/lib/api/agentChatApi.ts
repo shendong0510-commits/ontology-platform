@@ -34,7 +34,7 @@ export interface AgentSourceRecord {
   recordId: string;
   /** 业务发生时间，ISO 字符串。 */
   occurredAt?: string;
-  /** 入库时间，ISO 字符串。 */
+  /** 记录同步到平台的时间，ISO 字符串。 */
   ingestedAt?: string;
 }
 

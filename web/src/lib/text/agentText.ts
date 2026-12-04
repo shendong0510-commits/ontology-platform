@@ -106,7 +106,7 @@ export const agentText = {
     system: '来源系统',
     recordId: '原始记录号',
     occurredAt: '发生时间',
-    ingestedAt: '入库时间',
+    ingestedAt: '同步时间',
     noTime: '接口没有提供这条记录的时间',
     noSource: '接口没有提供来源系统和原始记录号',
     more: (n: number) => `其他字段（${n}）`,
