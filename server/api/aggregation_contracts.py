@@ -39,7 +39,12 @@ class AggregateQuery(AggregateOptions):
     filter: dict[str, Any] | None = None
 
 
+class TimedAggregateQuery(AggregateQuery):
+    knownAt: str | None = None
+
+
 class AggregateInput(StrictModel):
+    knownAt: str | None = None
     objectType: PropertyName
     query: AggregateQuery
 

@@ -98,6 +98,10 @@ class SearchRequest(RequestModel):
     cursor: str | None = Field(default=None, max_length=1024)
 
 
+class TimedSearchRequest(SearchRequest):
+    knownAt: str | None = None
+
+
 class LayoutRequest(RequestModel, LayoutInput):
     pass
 
@@ -170,6 +174,8 @@ class SourceObservation(StrictModel):
 
 
 class ReadContext(StrictModel):
+    knownAt: str | None = Field(default=None, exclude_if=lambda value: value is None)
+    knownAtUnapplied: list[str] | None = Field(default=None, exclude_if=lambda value: not value)
     profileId: str
     ontologyVersion: int
     bindingVersions: dict[str, int] | None = None

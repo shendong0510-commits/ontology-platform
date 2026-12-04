@@ -88,7 +88,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
             token=operator.secret,
             headers={"Idempotency-Key": str(uuid4())},
             json={
-                "question": "第一笔签收记录实收多少？",
+                "question": "运单行 WL-001 有哪些签收记录？",
                 "asOf": "2026-12-02T11:00:00+08:00",
                 "timeZone": "Asia/Shanghai",
             },
@@ -122,6 +122,24 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
             assert [(src["system"], src["recordId"]) for src in item["sources"]] == [
                 ("WMS", "DEMO-RECEIPT-001")
             ]
+        # The second receipt happened at 11:26, but the warehouse learned of it at 11:28.
+        for minute, expected in (("27", ["RC-L-001"]), ("28", ["RC-L-001", "RC-L-002"])):
+            next_reply = success(
+                host.req(
+                    "POST",
+                    f"/api/v1/profiles/{profile}/agent/chat",
+                    token=operator.secret,
+                    headers={"Idempotency-Key": str(uuid4())},
+                    json={
+                        "question": "运单行 WL-001 有哪些签收记录？",
+                        "asOf": f"2026-12-02T11:{minute}:00+08:00",
+                        "timeZone": "Asia/Shanghai",
+                    },
+                    timeout=45,
+                )
+            )
+            assert next_reply["outcome"] == "verified"
+            assert sorted(e["object"]["primaryKey"] for e in next_reply["evidence"]) == expected
     finally:
         host.stop()
         service.close_local_session(AuthContext(operator.secret))

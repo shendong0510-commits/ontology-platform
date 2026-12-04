@@ -126,6 +126,14 @@ DeepSeek Flash 和 Pro 提供关闭、低、高和最高四档，默认高。兼
 
 角色随对象定义一起提交、发布、导出和恢复。未设置时省略字段。资源详情和 MCP 发现结果只在可见属性上返回角色。草稿校验失败返回 HTTP 422，`error.details[0].ledger[].findings[]`（已保存报告中的 `ledger[].findings[]`） 给出对象 RID 和具体属性路径，如 `/properties/1/semanticRole`。
 
+## 查询指定时点已入库的对象
+
+`knownAt` 表示查询当时已经知道哪些记录。REST 搜索和聚合把它放在请求体，读取单个对象与沿链接查询把它放在 URL 查询参数。四个对应的 MCP 工具均使用顶层参数，例如 `{"objectType":"GoodsReceiptLine","knownAt":"2026-12-02T11:27:00+08:00","query":{}}`。时间须带时区，翻页时沿用同一时刻。
+
+当类型声明了入库时间，平台只读取该值非空且不晚于截止时点的有效对象。先过滤再聚合，关联条件也只使用届时可见的目标行。从已给定的对象沿链接查询时只截断目标端。实时来源、已发布索引和本地编辑使用同一规则。按主键读取一条当时尚不可见的记录会返回 HTTP 404 `OBJECT_NOT_KNOWN_AT`。
+
+成功结果在 `readContext.knownAt` 回显 UTC 时刻。未声明入库时间的参与类型照常返回，名字列在 `readContext.knownAtUnapplied`。不传 `knownAt` 时查询当前有效对象。例如签收在 11:26 发生、11:28 入库，查询 11:27 时看不到这笔签收。函数继续使用各自定义中的 `asOf`。
+
 ## 常见错误
 
 REST 返回 HTTP 状态和 `error.code`。MCP 的协议错误位于 JSON-RPC `error`。工具执行失败时查看 `result.isError` 和 `structuredContent.error`。

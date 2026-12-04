@@ -65,6 +65,7 @@ from server.kernel.storage.read_limits import (
 from server.kernel.storage.token_records import token_hash
 
 from .interface_query import InterfaceReadPlan
+from .knowledge import KnowledgeTime
 from .query_dsl import literal, sort_objects
 from .query_metadata import selected_output_fields, visible_link_sides, visible_object_type
 from .relation_edits import relation_contract
@@ -116,6 +117,7 @@ class ObjectReader:
         clock: Clock,
         profile_id: str,
         name: str,
+        known_at: str | None = None,
         relation_side: str | None = None,
         neighbor_depth: int | None = None,
         query_filter: Any = None,
@@ -128,6 +130,7 @@ class ObjectReader:
         self.source, self.clock, self.name = source, clock, name
         self._partial_sources = neighbor_depth is not None
         self.interface = interface
+        self.knowledge = KnowledgeTime(known_at) if known_at is not None else None
         self.by_name = {d["apiName"]: d for d in documents.values()}
         self.derived = DerivedRead(self)
         self.loaded: dict[str, ObjectView] = {}
@@ -158,6 +161,8 @@ class ObjectReader:
             self._observe_snapshot(self.snapshot)
         self.published = PublishedReads(db, self.inspector, clock)
         self.context = self._context(profile_id, scope)
+        if self.knowledge:
+            self.context.update(self.knowledge.context())
 
     def _read_scope(
         self,
@@ -200,6 +205,8 @@ class ObjectReader:
         filter_links: dict[str, dict[str, Any]] = {}
         if self.interface is None:
             filter_objects, filter_links = filter_dependencies(self, query_type, query_filter)
+            if self.knowledge:
+                self.knowledge.bind(filter_objects)
             objects.update(filter_objects)
             links.update(filter_links)
         for target in function_fields or {}:
@@ -1059,11 +1066,16 @@ class ObjectReader:
             return dict(view.state)
         return {k: v for k, v in view.state.items() if k not in {"bindingRid", "bindingVersion"}}
 
+    def known(self, name: str, row: dict[str, Any]) -> bool:
+        return self.knowledge is None or self.knowledge.includes(name, row)
+
     def get(self, key: str, select: Any) -> dict[str, Any]:
         obj, row = self.one(self.name, key)
         fields = self.selected_fields(
             obj, select, error_message="select 包含未授权、不存在或重复的字段"
         )
+        if not self.known(self.name, row):
+            raise DomainError("OBJECT_NOT_KNOWN_AT", "该对象在指定时点尚未入库", 404)
         self.derived.evaluate_page([(self.name, row, fields)])
         return {**self.output(self.name, row, fields), "readContext": self.context}
 
@@ -1105,7 +1117,9 @@ class ObjectReader:
     ) -> tuple[int, str]:
         ensure_api_schema(self.db)
         # 游标沿用兼容等价的筛选内容，半角与全角查询可以继续读取同一页序。
-        digest = legacy_fingerprint(query)
+        digest = legacy_fingerprint(
+            {**query, "knownAt": self.knowledge.utc} if self.knowledge else query
+        )
         if cursor is None:
             return 0, digest
         row = find_cursor(self.db, token_hash(cursor))
@@ -1153,6 +1167,7 @@ class ObjectReader:
         query_page = getattr(self.source, "query_page", None)
         if (
             allow_pushdown
+            and not (self.knowledge and self.knowledge.fields.get(name))
             and not self._filter_links
             and view.binding is not None
             and view.publication is None
@@ -1161,7 +1176,7 @@ class ObjectReader:
         ):
             pushed = query_page(obj, view.binding, query, offset, take, self.snapshot)
         if pushed is None:
-            logical_rows = (self.derived.logical_row(name, r) for r in rows)
+            logical_rows = (self.derived.logical_row(name, r) for r in rows if self.known(name, r))
             matching = self.derived.filter_rows(logical_rows, predicate)
 
             def prefetch(group: list[dict[str, Any]], field: str) -> None:

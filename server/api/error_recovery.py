@@ -22,6 +22,7 @@ RECOVERY_ACTIONS: dict[str, RecoveryAction] = {
     "RESTORE_PREVIEW_STALE": "restart_read",
     "RESTORE_NO_CHANGES": "check_reference",
     "OBJECT_NOT_FOUND": "check_reference",
+    "OBJECT_NOT_KNOWN_AT": "check_query",
     "FUNCTION_REFERENCE_INVALID": "check_reference",
     "FUNCTION_TYPE_MISMATCH": "check_query",
     "FUNCTION_DIVISION_BY_ZERO": "check_query",

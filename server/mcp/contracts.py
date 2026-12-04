@@ -74,6 +74,7 @@ class QueryInput(StrictModel):
 
 
 class SearchInput(StrictModel):
+    knownAt: str | None = None
     objectType: Name
     query: QueryInput = Field(default_factory=QueryInput)
 
@@ -88,6 +89,10 @@ class ObjectInput(StrictModel):
     primaryKey: PrimaryKey
 
 
+class ObjectReadInput(ObjectInput):
+    knownAt: str | None = None
+
+
 class LinkPage(StrictModel):
     select: list[Name] | None = Field(default=None, max_length=MAX_SEARCH_SELECT_FIELDS)
     pageSize: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
@@ -95,6 +100,7 @@ class LinkPage(StrictModel):
 
 
 class TraverseInput(StrictModel):
+    knownAt: str | None = None
     object: ObjectInput
     side: Name
     page: LinkPage = Field(default_factory=LinkPage)

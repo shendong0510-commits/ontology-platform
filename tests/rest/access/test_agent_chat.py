@@ -155,6 +155,35 @@ async def test_overlapping_questions_and_cancellation_do_not_advance_memory(
 
 @pytest.mark.asyncio
 @pytest.mark.skipif(not shutil.which("node"), reason="需要 Node.js")
+async def test_late_evidence_returns_a_safe_service_error(tmp_path, monkeypatch):
+    entry = tmp_path / "late.mjs"
+    entry.write_text(
+        'process.stdout.write(JSON.stringify({error: "AGENT_KNOWLEDGE_TIME_VIOLATION"}))',
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("ONTOLOGY_AGENT_ENTRY", str(entry))
+
+    async def connected():
+        return False
+
+    with pytest.raises(DomainError) as err:
+        await worker.run_worker(
+            "http://127.0.0.1",
+            "test",
+            "test",
+            {},
+            connected,
+            selection=worker.Selection("ref", "faux-1", "test", "test", "fake/fixture", "", ""),
+        )
+    assert (err.value.status, err.value.code, err.value.message) == (
+        503,
+        "AGENT_UNAVAILABLE",
+        "平台返回了业务时点之后入库的记录",
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.skipif(not shutil.which("node"), reason="需要 Node.js")
 async def test_disconnect_reaps_the_running_node_worker(tmp_path, monkeypatch):
     entry = tmp_path / "running.mjs"
     entry.write_text(

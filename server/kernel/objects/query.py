@@ -28,6 +28,7 @@ class QueryService(AssetService):
         name: str,
         query: dict[str, Any] | None = None,
         *,
+        known_at: str | None = None,
         key: str | None = None,
         side: str | None = None,
         neighbors: int | None = None,
@@ -50,6 +51,7 @@ class QueryService(AssetService):
                 db,
                 principal,
                 name,
+                known_at=known_at,
                 relation_side=side if neighbors is None else None,
                 neighbor_depth=neighbors,
                 query_filter=data.get("filter"),
@@ -98,12 +100,14 @@ class QueryService(AssetService):
         return self._run_instance_read(ctx, name, "interfaceInstancesRead", evaluate)
 
     def aggregate_instances(
-        self, ctx: AuthContext, name: str, query: dict[str, Any]
+        self, ctx: AuthContext, name: str, query: dict[str, Any], *, known_at: str | None = None
     ) -> dict[str, Any]:
         def evaluate(
             db: sqlite3.Connection, principal: Principal
         ) -> tuple[ObjectReader, dict[str, Any]]:
-            read = self._reader(db, principal, name, query_filter=query.get("filter"))
+            read = self._reader(
+                db, principal, name, query_filter=query.get("filter"), known_at=known_at
+            )
             return read, aggregated_view(read, name, query)
 
         return self._run_instance_read(ctx, name, "instancesAggregate", evaluate)
@@ -114,6 +118,7 @@ class QueryService(AssetService):
         principal: Principal,
         name: str,
         *,
+        known_at: str | None = None,
         query_filter: Any = None,
         relation_side: str | None = None,
         neighbor_depth: int | None = None,
@@ -131,6 +136,7 @@ class QueryService(AssetService):
             name=name,
             relation_side=relation_side,
             neighbor_depth=neighbor_depth,
+            known_at=known_at,
             query_filter=query_filter,
             relation_paths=relation_paths,
             projection=projection,

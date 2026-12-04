@@ -75,7 +75,11 @@ def object_predicate(reader: "ObjectReader", name: str, value: Any) -> Predicate
                         422,
                     )
             target_pk = definition["primaryKey"]
-            rows = (reader.derived.logical_row(target, row) for row in reader.view(target).rows)
+            rows = (
+                reader.derived.logical_row(target, row)
+                for row in reader.view(target).rows
+                if reader.known(target, row)
+            )
             matching = {row[target_pk] for row in reader.derived.filter_rows(rows, predicate)}
             own_index, other_index = (0, 1) if direction == "sourceToTarget" else (1, 0)
             own_matches = {pair[own_index] for pair in pairs if pair[other_index] in matching}

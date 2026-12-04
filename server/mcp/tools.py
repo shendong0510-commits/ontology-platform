@@ -32,8 +32,8 @@ from .contracts import (
     ModelDescribeInput,
     ModelWork,
     ObjectData,
-    ObjectInput,
     ObjectPage,
+    ObjectReadInput,
     ProposalInput,
     SearchInput,
     ToolEnvelope,
@@ -142,7 +142,7 @@ CONSUME = (
     consume_tool(
         "get_object",
         "按对象类型与主键读取一个对象；字段按白名单返回。",
-        ObjectInput,
+        ObjectReadInput,
         ToolEnvelope[ObjectData],
     ),
     consume_tool(
@@ -314,9 +314,13 @@ def invoke(
             },
         )
     if name == "search_objects":
-        return service.instances(ctx, args["objectType"], args["query"])
+        return service.instances(
+            ctx, args["objectType"], args["query"], known_at=args.get("knownAt")
+        )
     if name == "aggregate_objects":
-        return service.aggregate_instances(ctx, args["objectType"], args["query"])
+        return service.aggregate_instances(
+            ctx, args["objectType"], args["query"], known_at=args.get("knownAt")
+        )
     if name == "search_interface_objects":
         return service.interface_instances(ctx, args["interfaceType"], args["query"])
     if name == "list_saved_object_sets":
@@ -324,11 +328,18 @@ def invoke(
     if name == "get_saved_object_set":
         return service.saved_object_set(ctx, args["id"])
     if name == "get_object":
-        return service.instances(ctx, args["objectType"], key=str(args["primaryKey"]))
+        return service.instances(
+            ctx, args["objectType"], key=str(args["primaryKey"]), known_at=args.get("knownAt")
+        )
     if name == "traverse_link":
         ref = args["object"]
         return service.instances(
-            ctx, ref["objectType"], args["page"], key=str(ref["primaryKey"]), side=args["side"]
+            ctx,
+            ref["objectType"],
+            args["page"],
+            key=str(ref["primaryKey"]),
+            side=args["side"],
+            known_at=args.get("knownAt"),
         )
     if name in {"validate_changeset", "create_model_proposal"}:
         if name == "validate_changeset":

@@ -31,7 +31,11 @@ class WorkerResult(StrictModel):
 
 class WorkerFailure(StrictModel):
     error: Literal[
-        "TIME_ZONE_INVALID", "AGENT_MODEL_FAILED", "AGENT_UNAVAILABLE", "AGENT_BAD_RESPONSE"
+        "TIME_ZONE_INVALID",
+        "AGENT_MODEL_FAILED",
+        "AGENT_UNAVAILABLE",
+        "AGENT_BAD_RESPONSE",
+        "AGENT_KNOWLEDGE_TIME_VIOLATION",
     ]
 
 

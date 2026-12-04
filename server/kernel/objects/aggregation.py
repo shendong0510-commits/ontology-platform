@@ -168,7 +168,7 @@ def aggregated_view(read: "ObjectReader", name: str, query: dict[str, Any]) -> d
         {} if group_by else {(): ((), [])}
     )
     matched = read.derived.filter_rows(
-        (read.derived.logical_row(name, row) for row in rows), predicate
+        (read.derived.logical_row(name, row) for row in rows if read.known(name, row)), predicate
     )
     included = (
         read.derived.filter_rows(matched, lambda row: all(row[f] is not None for f in group_by))

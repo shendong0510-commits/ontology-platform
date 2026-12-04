@@ -95,6 +95,8 @@ async def run_worker(
         raise DomainError("SCHEMA_INVALID", "timeZone 需要有效的 IANA 时区", 422)
     if result.error == "AGENT_BAD_RESPONSE":
         raise DomainError("AGENT_BAD_RESPONSE", "Agent 无法把核验结果转换为答复", 502)
+    if result.error == "AGENT_KNOWLEDGE_TIME_VIOLATION":
+        raise DomainError("AGENT_UNAVAILABLE", "平台返回了业务时点之后入库的记录", 503)
     if result.error == "AGENT_MODEL_FAILED":
         raise DomainError("AGENT_MODEL_FAILED", "所选模型调用失败，请检查服务状态后重试", 502)
     raise DomainError("AGENT_UNAVAILABLE", "模型或本体查询服务暂不可用", 503)

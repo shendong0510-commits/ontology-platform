@@ -8,7 +8,7 @@ from starlette.responses import JSONResponse
 from server.kernel import AuthContext, DomainError, OntologyService
 from server.kernel.storage.read_limits import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 
-from .contracts import EmptyRequest, LayoutRequest, SearchRequest
+from .contracts import EmptyRequest, LayoutRequest, TimedSearchRequest
 from .pagination import page
 from .routing import register
 from .support import body, call, integer, queries
@@ -191,25 +191,29 @@ def install(router: APIRouter) -> None:
         "/objects/{type}/search",
         "object_search",
         "instances:read",
-        model=SearchRequest,
+        model=TimedSearchRequest,
         read_only=True,
     )
     async def search(request: Request, profileId: str, type: str) -> JSONResponse:
         queries(request, set())
         try:
-            data = body(request, SearchRequest)
+            data = body(request, TimedSearchRequest)
         except DomainError as exc:
             if exc.code == "SAFE_INTEGER":
                 raise DomainError("QUERY_VALUE_TYPE", "查询值超出安全整数范围") from exc
             raise
+        cutoff = data.pop("knownAt", None)
         return await call(
-            request, profileId, "instances:read", lambda s, c: s.instances(c, type, data)
+            request,
+            profileId,
+            "instances:read",
+            lambda s, c: s.instances(c, type, data, known_at=cutoff),
         )
 
     @register(router, "GET", "/objects/{type}/{pk}", "object", "instances:read")
     async def one(request: Request, profileId: str, type: str, pk: str) -> JSONResponse:
         pk = getattr(request.state, "object_primary_key", pk)
-        params = queries(request, {"select"})
+        params = queries(request, {"select", "knownAt"})
         return await call(
             request,
             profileId,
@@ -219,6 +223,7 @@ def install(router: APIRouter) -> None:
                 type,
                 {"select": selection(params.get("select"))} if "select" in params else {},
                 key=pk,
+                known_at=params.get("knownAt"),
             ),
         )
 
@@ -233,7 +238,7 @@ def install(router: APIRouter) -> None:
         request: Request, profileId: str, type: str, pk: str, side: str
     ) -> JSONResponse:
         pk = getattr(request.state, "object_primary_key", pk)
-        params = queries(request, {"select", "pageSize", "cursor"})
+        params = queries(request, {"select", "pageSize", "cursor", "knownAt"})
         data: dict[str, Any] = {
             "pageSize": integer(
                 params.get("pageSize"), default=DEFAULT_PAGE_SIZE, minimum=1, maximum=MAX_PAGE_SIZE
@@ -247,7 +252,9 @@ def install(router: APIRouter) -> None:
             request,
             profileId,
             "instances:read",
-            lambda s, c: s.instances(c, type, data, key=pk, side=side),
+            lambda s, c: s.instances(
+                c, type, data, key=pk, side=side, known_at=params.get("knownAt")
+            ),
         )
 
     @register(
