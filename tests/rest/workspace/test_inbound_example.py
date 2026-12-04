@@ -30,7 +30,11 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
                     "查到厂时间",
                 ]
                 scope = service.scopes(ctx)[0]
-                assert scope["description"].strip()
+                guidance = scope["description"]
+                assert "上午/早上/一早/今早=00:00-12:00" in guidance
+                assert "下午=12:00-24:00" in guidance
+                assert "要的/要货=InboundRequestLine.arrivalWindowEnd" in guidance
+                assert "GoodsReceiptLine.receivedAt" in guidance
                 reader = service.issue_token(
                     ctx,
                     role="consumer",
