@@ -1,0 +1,101 @@
+[
+  {
+    "id": "first-control",
+    "split": "test",
+    "category": "到货和收货进度",
+    "question": "一厂一早要的那批车身控制器，仓库收齐了吗？收了多少件？",
+    "asOf": "2026-12-02T11:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "seat-road",
+    "split": "test",
+    "category": "延误及原因",
+    "question": "安驰送一厂的那车座椅为什么晚到？司机怎么说的？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "clip-count",
+    "split": "test",
+    "category": "数量差异",
+    "question": "恒固今早送一厂的门板卡扣，实收了多少，短了多少？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "henggu-week",
+    "split": "test",
+    "category": "供应商表现",
+    "question": "恒固这周已经到厂的货，有几票准时、几票晚了？两个厂一起算。",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "seat-before",
+    "split": "test",
+    "category": "历史时点",
+    "question": "一厂下午那批前排座椅，仓库现在能查到几笔收货，收了多少？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "seat-after",
+    "split": "test",
+    "category": "历史时点",
+    "question": "一厂下午那批前排座椅，仓库现在能查到几笔收货，收了多少？",
+    "asOf": "2026-12-02T15:05:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "which-harness",
+    "split": "test",
+    "category": "模糊澄清",
+    "question": "一厂今天要的线束，仓库收齐了吗？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "seat-follow",
+    "split": "test",
+    "category": "多轮追问",
+    "question": "二厂上午那批前排座椅，仓库一共收了多少套？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai",
+    "followUps": [
+      "那里面有几套是坏的？"
+    ]
+  },
+  {
+    "id": "can-you",
+    "split": "test",
+    "category": "普通对话",
+    "question": "我刚接手跟单，平时能找你查哪些事？",
+    "asOf": "2026-12-02T09:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "dash-ready",
+    "split": "test",
+    "category": "到货和收货进度",
+    "question": "一厂下午三点要的仪表线束，供应商备齐了吗？还差几套？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "control-risk",
+    "split": "test",
+    "category": "延误及原因",
+    "question": "一厂等着的那车控制器，照现在的预计几点能到？会迟多久？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "two-slips",
+    "split": "test",
+    "category": "到货和收货进度",
+    "question": "一厂上午那票车门线束，仓库都开了哪些收货单？每张收了多少？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  }
+]

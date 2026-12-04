@@ -52,3 +52,16 @@ node "$agent/src/bench.ts" --live --questions "$evaluation/test" --evaluation-di
 评测准备脚本在新档案中保留示例模型为 v1，再通过正常的发布流程生成 v2。v2 在原单、事件和计划属性上标注语义角色。对于时间窗口，计划时间标在窗口终点。脚本要求目标目录尚未创建。可以用 `--profile` 指定独立档案名。
 
 `--max-cost` 的单位是美元，批测按服务商返回的估算费用决定是否继续下一轮。真实运行的 `report.json` 和 `report.md` 记录模型、评分、用量和耗时。
+
+## 第二版业务题
+
+`v2/dev`、`v2/test` 各有 12 题，每份都包含问句和用于定位的业务条件。标准答案由 `oracle.py` 在指定时点从数仓计算。两道供应商表现题按每条已到货的运单明细计算，比较交货站点首次签到时间和要货截止时间。尚在途或尚未同步的记录不计入分母。
+
+核对题目措辞时，在仓库外创建新目录，运行同一离线程序。它使用正常消费 MCP 读取对象和函数回执，逐轮检查结论、对象和可见凭证。该命令保留逐题轨迹，输出核对结果。
+
+```powershell
+$review = Join-Path ([IO.Path]::GetTempPath()) ("inbound-v2-review-" + [guid]::NewGuid().ToString("N"))
+uv run --frozen --python 3.12 python -B examples/inbound-logistics-evaluation/run_baseline.py $review --agent $agent --edition v2 --verify-only
+```
+
+措辞审核后，从新的外部目录运行同一命令并省略 `--verify-only`，即可生成 v2 离线报告。沿用默认 `--edition v1` 可重跑对照组。真实模型批测中的 `--questions` 可指向 `v2/test`。

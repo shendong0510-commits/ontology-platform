@@ -1,0 +1,134 @@
+{
+  "door-progress": [
+    {
+      "recipe": "receipt",
+      "fields": [
+        "receivedQuantity",
+        "pendingQuantity",
+        "unit"
+      ],
+      "plant": "一厂",
+      "material": "车门线束总成"
+    }
+  ],
+  "dash-delay": [
+    {
+      "recipe": "exception",
+      "fields": [
+        "exceptionType",
+        "description"
+      ],
+      "plant": "一厂",
+      "material": "仪表板线束",
+      "due": "13:30"
+    }
+  ],
+  "clip-note": [
+    {
+      "recipe": "slips",
+      "fields": [
+        "shortQuantity",
+        "discrepancyNote"
+      ],
+      "plant": "一厂",
+      "material": "车门内饰卡扣"
+    }
+  ],
+  "ruilian-week": [
+    {
+      "recipe": "supplier",
+      "supplier": "瑞联",
+      "metrics": [
+        "arrived",
+        "late"
+      ]
+    }
+  ],
+  "original-time": [
+    {
+      "recipe": "receipt",
+      "fields": [
+        "receiptCount",
+        "receivedQuantity",
+        "unit"
+      ],
+      "plant": "一厂",
+      "material": "车门线束总成"
+    }
+  ],
+  "which-clip": [
+    {
+      "recipe": "candidates",
+      "fields": [
+        "materialName"
+      ],
+      "term": "卡扣"
+    }
+  ],
+  "door-split": [
+    {
+      "recipe": "receipt",
+      "fields": [
+        "receiptCount"
+      ],
+      "plant": "一厂",
+      "material": "车门线束总成"
+    },
+    {
+      "recipe": "slips",
+      "fields": [
+        "receivedAt",
+        "receivedQuantity",
+        "unit"
+      ],
+      "plant": "一厂",
+      "material": "车门线束总成",
+      "followSubject": true
+    }
+  ],
+  "hello": [
+    {
+      "act": "greeting"
+    }
+  ],
+  "gate-line": [
+    {
+      "recipe": "yard",
+      "fields": [
+        "plateNo",
+        "status",
+        "waitMinutes"
+      ],
+      "plant": "一厂"
+    }
+  ],
+  "seat-eta": [
+    {
+      "recipe": "transit",
+      "fields": [
+        "eta",
+        "delayMinutes",
+        "status"
+      ],
+      "plant": "一厂",
+      "material": "前排座椅总成"
+    }
+  ],
+  "damaged-seat": [
+    {
+      "recipe": "slips",
+      "fields": [
+        "receivedQuantity",
+        "damagedQuantity",
+        "unit"
+      ],
+      "plant": "二厂",
+      "material": "前排座椅总成"
+    }
+  ],
+  "thank-you": [
+    {
+      "act": "thanks"
+    }
+  ]
+}

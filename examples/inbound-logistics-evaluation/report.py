@@ -202,9 +202,20 @@ if __name__ == "__main__":
     parser.add_argument("--questions", type=Path, required=True)
     parser.add_argument("--runs", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="Check reference answers without writing a benchmark report",
+    )
     args = parser.parse_args()
     raw = json.loads(args.runs.read_text("utf-8"))
     report = summarize(args.questions, raw, Path(os.environ["ONTOLOGY_EVAL_WAREHOUSE"]))
+    if args.verify_only:
+        for case in report["cases"]:
+            if not case["passed"]:
+                print(case["id"], case["checks"], case["error"], case["controlErrors"])
+        print(f"Reference verification: {report['split']} {report['passed']}/{report['questions']}")
+        raise SystemExit(report["passed"] != report["questions"])
     (args.output / "report.json").write_text(
         json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8"
     )

@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from decimal import Decimal
 from pathlib import Path
 
+import business_oracle
 import duckdb
 
 # Identifiers used to build SQL come exclusively from this small, fixed schema.
@@ -168,13 +169,17 @@ def visible_sources(db, at):
 def build(bank, warehouse):
     result = {}
     with duckdb.connect(str(warehouse.resolve(strict=True)), read_only=True) as db:
+        business = bank.parent.name == "v2"
+        if business:
+            business_oracle.prepare(db)
+        answer_turn = business_oracle.answer if business else answer
         references = json.loads((bank / "reference.json").read_text("utf-8"))
         for q in json.loads((bank / "questions.json").read_text("utf-8")):
             at = datetime.fromisoformat(q["asOf"])
             if not at.tzinfo or len(references[q["id"]]) != 1 + len(q.get("followUps", [])):
                 raise ValueError(f"Invalid time or turn count for {q['id']}")
             result[q["id"]] = [
-                dict(answer(db, plan, at), visibleSources=visible_sources(db, at))
+                dict(answer_turn(db, plan, at), visibleSources=visible_sources(db, at))
                 for plan in references[q["id"]]
             ]
     return result
@@ -185,10 +190,18 @@ if __name__ == "__main__":
     parser.add_argument("--questions", type=Path, required=True)
     parser.add_argument("--warehouse", type=Path, default=os.getenv("ONTOLOGY_EVAL_WAREHOUSE"))
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument(
+        "--replay-plans",
+        action="store_true",
+        help="Export v2 lookup instructions without answer values",
+    )
     args = parser.parse_args()
     if not args.warehouse:
         parser.error("provide --warehouse or ONTOLOGY_EVAL_WAREHOUSE")
+    answers = build(args.questions, args.warehouse)
+    if args.replay_plans:
+        answers = {k: [turn["replay"] for turn in turns] for k, turns in answers.items()}
     args.output.write_text(
-        json.dumps(build(args.questions, args.warehouse), ensure_ascii=False, indent=2),
+        json.dumps(answers, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )

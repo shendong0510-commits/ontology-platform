@@ -63,7 +63,7 @@ def consumer(workspace):
         service.close_local_session(ctx)
 
 
-def run(root, agent, splits):
+def run(root, agent, splits, edition="v1", verify_only=False):
     worker = agent.resolve(strict=True) / "src/tamper.ts"
     if not worker.is_file():
         raise ValueError("Pass the ontology-agent checkout containing src/tamper.ts")
@@ -81,13 +81,14 @@ def run(root, agent, splits):
                     "node",
                     str(worker),
                     "--questions",
-                    str(HERE / split),
+                    str((HERE / "v2" if edition == "v2" else HERE) / split),
                     "--evaluation-dir",
                     str(HERE),
                     "--python",
                     sys.executable,
                     "--output",
                     str(root / split),
+                    *(["--verify-only"] if verify_only else []),
                 ],
                 env=env,
                 check=True,
@@ -100,9 +101,13 @@ if __name__ == "__main__":
     parser.add_argument("output", type=Path)
     parser.add_argument("--agent", type=Path, required=True)
     parser.add_argument("--split", choices=["dev", "test", "both"], default="both")
+    parser.add_argument("--edition", choices=["v1", "v2"], default="v1")
+    parser.add_argument("--verify-only", action="store_true")
     options = parser.parse_args()
     run(
         options.output,
         options.agent,
         ["dev", "test"] if options.split == "both" else [options.split],
+        options.edition,
+        options.verify_only,
     )

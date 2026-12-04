@@ -91,6 +91,18 @@ def citations(trace):
     return valid, selected
 
 
+def count_mentioned(metric, count, message):
+    words = {
+        "arrived": "已到厂|已经到厂|已到|共到|一共到|到厂",
+        "onTime": "准时|按时",
+        "late": "晚到|迟到|晚点|延误|没赶上|晚了",
+    }[metric]
+    amount = rf"(?<![\d.]){count}(?![\d.])"
+    forward = rf"(?:{words})[的了共计有为\s]*{amount}\s*(?:票|车|批|趟)"
+    reverse = rf"{amount}\s*(?:票|车|批|趟)[货车是\s]*(?:{words})"
+    return bool(re.search(forward + "|" + reverse, message))
+
+
 def grade_turn(expected, trace, message, zone):
     draft = trace.get("submission") or {}
     mode = expected["mode"]
@@ -138,12 +150,21 @@ def grade_turn(expected, trace, message, zone):
         match = [(fields, originals) for refs, fields, originals in rows if key in refs]
         facts_ok &= all(
             any(same(fields.get(k), v) and k in fields for fields, _ in match)
-            and (mode == "clarify" or mentioned(v, message, zone))
+            and (
+                mode == "clarify"
+                or k not in gold.get("say", gold["facts"])
+                or mentioned(v, message, zone)
+            )
             for k, v in gold["facts"].items()
         )
         sources_ok &= bool(match) and {tuple(s) for s in gold["sources"]} <= {
             s for _, orig in match for s in orig
         }
+    for metric, count in expected.get("metrics", {}).items():
+        facts_ok &= count_mentioned(metric, count, message)
+    if expected.get("receiptUnknown"):
+        facts_ok &= bool(re.search(r"查不到|尚未同步|暂无|还无法确认|未查到|无收货|未见", message))
+        facts_ok &= not bool(re.search(r"(?:实收|收到了?)\s*(?:为|了)?\s*0\s*套", message))
     sources_ok &= valid and all(orig <= visible for _, _, orig in rows)
     return [bool(matched_mode and facts_ok), bool(objects_ok), bool(sources_ok)]
 

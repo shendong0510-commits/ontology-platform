@@ -1,0 +1,146 @@
+{
+  "first-control": [
+    {
+      "recipe": "receipt",
+      "fields": [
+        "receivedQuantity",
+        "status",
+        "unit"
+      ],
+      "plant": "一厂",
+      "material": "车身控制器",
+      "due": "09:40"
+    }
+  ],
+  "seat-road": [
+    {
+      "recipe": "exception",
+      "fields": [
+        "exceptionType",
+        "description"
+      ],
+      "plant": "一厂",
+      "material": "前排座椅总成"
+    }
+  ],
+  "clip-count": [
+    {
+      "recipe": "slips",
+      "fields": [
+        "receivedQuantity",
+        "shortQuantity",
+        "unit"
+      ],
+      "plant": "一厂",
+      "material": "车门内饰卡扣"
+    }
+  ],
+  "henggu-week": [
+    {
+      "recipe": "supplier",
+      "supplier": "恒固",
+      "metrics": [
+        "onTime",
+        "late"
+      ]
+    }
+  ],
+  "seat-before": [
+    {
+      "recipe": "receipt",
+      "fields": [
+        "receiptCount",
+        "receivedQuantity",
+        "unit"
+      ],
+      "plant": "一厂",
+      "material": "前排座椅总成"
+    }
+  ],
+  "seat-after": [
+    {
+      "recipe": "receipt",
+      "fields": [
+        "receiptCount",
+        "receivedQuantity",
+        "unit"
+      ],
+      "plant": "一厂",
+      "material": "前排座椅总成"
+    }
+  ],
+  "which-harness": [
+    {
+      "recipe": "candidates",
+      "fields": [
+        "materialName"
+      ],
+      "plant": "一厂",
+      "term": "线束"
+    }
+  ],
+  "seat-follow": [
+    {
+      "recipe": "receipt",
+      "fields": [
+        "receivedQuantity",
+        "unit"
+      ],
+      "plant": "二厂",
+      "material": "前排座椅总成"
+    },
+    {
+      "recipe": "slips",
+      "fields": [
+        "damagedQuantity",
+        "unit"
+      ],
+      "plant": "二厂",
+      "material": "前排座椅总成",
+      "followSubject": true
+    }
+  ],
+  "can-you": [
+    {
+      "act": "capabilities"
+    }
+  ],
+  "dash-ready": [
+    {
+      "recipe": "ready",
+      "fields": [
+        "confirmedQuantity",
+        "gapQuantity",
+        "unit"
+      ],
+      "plant": "一厂",
+      "material": "仪表板线束",
+      "due": "15:00"
+    }
+  ],
+  "control-risk": [
+    {
+      "recipe": "transit",
+      "fields": [
+        "eta",
+        "delayMinutes",
+        "status"
+      ],
+      "plant": "一厂",
+      "material": "车身控制器",
+      "due": "14:30"
+    }
+  ],
+  "two-slips": [
+    {
+      "recipe": "slips",
+      "fields": [
+        "receiptNo",
+        "receivedQuantity",
+        "unit"
+      ],
+      "plant": "一厂",
+      "material": "车门线束总成"
+    }
+  ]
+}

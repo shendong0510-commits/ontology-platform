@@ -1,0 +1,101 @@
+[
+  {
+    "id": "door-progress",
+    "split": "dev",
+    "category": "到货和收货进度",
+    "question": "一厂上午要的车门线束，仓库收齐了吗？还差多少套？",
+    "asOf": "2026-12-02T11:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "dash-delay",
+    "split": "dev",
+    "category": "延误及原因",
+    "question": "瑞联那车仪表板线束，怎么连提货都迟了？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "clip-note",
+    "split": "dev",
+    "category": "数量差异",
+    "question": "一厂上午收的门板卡扣少了几件？仓库怎么记的？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "ruilian-week",
+    "split": "dev",
+    "category": "供应商表现",
+    "question": "瑞联这周一共到了几票？有几票没赶上到厂时间？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "original-time",
+    "split": "dev",
+    "category": "历史时点",
+    "question": "一厂上午要的车门线束，现在查得到几笔收货？",
+    "asOf": "2026-12-02T11:27:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "which-clip",
+    "split": "dev",
+    "category": "模糊澄清",
+    "question": "两个厂今天要的卡扣，仓库收到了吗？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "door-split",
+    "split": "dev",
+    "category": "多轮追问",
+    "question": "上午一厂那批车门线束，仓库分了几次收？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai",
+    "followUps": [
+      "那每次是几点收的，各收了多少？"
+    ]
+  },
+  {
+    "id": "hello",
+    "split": "dev",
+    "category": "普通对话",
+    "question": "早上好。",
+    "asOf": "2026-12-02T09:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "gate-line",
+    "split": "dev",
+    "category": "到货和收货进度",
+    "question": "一厂门口还有哪辆车等着进门？等了多久了？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "seat-eta",
+    "split": "dev",
+    "category": "延误及原因",
+    "question": "安驰往一厂送的座椅这会儿还在路上吗？照最新预计，会晚多久？",
+    "asOf": "2026-12-02T11:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "damaged-seat",
+    "split": "dev",
+    "category": "数量差异",
+    "question": "二厂上午收了多少套前排座椅？其中有几套破损？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "thank-you",
+    "split": "dev",
+    "category": "普通对话",
+    "question": "明白了，谢谢你。",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  }
+]

@@ -61,3 +61,23 @@ def test_grader_checks_the_cited_row_value_and_source_separately(evaluation):
     assert score("GR20261202-0001 实收 55 套") == [True, True, False]
     row["primaryKey"] = "RC-L-002"
     assert score("GR20261202-0001 实收 55 套") == [False, False, False]
+
+
+def test_business_bank_keeps_late_receipt_unknown_until_sync(evaluation):
+    oracle, grader, warehouse = evaluation
+    answers = oracle.build(EVALUATION / "v2/test", warehouse)
+    before = answers["seat-before"][0]
+    after = answers["seat-after"][0]
+    assert before["receiptUnknown"] and before["rows"][0]["facts"]["receivedQuantity"] is None
+    assert ("WMS", "GR/20261202/0107/01") not in before["visibleSources"]
+    assert after["rows"][0]["facts"] == {"receiptCount": 1, "receivedQuantity": "24", "unit": "套"}
+    assert ["WMS", "GR/20261202/0107/01"] in after["rows"][0]["sources"]
+    timely = answers["henggu-week"][0]
+    assert timely["metrics"] == {"onTime": 6, "late": 0}
+    assert {row["type"] for row in timely["rows"]} == {
+        "InboundRequestLine",
+        "WaybillLine",
+        "StopEvent",
+    }
+    assert grader.count_mentioned("late", 0, "已到 6 票，准时 6 票，晚到 0 票。")
+    assert not grader.count_mentioned("late", 0, "已到 6 票，准时 0 票，晚到 6 票。")
