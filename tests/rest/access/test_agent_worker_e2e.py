@@ -66,7 +66,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         [
             sys.executable,
             "-B",
-            str(ROOT / "examples/inbound-logistics/setup.py"),
+            str(ROOT / "examples/inbound-logistics-evaluation/prepare.py"),
             str(workspace),
             "--profile",
             profile,
@@ -107,7 +107,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         assert (
             archived["readContext"]["ontologyVersion"]
             == response.json()["readContext"]["ontologyVersion"]
-            == 1
+            == 2
         )
         assert archived["readContext"]["profileId"] == profile
         assert archived["reply"] == reply

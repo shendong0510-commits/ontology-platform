@@ -230,6 +230,9 @@ class DerivedProperty(StrictModel):
 
 class Property(Resource):
     kind: Literal["property"]
+    semanticRole: (
+        Literal["sourceSystem", "sourceRecordId", "occurredAt", "knowledgeTime", "plannedAt"] | None
+    ) = Field(default=None, exclude_if=lambda value: value is None)
     dataType: DataType
     required: bool
     visibility: Literal["normal", "prominent", "hidden"]

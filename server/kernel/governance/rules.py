@@ -257,6 +257,36 @@ STATUS_RULES = tuple(
 MODEL_RULES = ("OBJECT_GRAIN", "DOMAIN_TERMS", "BUSINESS_QUESTIONS")
 
 
+def semantic_role_findings(doc: dict[str, Any]) -> list[dict[str, Any]]:
+    allowed = {
+        "sourceSystem": ("string",),
+        "sourceRecordId": ("string",),
+        "occurredAt": ("timestamp",),
+        "knowledgeTime": ("timestamp",),
+        "plannedAt": ("timestamp", "date"),
+    }
+    seen = set()
+    result = []
+    for i, prop in enumerate(object_properties(doc)):
+        role = prop.get("semanticRole")
+        if role not in allowed:
+            continue
+        path = f"/properties/{i}/semanticRole"
+        dtype = prop["dataType"]
+        if dtype["array"] or dtype["base"] not in allowed[role]:
+            result.append(
+                finding(doc["rid"], path, f"语义角色 {role} 需要 {' 或 '.join(allowed[role])} 属性")
+            )
+        if role in seen:
+            result.append(
+                finding(doc["rid"], path, f"语义角色 {role} 在同一类型中只能指定一个属性")
+            )
+        if role == "knowledgeTime" and prop.get("derived") is not None:
+            result.append(finding(doc["rid"], path, "入库时间不能由派生属性提供"))
+        seen.add(role)
+    return result
+
+
 def valid_rid(rid: str, kind: str) -> bool:
     prefix = f"{RID_NAMESPACE}.{kind}."
     if not rid.startswith(prefix):
@@ -739,6 +769,7 @@ class RuleRegistry:
                     )
         elif rule == "TYPE_SUPPORTED":
             for doc in docs.values():
+                result.extend(semantic_role_findings(doc))
                 fields = (
                     [(doc, "")]
                     if doc["kind"] == "sharedPropertyType"

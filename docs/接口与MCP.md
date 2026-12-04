@@ -120,6 +120,12 @@ DeepSeek Flash 和 Pro 提供关闭、低、高和最高四档，默认高。兼
 
 每条凭证的 `tool` 和 `requestId` 可定位产生该行的 MCP 查询。把 `ONTOLOGY_AGENT_RUNS_DIR` 指向仓库外的绝对路径，每轮会生成 `web-<receiptId>.json`，保存问题、业务时点、本体版本、消费范围指纹、回答和本轮执行的 MCP 查询。可按调用号复核参数、返回条数及函数版本。旧归档只包含被引用的查询。重复发送同一幂等请求会得到同一个 `receiptId`。目录含业务数据，由部署方管理访问和保留期限。 [凭证归档](../server/agent/receipts.py)
 
+## 对象属性的语义角色
+
+对象属性可通过 `semanticRole` 指明一列在业务凭证中的用途。来源系统（`sourceSystem`）和原始记录号（`sourceRecordId`）用字符串，发生时间（`occurredAt`）和入库时间（`knowledgeTime`）用时间戳，计划时间（`plannedAt`）也支持日期。每种角色在一个类型中最多使用一次，只接受标量。入库时间必须来自存储的属性。
+
+角色随对象定义一起提交、发布、导出和恢复。未设置时省略字段。资源详情和 MCP 发现结果只在可见属性上返回角色。草稿校验失败返回 HTTP 422，`error.details[0].ledger[].findings[]`（已保存报告中的 `ledger[].findings[]`） 给出对象 RID 和具体属性路径，如 `/properties/1/semanticRole`。
+
 ## 常见错误
 
 REST 返回 HTTP 状态和 `error.code`。MCP 的协议错误位于 JSON-RPC `error`。工具执行失败时查看 `result.isError` 和 `structuredContent.error`。

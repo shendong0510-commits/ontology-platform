@@ -49,4 +49,6 @@ $env:ONTOLOGY_EVAL_WAREHOUSE = Join-Path $out 'workspace/warehouse.duckdb'
 node "$agent/src/bench.ts" --live --questions "$evaluation/test" --evaluation-dir "$evaluation" --python $python --model deepseek/deepseek-v4-flash --repeat 1 --max-cost 1 --output "$out/live-test"
 ```
 
+评测准备脚本在新档案中保留示例模型为 v1，再通过正常的发布流程生成 v2。v2 在原单、事件和计划属性上标注语义角色。对于时间窗口，计划时间标在窗口终点。脚本要求目标目录尚未创建。可以用 `--profile` 指定独立档案名。
+
 `--max-cost` 的单位是美元，批测按服务商返回的估算费用决定是否继续下一轮。真实运行的 `report.json` 和 `report.md` 记录模型、评分、用量和耗时。
