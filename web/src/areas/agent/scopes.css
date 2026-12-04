@@ -217,6 +217,27 @@
   }
 }
 
+.scope-guidance > .bp6-form-content > .muted {
+  margin-bottom: var(--space-3);
+}
+.scope-guidance-count {
+  display: block;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.scope-guidance textarea {
+  resize: vertical;
+  line-height: 1.6;
+}
+.scope-guidance-text {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  margin-bottom: var(--space-3);
+}
+.scope-definition > .muted {
+  font-size: var(--font-xs);
+  margin-bottom: var(--space-3);
+}
 .scope-function-option {
   display: flex;
   align-items: center;

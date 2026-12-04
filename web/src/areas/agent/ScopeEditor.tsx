@@ -1,4 +1,4 @@
-import { Button, Checkbox, Dialog, DialogFooter, FormGroup, HTMLSelect, InputGroup } from '@blueprintjs/core';
+import { Button, Checkbox, Dialog, DialogFooter, FormGroup, HTMLSelect, InputGroup, TextArea } from '@blueprintjs/core';
 import { useEffect, useRef, useState } from 'react';
 import { ApiError } from '@/lib/api/api';
 import { ErrorView } from '@/kit/components';
@@ -12,6 +12,17 @@ import { navigate, route, useDirty } from '@/lib/state/router';
 import type { ConsumptionScope } from '@/lib/model/scopeTypes';
 import { objectProperties, type Resource } from '@/lib/model/types';
 import { interfaceText, scopeText as text, ui } from '@/lib/text/uiText';
+
+/** 服务端对范围说明（即 Agent 指引）的上限。 */
+const guidanceMax = 4000;
+/** 每一步要校验的字段；保存时按第一个出错字段跳回对应步骤。 */
+const stepFields = [['displayName', 'apiName', 'owner', 'operations'], ['objectTypes'], [], []];
+const stepOf = (field: string) =>
+  Math.max(
+    0,
+    stepFields.findIndex(fields => fields.includes(field)),
+  );
+const lastStep = stepFields.length - 1;
 
 function emptyScope(): ConsumptionScope {
   return {
@@ -40,9 +51,12 @@ export function ScopeEditor({
   const [initial] = useState(() => provided ?? emptyScope()),
     [value, setValue] = useState<ConsumptionScope>(() => structuredClone(initial));
   const [baseline] = useState({ version, cs: selectedDraft?.id, revision: selectedDraft?.revision });
-  const [step, setStep] = useState(
-      params.get('field')?.startsWith('/properties/') ? 2 : params.get('field')?.startsWith('/interfaceTypes') ? 1 : 0,
-    ),
+  const [step, setStep] = useState(() => {
+      const pointer = params.get('field') ?? '';
+      if (pointer === '/description') return 3;
+      if (pointer.startsWith('/properties/')) return 2;
+      return pointer.startsWith('/interfaceTypes') ? 1 : 0;
+    }),
     [attempted, setAttempted] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState<ApiError>();
@@ -55,6 +69,7 @@ export function ScopeEditor({
   const errors: Record<string, string> = validateResource({ ...value, properties: undefined }, others);
   if (!value.objectTypes.length) errors.objectTypes = text.selectTypes;
   if (!value.operations.length) errors.operations = text.selectOperations;
+  const guidanceUsed = [...(value.description ?? '')].length;
   const objects = others.filter(doc => doc.kind === 'objectType');
   const groups = orderedGroups(others);
   const filtered = objects.filter(
@@ -117,7 +132,9 @@ export function ScopeEditor({
   const focusError = (field: string) =>
     requestAnimationFrame(() =>
       root.current
-        ?.querySelector<HTMLElement>(`[data-scope-field="${field}"] input, input[data-scope-field="${field}"]`)
+        ?.querySelector<HTMLElement>(
+          `[data-scope-field="${field}"] input, input[data-scope-field="${field}"], textarea[data-scope-field="${field}"]`,
+        )
         ?.focus(),
     );
   const submit = async () => {
@@ -125,7 +142,7 @@ export function ScopeEditor({
     setAttempted(true);
     const first = Object.keys(errors)[0];
     if (first) {
-      setStep(['objectTypes'].includes(first) ? 1 : 0);
+      setStep(stepOf(first));
       focusError(first);
       return;
     }
@@ -408,6 +425,32 @@ export function ScopeEditor({
               </p>
             </>
           )}
+          {step === 3 && (
+            <FormGroup
+              className="scope-guidance"
+              helperText={
+                <span className="scope-guidance-count" aria-live="polite">
+                  {text.guidanceCount(guidanceUsed, guidanceMax)}
+                </span>
+              }
+            >
+              <p className="muted" id="scope-guidance-hint">
+                {text.guidanceHint}
+              </p>
+              <TextArea
+                id="scope-description"
+                aria-label={text.guidance}
+                aria-describedby="scope-guidance-hint"
+                data-scope-field="description"
+                fill
+                rows={12}
+                maxLength={guidanceMax}
+                value={value.description ?? ''}
+                placeholder={text.guidancePlaceholder}
+                onChange={event => patch({ description: event.target.value })}
+              />
+            </FormGroup>
+          )}
           {error && <ErrorView error={error} retry={() => void submit()} />}
         </section>
       </div>
@@ -437,16 +480,12 @@ export function ScopeEditor({
                 {text.previous}
               </Button>
             )}
-            {step < 2 ? (
+            {step < lastStep ? (
               <Button
                 intent="primary"
                 onClick={() => {
                   setAttempted(true);
-                  const first = Object.keys(errors).find(field =>
-                    step === 0
-                      ? ['displayName', 'apiName', 'owner', 'operations'].includes(field)
-                      : field === 'objectTypes',
-                  );
+                  const first = Object.keys(errors).find(field => stepFields[step].includes(field));
                   if (first) focusError(first);
                   else {
                     setStep(step + 1);

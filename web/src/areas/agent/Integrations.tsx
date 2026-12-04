@@ -291,6 +291,12 @@ function ScopeDefinition({ value }: { value: ConsumptionScope }) {
         <dt>{text.owner}</dt>
         <dd>{value.owner}</dd>
       </dl>
+      <h3>{text.guidance}</h3>
+      {value.description?.trim() ? (
+        <p className="scope-guidance-text">{value.description.trim()}</p>
+      ) : (
+        <p className="muted">{text.guidanceNone}</p>
+      )}
       <h3>
         {text.objects} · {value.objectTypes.length}
       </h3>

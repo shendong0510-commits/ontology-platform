@@ -89,7 +89,14 @@ export const scopeText = {
   viewChanges: '查看改动',
   locked: '当前改动单已锁定或基线过期，请先在审阅页处理，或选择新改动单。',
   rationale: '配置消费类型、链接、返回字段与操作；保存后生效',
-  steps: ['名称与操作', '类型与链接', '返回字段'],
+  steps: ['名称与操作', '类型与链接', '返回字段', 'Agent 指引'],
+  guidance: 'Agent 指引',
+  guidanceHint:
+    'Agent 用这个范围回答问题前会先读这段话。写本范围里的业务口径：常用时段怎么算，简称和俗称指什么，哪些情况必须先问清楚。可以不写。',
+  guidancePlaceholder:
+    '例：业务时间按北京时间算。“上午”指当日 12:00 前，按要货窗口开始时间判断。“晚到”指签到晚于约定窗口结束时间。',
+  guidanceCount: (used: number, max: number) => `${used} / ${max} 字`,
+  guidanceNone: '未填写。Agent 只按类型、关系和字段说明理解业务。',
   typeSearch: '搜索可选类型',
   group: '业务域分组',
   allGroups: '全部分组',
