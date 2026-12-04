@@ -1,4 +1,4 @@
-import { Button, Icon, Spinner, type IconName } from '@blueprintjs/core';
+import { AnchorButton, Button, Icon, Spinner, type IconName } from '@blueprintjs/core';
 import { forwardRef, useEffect, useState } from 'react';
 import { failureKind, type AgentReply, type AgentStep } from '@/lib/api/agentChatApi';
 import { agentText as text } from '@/lib/text/agentText';
@@ -212,6 +212,21 @@ function Answer({
           ))}
         </div>
       ) : null}
+      {reply.action && (
+        <div className="answer-action" role="group" aria-label={text.action.lead(reply.action.label)}>
+          <Icon icon="take-action" size={16} />
+          <div>
+            <strong>{text.action.lead(reply.action.label)}</strong>
+            <p>
+              {text.action.note}
+              {reply.action.unprefilled.length > 0 && text.action.missing(reply.action.unprefilled.length)}
+            </p>
+            <AnchorButton small intent="primary" variant="outlined" endIcon="arrow-right" href={reply.action.href}>
+              {text.action.open}
+            </AnchorButton>
+          </div>
+        </div>
+      )}
       {(reply.evidence.length > 0 || reply.steps?.length) && (
         <div className="answer-footer">
           {reply.evidence.length > 0 && (

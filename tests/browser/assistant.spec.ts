@@ -491,3 +491,29 @@ test('查询中逐步列出已完成的读取，答完收进查询过程', async
   await expect(turn(page, 1).locator('.answer-text')).toContainText('最早晚点的环节是提货签到');
   await expect(turn(page, 1).locator('.answer-steps summary')).toContainText('查询过程');
 });
+
+test('答复带建议行动时给出平台表单入口，提醒还要补齐的参数', async ({ page }, testInfo) => {
+  await mockChat(page, [
+    {
+      reply: {
+        ...delayReply,
+        action: {
+          label: '更新预计到厂时间',
+          actionType: 'ReportDeliveryEta',
+          href: '/p/workspace/actions?action=ReportDeliveryEta&p.stop=STOP-D',
+          unprefilled: ['reason'],
+        },
+      },
+    },
+  ]);
+  await openAgent(page);
+  await input(page).fill(question1);
+  await input(page).press('Enter');
+  const action = turn(page, 1).getByRole('group', { name: '建议操作：更新预计到厂时间' });
+  await expect(action).toContainText('还有 1 项参数需要在表单里补齐');
+  await expect(action.getByRole('button', { name: '在平台核对并提交' })).toHaveAttribute(
+    'href',
+    '/p/workspace/actions?action=ReportDeliveryEta&p.stop=STOP-D',
+  );
+  await page.screenshot({ path: testInfo.outputPath('09-action-handoff.png') });
+});

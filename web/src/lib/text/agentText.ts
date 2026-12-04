@@ -27,6 +27,12 @@ export const agentText = {
   pending: '正在查询平台记录…',
   pendingHint: '查询可能需要几十秒，可以先写下一问。',
   elapsed: (seconds: number) => `${seconds} 秒`,
+  action: {
+    lead: (label: string) => `建议操作：${label}`,
+    note: '参数已按这次回答预填。不会自动提交，请在平台核对后再提交。',
+    missing: (n: number) => `还有 ${n} 项参数需要在表单里补齐。`,
+    open: '在平台核对并提交',
+  },
   pendingSteps: (n: number) => `正在查询，已完成 ${n} 步…`,
   liveSteps: '已完成的查询步骤',
   earlierSteps: (n: number) => `前面还有 ${n} 步`,

@@ -77,6 +77,16 @@ export interface AgentEffectiveModel {
   reasoningEffort?: ReasoningEffort;
 }
 
+/** Agent 建议的行动：只带表单链接和预填情况，提交仍由人在平台上完成。 */
+export interface AgentAction {
+  label: string;
+  actionType: string;
+  /** 同档案的行动表单地址，参数已按回答预填。 */
+  href: string;
+  /** 没能预填、需要在表单里补齐的参数。 */
+  unprefilled: string[];
+}
+
 export interface AgentReply {
   conversationId: string;
   outcome: AgentOutcome;
@@ -89,6 +99,7 @@ export interface AgentReply {
   steps?: AgentStep[];
   /** 老后端和旧会话没有这个字段，页面照原样显示。 */
   effectiveModel?: AgentEffectiveModel;
+  action?: AgentAction;
 }
 
 export interface AgentReplyEnvelope {
@@ -190,6 +201,19 @@ export function readReply(value: unknown): AgentReply {
     candidates,
     steps,
     effectiveModel,
+    action: readAction(data.action),
+  };
+}
+
+function readAction(value: unknown): AgentAction | undefined {
+  const item = record(value);
+  const href = sameSite(item?.href);
+  if (!item || !href || !text(item.label) || !item.label || !text(item.actionType)) return undefined;
+  return {
+    label: item.label,
+    actionType: item.actionType,
+    href,
+    unprefilled: Array.isArray(item.unprefilled) ? item.unprefilled.filter(text) : [],
   };
 }
 

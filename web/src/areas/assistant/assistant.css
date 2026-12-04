@@ -297,6 +297,25 @@
   color: var(--text-muted);
   font-size: var(--font-table);
 }
+.answer-action {
+  display: flex;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  font-size: var(--font-table);
+}
+.answer-action > .bp6-icon {
+  flex: none;
+  margin-top: 2px;
+  color: var(--accent);
+}
+.answer-action p {
+  margin: var(--space-1) 0 var(--space-2);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
 .answer-pending {
   flex-direction: column;
   align-items: stretch;
