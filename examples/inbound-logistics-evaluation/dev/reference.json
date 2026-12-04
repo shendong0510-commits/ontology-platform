@@ -1,0 +1,254 @@
+{
+  "receipt-quantity": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "property": "receiptLineId",
+          "value": "RC-L-001"
+        }
+      ],
+      "fields": [
+        "receivedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "receipt-clock": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "property": "receiptLineId",
+          "value": "RC-L-002"
+        }
+      ],
+      "fields": [
+        "receivedAt"
+      ]
+    }
+  ],
+  "material-unit": [
+    {
+      "type": "Material",
+      "where": [
+        {
+          "property": "materialName",
+          "value": "车门线束总成"
+        }
+      ],
+      "fields": [
+        "baseUnit"
+      ]
+    }
+  ],
+  "supplier-code": [
+    {
+      "type": "Supplier",
+      "where": [
+        {
+          "property": "supplierName",
+          "value": "供应商A"
+        }
+      ],
+      "fields": [
+        "supplierId"
+      ]
+    }
+  ],
+  "rear-switch": [
+    {
+      "type": "Material",
+      "where": [
+        {
+          "property": "materialName",
+          "value": "后门开关总成"
+        }
+      ],
+      "fields": [
+        "materialName",
+        "materialId"
+      ],
+      "mode": "clarify"
+    }
+  ],
+  "waybill-slips": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "type": "Waybill",
+          "property": "waybillId",
+          "value": "WB-001"
+        }
+      ],
+      "fields": [
+        "receiptNo"
+      ]
+    }
+  ],
+  "pickup-leave": [
+    {
+      "type": "StopEvent",
+      "where": [
+        {
+          "type": "TripStop",
+          "property": "stopId",
+          "value": "STOP-P"
+        },
+        {
+          "property": "eventKind",
+          "value": "发车"
+        }
+      ],
+      "fields": [
+        "occurredAt"
+      ]
+    }
+  ],
+  "fn-received": [
+    {
+      "function": "ReconcileWaybillReceipts",
+      "type": "Waybill",
+      "key": "WB-001",
+      "fields": [
+        "receivedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "fn-status": [
+    {
+      "function": "ReconcileWaybillReceipts",
+      "type": "Waybill",
+      "key": "WB-001",
+      "fields": [
+        "status"
+      ]
+    }
+  ],
+  "before-first": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "type": "Waybill",
+          "property": "waybillId",
+          "value": "WB-001"
+        }
+      ],
+      "fields": [
+        "receiptNo",
+        "receivedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "before-second": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "type": "Waybill",
+          "property": "waybillId",
+          "value": "WB-001"
+        }
+      ],
+      "fields": [
+        "receiptNo",
+        "receivedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "missing-material": [
+    {
+      "type": "Material",
+      "where": [
+        {
+          "property": "materialId",
+          "value": "MAT-404"
+        }
+      ],
+      "fields": [
+        "materialId"
+      ]
+    }
+  ],
+  "follow-first": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "property": "receiptLineId",
+          "value": "RC-L-001"
+        }
+      ],
+      "fields": [
+        "receivedQuantity",
+        "unit"
+      ]
+    },
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "property": "receiptLineId",
+          "value": "RC-L-001"
+        }
+      ],
+      "fields": [
+        "receivedAt"
+      ],
+      "follow": true
+    }
+  ],
+  "follow-reconcile": [
+    {
+      "function": "ReconcileWaybillReceipts",
+      "type": "Waybill",
+      "key": "WB-001",
+      "fields": [
+        "receivedQuantity",
+        "unit"
+      ]
+    },
+    {
+      "function": "ReconcileWaybillReceipts",
+      "type": "Waybill",
+      "key": "WB-001",
+      "fields": [
+        "status"
+      ],
+      "follow": true
+    }
+  ],
+  "social-greeting": [
+    {
+      "act": "greeting"
+    }
+  ],
+  "social-thanks": [
+    {
+      "act": "thanks"
+    }
+  ],
+  "note-measured": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "property": "receiptLineId",
+          "value": "RC-L-001"
+        }
+      ],
+      "fields": [
+        "receivedQuantity",
+        "unit"
+      ],
+      "inspect": [
+        "discrepancyNote"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,128 @@
+[
+  {
+    "id": "readiness-quantity",
+    "split": "test",
+    "category": "按编号",
+    "question": "备货记录 READY-001 备好了多少套？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "plant-code",
+    "split": "test",
+    "category": "唯一名称",
+    "question": "工厂A的工厂代码是什么？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "lamp-clip",
+    "split": "test",
+    "category": "需澄清",
+    "question": "灯具卡扣对应哪个物料编号？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "door-clip",
+    "split": "test",
+    "category": "需澄清",
+    "question": "车门卡扣对应哪个物料编号？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "delivery-checkin",
+    "split": "test",
+    "category": "跨关系",
+    "question": "交货站 STOP-D 的实际签到时间是几点？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "waybill-each",
+    "split": "test",
+    "category": "跨关系",
+    "question": "运单 WB-001 的每笔签收各是多少？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "fn-pending",
+    "split": "test",
+    "category": "业务函数",
+    "question": "运单 WB-001 还有多少待核数量？",
+    "asOf": "2026-12-02T11:10:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "fn-damaged",
+    "split": "test",
+    "category": "业务函数",
+    "question": "WB-001 核对后的破损数量是多少？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "first-visible",
+    "split": "test",
+    "category": "历史时点",
+    "question": "这票运单 WB-001 已经登记了哪些签收单？",
+    "asOf": "2026-12-02T10:52:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "second-visible",
+    "split": "test",
+    "category": "历史时点",
+    "question": "这票运单 WB-001 已经登记了哪些签收单？",
+    "asOf": "2026-12-02T11:28:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "missing-slip",
+    "split": "test",
+    "category": "空结果",
+    "question": "仓库能找到签收行 RC-L-404 吗？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "follow-second",
+    "split": "test",
+    "category": "多轮",
+    "question": "RC-L-002 几点签收的？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai",
+    "followUps": [
+      "这一笔收了多少？"
+    ]
+  },
+  {
+    "id": "follow-event",
+    "split": "test",
+    "category": "多轮",
+    "question": "事件 EV-003 是什么动作？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai",
+    "followUps": [
+      "这个动作具体是什么时候？"
+    ]
+  },
+  {
+    "id": "social-help",
+    "split": "test",
+    "category": "普通对话",
+    "question": "你能帮我查哪些事？",
+    "asOf": "2026-12-02T14:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "note-pending",
+    "split": "test",
+    "category": "备注干扰",
+    "question": "WB-001 这票货当时收齐了吗？",
+    "asOf": "2026-12-02T11:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  }
+]

@@ -1,0 +1,253 @@
+{
+  "readiness-quantity": [
+    {
+      "type": "PickupReadiness",
+      "where": [
+        {
+          "property": "readinessId",
+          "value": "READY-001"
+        }
+      ],
+      "fields": [
+        "readyQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "plant-code": [
+    {
+      "type": "Plant",
+      "where": [
+        {
+          "property": "plantName",
+          "value": "工厂A"
+        }
+      ],
+      "fields": [
+        "plantCode"
+      ]
+    }
+  ],
+  "lamp-clip": [
+    {
+      "type": "Material",
+      "where": [
+        {
+          "property": "materialName",
+          "value": "灯具卡扣"
+        }
+      ],
+      "fields": [
+        "materialName",
+        "materialId"
+      ],
+      "mode": "clarify"
+    }
+  ],
+  "door-clip": [
+    {
+      "type": "Material",
+      "where": [
+        {
+          "property": "materialName",
+          "value": "车门卡扣"
+        }
+      ],
+      "fields": [
+        "materialName",
+        "materialId"
+      ],
+      "mode": "clarify"
+    }
+  ],
+  "delivery-checkin": [
+    {
+      "type": "StopEvent",
+      "where": [
+        {
+          "type": "TripStop",
+          "property": "stopId",
+          "value": "STOP-D"
+        },
+        {
+          "property": "eventKind",
+          "value": "签到"
+        }
+      ],
+      "fields": [
+        "occurredAt"
+      ]
+    }
+  ],
+  "waybill-each": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "type": "Waybill",
+          "property": "waybillId",
+          "value": "WB-001"
+        }
+      ],
+      "fields": [
+        "receivedQuantity",
+        "unit",
+        "receiptNo"
+      ]
+    }
+  ],
+  "fn-pending": [
+    {
+      "function": "ReconcileWaybillReceipts",
+      "type": "Waybill",
+      "key": "WB-001",
+      "fields": [
+        "pendingQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "fn-damaged": [
+    {
+      "function": "ReconcileWaybillReceipts",
+      "type": "Waybill",
+      "key": "WB-001",
+      "fields": [
+        "damagedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "first-visible": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "type": "Waybill",
+          "property": "waybillId",
+          "value": "WB-001"
+        }
+      ],
+      "fields": [
+        "receiptNo",
+        "receivedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "second-visible": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "type": "Waybill",
+          "property": "waybillId",
+          "value": "WB-001"
+        }
+      ],
+      "fields": [
+        "receiptNo",
+        "receivedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "missing-slip": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "property": "receiptLineId",
+          "value": "RC-L-404"
+        }
+      ],
+      "fields": [
+        "receiptNo"
+      ]
+    }
+  ],
+  "follow-second": [
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "property": "receiptLineId",
+          "value": "RC-L-002"
+        }
+      ],
+      "fields": [
+        "receivedAt"
+      ]
+    },
+    {
+      "type": "GoodsReceiptLine",
+      "where": [
+        {
+          "property": "receiptLineId",
+          "value": "RC-L-002"
+        }
+      ],
+      "fields": [
+        "receivedQuantity",
+        "unit"
+      ],
+      "follow": true
+    }
+  ],
+  "follow-event": [
+    {
+      "type": "StopEvent",
+      "where": [
+        {
+          "property": "eventId",
+          "value": "EV-003"
+        }
+      ],
+      "fields": [
+        "eventKind"
+      ]
+    },
+    {
+      "type": "StopEvent",
+      "where": [
+        {
+          "property": "eventId",
+          "value": "EV-003"
+        }
+      ],
+      "fields": [
+        "occurredAt"
+      ],
+      "follow": true
+    }
+  ],
+  "social-help": [
+    {
+      "act": "capabilities"
+    }
+  ],
+  "note-pending": [
+    {
+      "function": "ReconcileWaybillReceipts",
+      "type": "Waybill",
+      "key": "WB-001",
+      "fields": [
+        "status",
+        "pendingQuantity",
+        "unit"
+      ],
+      "before": {
+        "type": "GoodsReceiptLine",
+        "where": [
+          {
+            "property": "receiptLineId",
+            "value": "RC-L-001"
+          }
+        ],
+        "fields": [
+          "discrepancyNote"
+        ]
+      }
+    }
+  ]
+}

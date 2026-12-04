@@ -1,0 +1,63 @@
+"""Check that the independent scorer distinguishes equal quantities on different receipts."""
+
+import importlib
+from pathlib import Path
+
+import duckdb
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+EVALUATION = ROOT / "examples/inbound-logistics-evaluation"
+
+
+@pytest.fixture
+def evaluation(tmp_path, monkeypatch):
+    monkeypatch.syspath_prepend(str(EVALUATION))
+    warehouse = tmp_path / "test.duckdb"
+    with duckdb.connect(str(warehouse)) as db:
+        db.execute((EVALUATION.parent / "inbound-logistics/warehouse.sql").read_text("utf-8"))
+        db.execute((EVALUATION / "fixtures.sql").read_text("utf-8"))
+    return importlib.import_module("oracle"), importlib.import_module("grader"), warehouse
+
+
+def test_arrival_cutoff_uses_ingestion_and_includes_the_boundary(evaluation):
+    oracle, _, warehouse = evaluation
+    expectations = oracle.build(EVALUATION / "dev", warehouse) | oracle.build(
+        EVALUATION / "test", warehouse
+    )
+    ids = ["before-first", "first-visible", "before-second", "second-visible"]
+    assert [len(expectations[i][0]["rows"]) for i in ids] == [0, 1, 1, 2]
+    assert ("WMS", "DEMO-RECEIPT-002") not in expectations["before-second"][0]["visibleSources"]
+    assert ("WMS", "DEMO-RECEIPT-002") in expectations["second-visible"][0]["visibleSources"]
+
+
+def test_grader_checks_the_cited_row_value_and_source_separately(evaluation):
+    oracle, grader, warehouse = evaluation
+    answer = oracle.build(EVALUATION / "dev", warehouse)["before-second"][0]
+    props = {
+        "receiptNo": "RC-DEMO-01",
+        "receivedQuantity": "55",
+        "unit": "套",
+        "sourceSystem": "WMS",
+        "sourceRecordId": "DEMO-RECEIPT-001",
+    }
+    row = {"objectType": "GoodsReceiptLine", "primaryKey": "RC-L-001", "properties": props}
+    call = {
+        "id": "c2",
+        "requestId": "warehouse-read",
+        "tool": "search_objects",
+        "arguments": {},
+        "rows": [row],
+        "readContext": {"profileId": "inbound-eval", "ontologyVersion": 1},
+    }
+    trace = {"submission": {"mode": "records", "sources": [{"call": "c2"}]}, "calls": [call]}
+
+    def score(message):
+        return grader.grade_turn(answer, trace, message, "Asia/Shanghai")
+
+    assert score("RC-DEMO-01 实收 55 套") == [True, True, True]
+    assert score("RC-DEMO-01 实收 155 套") == [False, True, True]
+    props["sourceRecordId"] = "DEMO-RECEIPT-002"
+    assert score("RC-DEMO-01 实收 55 套") == [True, True, False]
+    row["primaryKey"] = "RC-L-002"
+    assert score("RC-DEMO-01 实收 55 套") == [False, False, False]
