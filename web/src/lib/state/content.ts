@@ -32,8 +32,8 @@ export const kindIcons: Record<string, IconName> = {
 };
 
 /**
- * 左栏按“看全貌、建本体、接数据、用对象”排列。底部是 Agent 和历史：
- * 「Ontology Agent」给业务人员提问，与管理用的「接入 Agent」放在一起。
+ * 左栏按任务排列：看全貌、建本体、接数据、用本体。业务人员用到的入口都在“使用”里，
+ * 提问排第一。底部放治理与管理：改动历史，以及给外部 Agent 发令牌和配范围的「接入 Agent」。
  */
 export const navigation: { group?: string; items: NavItem[] }[] = [
   {
@@ -66,6 +66,7 @@ export const navigation: { group?: string; items: NavItem[] }[] = [
   {
     group: '使用',
     items: [
+      { id: 'assistant', label: 'Ontology Agent', icon: 'chat', workspace: 'assistant' },
       { id: 'objects', label: '对象浏览', icon: 'search', workspace: 'objects' },
       { id: 'actions', label: '行动请求', icon: 'play', workspace: 'actions' },
     ],
@@ -74,7 +75,6 @@ export const navigation: { group?: string; items: NavItem[] }[] = [
 
 export const footNavigation: NavItem[] = [
   { id: 'reviews', label: '改动与历史', icon: 'history', workspace: 'reviews' },
-  { id: 'assistant', label: 'Ontology Agent', icon: 'chat', workspace: 'assistant' },
   { id: 'integrations', label: '接入 Agent', icon: 'code', workspace: 'integrations' },
 ];
 
