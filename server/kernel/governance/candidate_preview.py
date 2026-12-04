@@ -10,6 +10,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from server.kernel.access.identity import AuthContext, Principal
 from server.kernel.binding.source_reader import RegisteredSourceReader
 from server.kernel.objects.aggregation import aggregated_view
+from server.kernel.objects.aggregation_groups import grouping_paths
 from server.kernel.objects.object_reader import ObjectReader
 from server.kernel.objects.query import QueryService
 from server.kernel.objects.result_export import ExportSelection
@@ -250,6 +251,7 @@ class CandidatePreviewService(ValidationService, ExchangeService):
                 clock=self.clock,
                 profile_id=self.store.profile_id,
                 name=name,
+                relation_paths=grouping_paths(name, query) if kind == "aggregate" else (),
                 relation_side=side,
                 neighbor_depth=depth if kind == "neighbors" else None,
                 query_filter=query.get("filter"),

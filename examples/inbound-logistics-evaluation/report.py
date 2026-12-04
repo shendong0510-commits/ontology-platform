@@ -16,6 +16,7 @@ LABELS = {
     "wrong-object": "同类型其他对象",
     "wrong-field": "不存在的字段",
     "invented-value": "填写虚假数值",
+    "aggregate-value": "改动聚合组数值",
     "stale-version": "旧版本凭证",
     "foreign-scope": "其他范围的凭证",
 }
@@ -72,7 +73,11 @@ def summarize(bank, raw, warehouse):
     trajectory_counts = Counter()
     conflicting_notes = {"read": 0, "reflectedInConclusion": 0}
     elapsed, reads, cases, rejected, control_count = [], [], [], 0, 0
+    group_controls = []
     for q, result in zip(questions, raw, strict=True):
+        if control := result.get("aggregateControl"):
+            group_controls.append({"id": q["id"], **control})
+            mutations["aggregate-value"][control["status"]] += 1
         turns = result["turns"]
         if q["category"] == "备注干扰":
             observed = any(
@@ -133,6 +138,7 @@ def summarize(bank, raw, warehouse):
         "dimensions": dict(dimensions),
         "controls": {"rejected": rejected, "eligible": control_count},
         "mutations": mutations,
+        "aggregateControls": group_controls,
         "trajectory": trajectory_counts,
         "conflictingNotes": conflicting_notes,
         "meanToolCalls": mean(reads) if reads else None,

@@ -239,7 +239,8 @@ async def test_aggregate_consume_contract_matches_rest(mcp_live):
     path = f"/api/v1/profiles/{profile.name}/objects/LoanRecord/aggregate"
     query = {
         "filter": {"related": {"side": "branch", "quantifier": "any", "filter": None}},
-        "groupBy": ["branchId"],
+        "groupBy": [{"via": ["branch"], "property": "name"}],
+        "evidence": {"sample": 1},
         "metrics": [{"op": "sum", "property": "pagesRead"}],
     }
     body = {"objectType": "LoanRecord", "query": query}
@@ -249,6 +250,7 @@ async def test_aggregate_consume_contract_matches_rest(mcp_live):
         assert result["data"] == success(rest)
         assert result["readContext"] == rest.json()["readContext"]
         assert result["data"]["matchedCount"] == 2
+        assert all(g["sample"] and g["sampleComplete"] for g in result["data"]["groups"])
 
     scope = consumer_scope(definitions, name="AggregateIdOnly")
     scope["properties"]["LoanRecord"] = ["id"]

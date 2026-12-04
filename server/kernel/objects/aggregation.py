@@ -10,6 +10,7 @@ from server.kernel.storage.errors import DomainError
 from server.kernel.storage.normalization import comparison_key
 from server.kernel.storage.read_limits import MAX_REGISTERED_SOURCE_ROWS
 
+from .aggregation_groups import columns, evidence
 from .query_dsl import literal
 from .query_metadata import selected_output_fields
 from .relation_filters import object_predicate
@@ -158,7 +159,15 @@ def metric_value(
 
 def aggregated_view(read: "ObjectReader", name: str, query: dict[str, Any]) -> dict[str, Any]:
     obj = read.object_type(name)
-    properties, group_by, metrics = aggregation_shape(obj, query, read.principal.scope)
+    items = query.get("groupBy", [])
+    local = [item for item in items if isinstance(item, str)]
+    properties, _, metrics = aggregation_shape(
+        obj, {**query, "groupBy": local}, read.principal.scope
+    )
+    group_by = columns(read, name, items)
+    sample_size = (query.get("evidence") or {}).get("sample", 0)
+    if type(sample_size) is not int or not 0 <= sample_size <= 20:
+        raise DomainError("QUERY_OPERATOR_TYPE", "每组证据样本数量须介于 0 与 20 之间")
     rows = read.view(name).rows
     if len(rows) > MAX_REGISTERED_SOURCE_ROWS:
         raise DomainError("QUERY_BUDGET_EXCEEDED", "有效对象行数超过汇总预算")
@@ -171,12 +180,14 @@ def aggregated_view(read: "ObjectReader", name: str, query: dict[str, Any]) -> d
         (read.derived.logical_row(name, row) for row in rows if read.known(name, row)), predicate
     )
     included = (
-        read.derived.filter_rows(matched, lambda row: all(row[f] is not None for f in group_by))
+        read.derived.filter_rows(
+            matched, lambda row: all(column.value(row) is not None for column in group_by)
+        )
         if group_by
         else matched
     )
     for row in included:
-        original = tuple(literal(row[field], properties[field]) for field in group_by)
+        original = tuple(literal(column.value(row), column.data_type) for column in group_by)
         key = comparison_key(original)
         groups.setdefault(key, (original, []))[1].append(row)
         if len(groups) > limit:
@@ -199,12 +210,17 @@ def aggregated_view(read: "ObjectReader", name: str, query: dict[str, Any]) -> d
                     raise DomainError("QUERY_BUDGET_EXCEEDED", "精确去重超过汇总预算")
             values.append(value)
         result.append(
-            {"key": [wire(value) for value in label], "objectCount": len(group), "values": values}
+            {
+                "key": [wire(value) for value in label],
+                "objectCount": len(group),
+                "values": values,
+                **(evidence(read, obj, group, sample_size) if sample_size else {}),
+            }
         )
     read.derived.finish_selection()
     return {
         "groupBy": [
-            {"property": field, "valueType": properties[field]["base"]} for field in group_by
+            {"property": column.label, "valueType": column.data_type["base"]} for column in group_by
         ],
         "metrics": [metric.specification() for metric in metrics],
         "groups": result,

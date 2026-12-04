@@ -205,9 +205,9 @@ class ObjectReader:
         filter_links: dict[str, dict[str, Any]] = {}
         if self.interface is None:
             filter_objects, filter_links = filter_dependencies(self, query_type, query_filter)
-            if self.knowledge:
-                self.knowledge.bind(filter_objects)
             objects.update(filter_objects)
+            if self.knowledge:
+                self.knowledge.bind(objects if relation_paths else filter_objects)
             links.update(filter_links)
         for target in function_fields or {}:
             objects[target] = self.object_type(target)

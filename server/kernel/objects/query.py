@@ -14,6 +14,7 @@ from server.kernel.storage.normalization import fingerprint
 from server.kernel.storage.profile_store import current_documents
 
 from .aggregation import aggregated_view
+from .aggregation_groups import grouping_paths
 from .find import find_in_view
 from .interface_query import InterfaceSourceReader, plan_interface_read, search_interface
 from .object_reader import ObjectReader
@@ -125,7 +126,12 @@ class QueryService(AssetService):
             db: sqlite3.Connection, principal: Principal
         ) -> tuple[ObjectReader, dict[str, Any]]:
             read = self._reader(
-                db, principal, name, query_filter=query.get("filter"), known_at=known_at
+                db,
+                principal,
+                name,
+                query_filter=query.get("filter"),
+                known_at=known_at,
+                relation_paths=grouping_paths(name, query),
             )
             return read, aggregated_view(read, name, query)
 

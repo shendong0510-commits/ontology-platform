@@ -24,8 +24,7 @@ class MetricRequest(StrictModel):
     property: PropertyName | None = None
 
 
-class AggregateOptions(StrictModel):
-    groupBy: list[PropertyName] = Field(default_factory=list, max_length=MAX_AGGREGATION_FIELDS)
+class MetricOptions(StrictModel):
     metrics: list[MetricRequest] = Field(min_length=1, max_length=MAX_AGGREGATION_METRICS)
     groupLimit: int = Field(
         default=MAX_AGGREGATION_GROUPS,
@@ -35,7 +34,24 @@ class AggregateOptions(StrictModel):
     )
 
 
-class AggregateQuery(AggregateOptions):
+class AggregateOptions(MetricOptions):
+    groupBy: list[PropertyName] = Field(default_factory=list, max_length=MAX_AGGREGATION_FIELDS)
+
+
+class RelatedGroup(StrictModel):
+    via: list[PropertyName] = Field(min_length=1, max_length=2)
+    property: PropertyName
+
+
+class EvidenceOptions(StrictModel):
+    sample: int = Field(default=0, ge=0, le=20)
+
+
+class AggregateQuery(MetricOptions):
+    groupBy: list[PropertyName | RelatedGroup] = Field(
+        default_factory=list, max_length=MAX_AGGREGATION_FIELDS
+    )
+    evidence: EvidenceOptions | None = None
     filter: dict[str, Any] | None = None
 
 
@@ -50,7 +66,7 @@ class AggregateInput(StrictModel):
 
 
 class AggregateField(StrictModel):
-    property: PropertyName
+    property: str = Field(min_length=1, max_length=302)
     valueType: AggregateValueType
 
 
@@ -60,7 +76,18 @@ class AggregateMetric(MetricRequest):
     rounding: Literal["halfEven"] | None = None
 
 
+class SampleSource(StrictModel):
+    primaryKey: str | int
+    system: str
+    recordId: str
+    occurredAt: str | None = None
+    ingestedAt: str | None = None
+
+
 class AggregateGroup(StrictModel):
+    sample: list[str | int] | None = None
+    sampleComplete: bool | None = None
+    sampleSources: list[SampleSource] | None = None
     key: list[str | int | float | bool]
     objectCount: int
     values: list[str | int | float | None]

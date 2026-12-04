@@ -2,9 +2,9 @@
 
 from server.kernel import AuthContext
 from server.kernel.objects.object_edits import ObjectEditService
-from tests.fixtures.bindings import consumer_scope, typed_catalog
-from tests.fixtures.catalog import load_assets
-from tests.fixtures.definitions import draft
+from tests.fixtures.bindings import consumer_scope, foreign_map, library_bindings, typed_catalog
+from tests.fixtures.catalog import library_catalog, load_assets
+from tests.fixtures.definitions import draft, link_doc
 from tests.fixtures.http_host import error, success
 from tests.rest.binding.test_binding_workflows import consume
 from tests.rest.objects.test_object_property_edits import patch
@@ -149,3 +149,94 @@ def test_aggregate_uses_full_effective_selected_set(live):
     )
     assert counted["groups"] == [{"key": [], "objectCount": 1, "values": [1]}]
     assert "bindingVersions" not in counted["readContext"]
+
+
+def test_two_hop_grouping_uses_visible_targets_and_same_snapshot_evidence(live):
+    profile = live.archive()
+    docs, bindings = library_bindings()
+    books = next(d for d in docs if d["apiName"] == "BookItem")
+    loans = next(d for d in docs if d["apiName"] == "LoanRecord")
+    next(p for p in books["properties"] if p["apiName"] == "updatedAt")["semanticRole"] = (
+        "knowledgeTime"
+    )
+    next(p for p in loans["properties"] if p["apiName"] == "code")["semanticRole"] = (
+        "sourceRecordId"
+    )
+    docs.append(link_doc("HomeBranch", "BookItem", "LibraryBranch", "home", "holdings"))
+    bindings.append(foreign_map("HomeBranch", "BookItem", "code"))
+    catalog = library_catalog()
+    tables = {t["assetId"]: t for t in catalog["tables"]}
+    for book in tables["books"]["rows"]:
+        book["code"] = "BR-A"
+    tables["books"]["rows"][1]["updated_at"] = "2026-10-21T03:28:00Z"
+    for loan in tables["loan_records"]["rows"]:
+        loan["code"] = "登记-" + loan["id"]
+    load_assets(live.manager.open(profile.name), catalog)
+    limited = consumer_scope(docs)
+    limited["linkTypes"].remove("HomeBranch")
+    profile.publish(draft([*docs, *bindings, limited]))
+    path = "/objects/LoanRecord/aggregate"
+    query = {
+        "groupBy": [{"via": ["book", "home"], "property": "name"}],
+        "metrics": [{"op": "sum", "property": "pagesRead"}],
+        "evidence": {"sample": 1},
+    }
+    before = success(profile.req("POST", path, json={**query, "knownAt": "2026-10-21T03:27:00Z"}))
+    assert before["excludedNullCount"] == 1 and before["groups"][0]["values"] == ["100"]
+    assert before["groups"][0]["sampleComplete"]
+    after = success(profile.req("POST", path, json={**query, "knownAt": "2026-10-21T03:28:00Z"}))
+    assert after["groupBy"] == [{"property": "book.home.name", "valueType": "string"}]
+    assert after["matchedCount"] == 2 and after["excludedNullCount"] == 0
+    assert after["groups"] == [
+        {
+            "key": ["分馆甲"],
+            "objectCount": 2,
+            "values": ["300"],
+            "sample": ["LN-100"],
+            "sampleComplete": False,
+            "sampleSources": [
+                {"primaryKey": "LN-100", "system": "LoanRecord", "recordId": "登记-LN-100"}
+            ],
+        }
+    ]
+    token = success(
+        profile.req(
+            "POST",
+            "/tokens",
+            json={"role": "consumer", "scopeRid": limited["rid"], "operations": ["instances:read"]},
+        ),
+        201,
+    )
+    # The previous query shape needs a directory of members and one filtered total per member.
+    branches = success(profile.req("POST", "/objects/LibraryBranch/search", json={}))["items"]
+    totals = []
+    for branch in branches:
+        leaf = {"property": "id", "op": "eq", "value": branch["primaryKey"]}
+        for side in ("home", "book"):
+            leaf = {"related": {"side": side, "quantifier": "any", "filter": leaf}}
+        result = success(
+            profile.req(
+                "POST",
+                path,
+                json={
+                    "knownAt": "2026-10-21T03:28:00Z",
+                    "filter": leaf,
+                    "metrics": query["metrics"],
+                },
+            )
+        )
+        totals.append(result["groups"][0]["values"][0])
+    assert len(branches) == 2 and [v for v in totals if v is not None] == ["300"]
+    error(consume(profile, token, "POST", path, json=query), 404, "RESOURCE_NOT_FOUND")
+    error(
+        profile.req(
+            "POST",
+            "/objects/BookItem/aggregate",
+            json={
+                "metrics": [{"op": "count"}],
+                "groupBy": [{"via": ["loans"], "property": "name"}],
+            },
+        ),
+        422,
+        "QUERY_OPERATOR_TYPE",
+    )

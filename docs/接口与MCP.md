@@ -166,3 +166,15 @@ REST 返回 HTTP 状态和 `error.code`。MCP 的协议错误位于 JSON-RPC `er
 平台通过 stdin 向 Node 工作进程发送一条 JSON，通过 stdout 读取一条成功或失败答复。进程只返回本轮模型、凭证和续问所需的状态。平台会核对发布版本、消费范围以及引用，再向浏览器返回答复。[协议 Schema](agent-worker-protocol.schema.json)
 
 运行 `python -B scripts/export_worker_schema.py` 更新协议。将同一份 JSON 同步到配套 Agent 的 `test/fixtures/agent-worker-protocol.schema.json`。跨仓库测试在独立档案上启动真实 HTTP 和 MCP 服务，仅模型使用本地脚本。将 `ONTOLOGY_AGENT_ENTRY` 设为已安装依赖的 Agent 的 `src/web-turn.ts`，再用 `ONTOLOGY_REQUIRE_AGENT_E2E=1` 运行 `tests/rest/access/test_agent_worker_e2e.py`。
+
+## 按关联属性分组与聚合凭证
+
+REST `POST /api/v1/profiles/{profileId}/objects/{type}/aggregate` 的请求体和消费 MCP `aggregate_objects.query` 都支持如下结构。REST 的截止时点 `knownAt` 与 `groupBy` 同层，MCP 放在 `objectType` 旁。
+
+```json
+{"groupBy":[{"via":["book","home"],"property":"name"}],"metrics":[{"op":"sum","property":"pagesRead"}],"evidence":{"sample":3}}
+```
+
+普通字符串仍按本类型属性分组。路径使用一至两个关系访问名，每跳基数为 ONE，末端属性须为标量。每跳按 `knownAt` 检查目标对象，缺失或空键计入 `excludedNullCount`。未授权的路径或目标字段返回 `RESOURCE_NOT_FOUND`，多值关系或数组字段返回 `QUERY_OPERATOR_TYPE`，路径长度与样本数量越界返回 `SCHEMA_INVALID`。
+
+输出 `groupBy[].property` 包含完整路径，例如 `book.home.name`。样本数量可为 0 到 20，默认 0。正值时各组多返回 `sample`（有序的成员主键）、`sampleComplete` 和 `sampleSources`。每条样本来源含 `primaryKey`、`system`、`recordId`，有权读取且有值时带 `occurredAt` 和 `ingestedAt`。记录号取可见的凭证语义角色，缺省使用成员主键。聚合与样本共用响应的 `readContext`。
