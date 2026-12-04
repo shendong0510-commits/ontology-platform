@@ -132,3 +132,9 @@ REST 返回 HTTP 状态和 `error.code`。MCP 的协议错误位于 JSON-RPC `er
 | `CURSOR_INVALID` | 核对客户端身份和分页参数，翻页时沿用原查询。 |
 | `CURSOR_STALE`、`TOOL_DEFINITION_STALE` | 重新发现工具，从第一页开始读取。 |
 | `ACTION_PREVIEW_STALE`、`ACTION_CRITERIA_CHANGED` | 按当前数据重新预览。执行中断时先查询请求状态，再用原幂等键重试。 |
+
+## 问答工作进程协议
+
+平台通过 stdin 向 Node 工作进程发送一条 JSON，通过 stdout 读取一条成功或失败答复。进程只返回本轮模型、凭证和续问所需的状态。平台会核对发布版本、消费范围以及引用，再向浏览器返回答复。[协议 Schema](agent-worker-protocol.schema.json)
+
+运行 `python -B scripts/export_worker_schema.py` 更新协议。将同一份 JSON 同步到配套 Agent 的 `test/fixtures/agent-worker-protocol.schema.json`。跨仓库测试在独立档案上启动真实 HTTP 和 MCP 服务，仅模型使用本地脚本。将 `ONTOLOGY_AGENT_ENTRY` 设为已安装依赖的 Agent 的 `src/web-turn.ts`，再用 `ONTOLOGY_REQUIRE_AGENT_E2E=1` 运行 `tests/rest/access/test_agent_worker_e2e.py`。

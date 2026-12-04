@@ -19,6 +19,7 @@ from .contracts import ChatReply
 from .model_settings import select_model
 from .receipts import archive_receipt, check_citations
 from .worker import run_worker
+from .worker_protocol import WorkerRequest
 
 SESSION_TTL = 3600
 MAX_SESSIONS = 128
@@ -141,13 +142,14 @@ class Conversations:
         try:
             as_of = explicit_time or session.as_of
             zone = data.get("timeZone", session.zone)
-            payload = {
-                "question": data["question"],
-                "asOf": as_of,
-                "timeZone": zone,
-                "memory": session.memory if as_of == session.as_of else None,
+            request = WorkerRequest(
+                question=data["question"],
+                asOf=as_of,
+                timeZone=zone,
+                memory=session.memory if as_of == session.as_of else None,
                 **({"reasoningEffort": effort} if effort is not None else {}),
-            }
+            )
+            payload = request.model_dump(exclude_unset=True)
             # 子进程会通过 MCP 回到同一档案。等待它时持有写事务会阻塞它自己的查询。
             with consumer_access(service, ctx, access) as (token, fingerprint):
                 result = await run_worker(

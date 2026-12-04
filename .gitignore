@@ -30,3 +30,6 @@ __pycache__/
 *.log
 Thumbs.db
 .DS_Store
+
+# Companion checkout used by the worker integration job.
+/ontology-agent/

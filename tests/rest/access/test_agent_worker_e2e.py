@@ -1,0 +1,127 @@
+"""Exercise the actual Node worker against the platform's scoped HTTP/MCP endpoints."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+from datetime import UTC, datetime
+from uuid import uuid4
+
+import pytest
+
+from server.agent.worker import agent_entry
+from server.agent.worker_protocol import protocol_schema
+from server.kernel import AuthContext, OntologyService
+from server.local.runtime import load_manager
+from tests.fixtures.http_host import ROOT, LiveServer, error, success
+
+FIXTURES = ROOT / "tests/fixtures/agent_faux"
+SCHEMA = ROOT / "docs/agent-worker-protocol.schema.json"
+
+
+def test_exported_schema_matches_worker_models():
+    published = json.loads(SCHEMA.read_text("utf-8"))
+    assert published == protocol_schema()
+    companion = (
+        agent_entry().resolve().parents[1] / "test/fixtures/agent-worker-protocol.schema.json"
+    )
+    if companion.is_file():
+        assert json.loads(companion.read_text("utf-8")) == published
+
+
+@pytest.mark.parametrize("drop_fingerprint", [False, True], ids=["verified", "missing-scope"])
+def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
+    entry = agent_entry().resolve()
+    node = shutil.which("node")
+    if not node or not entry.is_file():
+        if os.getenv("ONTOLOGY_REQUIRE_AGENT_E2E") == "1":
+            pytest.fail("Node and ONTOLOGY_AGENT_ENTRY are required for this CI job")
+        pytest.skip("install the companion ontology-agent to run this cross-repository test")
+
+    monkeypatch.setenv("ONTOLOGY_AGENT_ENTRY", str(entry))
+    model = "fake/" + str(FIXTURES / "receipt.mjs")
+    monkeypatch.setenv("ONTOLOGY_AGENT_MODEL", model)
+    monkeypatch.setenv("ONTOLOGY_AGENT_RUNS_DIR", str(tmp_path / "receipts"))
+    monkeypatch.delenv("ONTOLOGY_AGENT_SCOPE", raising=False)
+    if drop_fingerprint:
+        # Corrupt the real worker's JSON at the process boundary. All reads and model
+        # steps still run normally, so a 502 here specifically exercises the wire contract.
+        wrapper = tmp_path / "omit-scope.mjs"
+        wrapper.write_text(
+            'import { spawnSync } from "node:child_process";\n'
+            'import { readFileSync } from "node:fs";\n'
+            f"const result = spawnSync(process.execPath, [{json.dumps(str(entry))}], "
+            '{ input: readFileSync(0), encoding: "utf8" });\n'
+            "if (result.status !== 0) process.exit(1);\n"
+            "const output = JSON.parse(result.stdout);\n"
+            "delete output.scopeFingerprint;\nprocess.stdout.write(JSON.stringify(output));\n",
+            encoding="utf-8",
+        )
+        monkeypatch.setenv("ONTOLOGY_AGENT_ENTRY", str(wrapper))
+
+    profile = "worker-contract"
+    workspace = tmp_path / "workspace"
+    subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            str(ROOT / "examples/inbound-logistics/setup.py"),
+            str(workspace),
+            "--profile",
+            profile,
+        ],
+        check=True,
+        capture_output=True,
+    )
+    manager = load_manager(workspace / "profiles")
+    service = OntologyService(manager.open(profile))
+    operator = service.open_local_session("contract-test")["operator"]
+    clock = tmp_path / "clock.txt"
+    clock.write_text(datetime.now(UTC).isoformat(), encoding="utf-8")
+    host = LiveServer(manager.root, clock, tmp_path / "http.log", 0, manager, operator.secret)
+    try:
+        host.start()
+        response = host.req(
+            "POST",
+            f"/api/v1/profiles/{profile}/agent/chat",
+            token=operator.secret,
+            headers={"Idempotency-Key": str(uuid4())},
+            json={
+                "question": "第一笔签收记录实收多少？",
+                "asOf": "2026-12-02T11:00:00+08:00",
+                "timeZone": "Asia/Shanghai",
+            },
+            timeout=45,
+        )
+        if drop_fingerprint:
+            error(response, 502, "AGENT_BAD_RESPONSE")
+            assert not list((tmp_path / "receipts").glob("web-*.json"))
+            return
+        reply = success(response)
+        assert reply["outcome"] == "verified"
+        assert "55" in reply["message"]
+        archived = json.loads(
+            (tmp_path / "receipts" / f"web-{reply['receiptId']}.json").read_text("utf-8")
+        )
+        assert (
+            archived["readContext"]["ontologyVersion"]
+            == response.json()["readContext"]["ontologyVersion"]
+            == 1
+        )
+        assert archived["readContext"]["profileId"] == profile
+        assert archived["reply"] == reply
+        reads = {read["id"]: read for read in archived["reads"]}
+        assert len(reply["evidence"]) == 1
+        for item in reply["evidence"]:
+            call, row = item["ref"].split("/")
+            assert reads[call]["tool"] == "search_objects"
+            assert reads[call]["requestId"] == item["requestId"]
+            assert 0 <= int(row) < reads[call]["total"] == 1
+            assert item["object"]["primaryKey"] == "RC-L-001"
+            assert [(src["system"], src["recordId"]) for src in item["sources"]] == [
+                ("WMS", "DEMO-RECEIPT-001")
+            ]
+    finally:
+        host.stop()
+        service.close_local_session(AuthContext(operator.secret))

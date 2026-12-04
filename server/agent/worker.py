@@ -9,9 +9,12 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any
 
+from pydantic import ValidationError
+
 from server.kernel import DomainError
 
 from .model_settings import Selection
+from .worker_protocol import WORKER_OUTPUT, WorkerResult
 
 TURN_TIMEOUT = 180
 
@@ -83,17 +86,15 @@ async def run_worker(
     if process.returncode != 0:
         raise DomainError("AGENT_UNAVAILABLE", "Pi Agent 进程未完成本轮查询", 503)
     try:
-        value = json.loads(output)
-    except (UnicodeError, ValueError) as exc:
+        result = WORKER_OUTPUT.validate_json(output)
+    except ValidationError as exc:
         raise DomainError("AGENT_BAD_RESPONSE", "Pi Agent 返回的答复格式无效", 502) from exc
-    if not isinstance(value, dict):
-        raise DomainError("AGENT_BAD_RESPONSE", "Pi Agent 返回的答复格式无效", 502)
-    if value.get("error") == "TIME_ZONE_INVALID":
+    if isinstance(result, WorkerResult):
+        return result.model_dump(exclude_unset=True)
+    if result.error == "TIME_ZONE_INVALID":
         raise DomainError("SCHEMA_INVALID", "timeZone 需要有效的 IANA 时区", 422)
-    if value.get("error") == "AGENT_BAD_RESPONSE":
+    if result.error == "AGENT_BAD_RESPONSE":
         raise DomainError("AGENT_BAD_RESPONSE", "Agent 无法把核验结果转换为答复", 502)
-    if value.get("error") == "AGENT_MODEL_FAILED":
+    if result.error == "AGENT_MODEL_FAILED":
         raise DomainError("AGENT_MODEL_FAILED", "所选模型调用失败，请检查服务状态后重试", 502)
-    if value.get("error"):
-        raise DomainError("AGENT_UNAVAILABLE", "模型或本体查询服务暂不可用", 503)
-    return value
+    raise DomainError("AGENT_UNAVAILABLE", "模型或本体查询服务暂不可用", 503)

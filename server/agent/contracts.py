@@ -72,9 +72,7 @@ class EffectiveModel(StrictModel):
     reasoningEffort: ReasoningEffort | None = None
 
 
-class ChatReply(StrictModel):
-    conversationId: str
-    receiptId: str
+class ChatContent(StrictModel):
     outcome: Literal["verified", "clarification", "unverified", "conversation"]
     asOf: str
     timeZone: str
@@ -82,4 +80,9 @@ class ChatReply(StrictModel):
     evidence: list[ChatEvidence]
     candidates: list[ChatCandidate] | None = None
     steps: list[ChatStep] | None = None
+
+
+class ChatReply(ChatContent):
+    conversationId: str
+    receiptId: str
     effectiveModel: EffectiveModel
