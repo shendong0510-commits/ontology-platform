@@ -59,8 +59,12 @@ export interface PropertyShape {
   valueLabels?: Record<string, string> | null;
   derived?: DerivedConfig | null;
 }
+/** 属性在业务上承担的角色。问答按角色找来源、记录号和时间字段，不按字段名猜。 */
+export type SemanticRole = 'sourceSystem' | 'sourceRecordId' | 'occurredAt' | 'knowledgeTime' | 'plannedAt';
 export interface Property extends Common, PropertyShape {
   kind: 'property';
+  /** 未指定时省略，不写 null。 */
+  semanticRole?: SemanticRole;
 }
 export interface InterfaceProperty extends PropertyShape {
   rid?: never;
@@ -124,6 +128,15 @@ export function objectProperties(resource?: Resource): Property[] {
   return resource?.kind === 'objectType'
     ? (resource.properties ?? []).filter((prop): prop is Property => !!prop.rid)
     : [];
+}
+/**
+ * 校验结果用 `/properties/<序号>/…` 指提交版本里的第几个属性。
+ * 按这份文档的属性顺序换成属性 RID，之后再调序也能找回原来那一行。
+ */
+export function propertyPath(path: string, resource?: Resource) {
+  const match = /^\/properties\/(\d+)(\/.*)?$/.exec(path);
+  const rid = match && resource?.kind === 'objectType' ? resource.properties?.[Number(match[1])]?.rid : undefined;
+  return match && rid ? `/properties/${rid}${match[2] ?? ''}` : path;
 }
 export interface SharedProperty extends Resource {
   kind: 'sharedPropertyType';

@@ -1,6 +1,6 @@
 import { route } from './router';
 import { setPreference } from './storage';
-import type { Binding, ChangeSet, Operation, Resource } from '@/lib/model/types';
+import { propertyPath, type Binding, type ChangeSet, type Operation, type Resource } from '@/lib/model/types';
 
 const editors = new Set([
   'binding',
@@ -17,6 +17,12 @@ const editors = new Set([
 
 export const operationRid = (op: Operation) => op.objectTypeRid ?? op.targetRid ?? op.value?.rid ?? '';
 
+// 从检查结果定位时带过去的服务端原话，按改动单、定义和字段记下，编辑器打开后读取。
+const notes = new Map<string, string>();
+const noteKey = (cs: string, rid: string, field: string) => [cs, rid, field.replace(/^\//, '')].join(' ');
+export const findingNote = (cs: string | null, rid: string, field: string | null) =>
+  cs && field ? notes.get(noteKey(cs, rid, field)) : undefined;
+
 export function hasEditor(cs: ChangeSet, rid: string, doc?: { kind: string }) {
   return (
     !!doc && editors.has(doc.kind) && !cs.operations.some(op => operationRid(op) === rid && op.op === 'deleteResource')
@@ -29,8 +35,9 @@ export function editHref({
   cs,
   rid,
   doc,
-  path,
+  path: findingPath,
   published,
+  message,
 }: {
   profile: string;
   cs: ChangeSet;
@@ -38,8 +45,13 @@ export function editHref({
   doc?: Resource;
   path?: string;
   published?: Resource;
+  /** 检查结果的原话，编辑器在对应字段旁显示。 */
+  message?: string;
 }) {
   setPreference(`draft.${profile}`, cs.id);
+  // 属性按序号报的问题换成属性 RID，编辑器里调过顺序也能找到那一行。`doc` 应是被检查的那一版。
+  const path = findingPath && propertyPath(findingPath, doc);
+  if (path && message) notes.set(noteKey(cs.id, rid, path), message);
   if (doc?.kind === 'binding')
     return route(profile, 'bindings', {
       target: (doc as unknown as Binding).target,

@@ -8,6 +8,8 @@ import { newProperty } from '@/lib/model/model';
 import { SharedPropertyPicker } from './SharedProperties';
 import { propertyBases, sharedProperties } from '@/lib/model/sharedPropertyModel';
 import { propertyFrom } from './tableToType';
+import { roleProblems } from '@/lib/model/semanticRoles';
+import { SemanticRolePicker } from './SemanticRolePicker';
 import { objectProperties, type Property, type Resource } from '@/lib/model/types';
 import { copy, propertyRowText as text } from '@/lib/text/uiText';
 import { ValueVersionPicker } from './ValueTypes';
@@ -19,6 +21,7 @@ export function PropertyRows({
   others,
   errors,
   issue,
+  located,
   isKnown,
   onChange,
   source,
@@ -28,6 +31,8 @@ export function PropertyRows({
   others: Resource[];
   errors: Record<string, string>;
   issue?: string;
+  /** 从检查结果定位过来的字段（`properties/<属性RID>/…`）和服务端原话。 */
+  located?: { field: string; message?: string };
   isKnown: (rid: string) => boolean;
   onChange: (patch: Partial<Resource>) => void;
   source?: {
@@ -88,6 +93,7 @@ export function PropertyRows({
           committed={committed}
           others={others}
           errors={errors}
+          located={located}
           onChange={after => replace(prop, after)}
           onRemove={() => remove(prop)}
           canRemove={properties.length > 1}
@@ -143,6 +149,7 @@ function PropertyRow({
   committed,
   others,
   errors,
+  located,
   onChange,
   onRemove,
   onKey,
@@ -157,6 +164,7 @@ function PropertyRow({
   committed?: Resource;
   others: Resource[];
   errors: Record<string, string>;
+  located?: { field: string; message?: string };
   onChange: (value: Property) => void;
   onRemove: () => void;
   onKey: () => void;
@@ -165,15 +173,26 @@ function PropertyRow({
   canRemove: boolean;
   source?: { columns: AssetColumn[]; column: string; missing: boolean; onMap: (column: string) => void };
 }) {
-  const [opened, setOpened] = useState(false);
   const prefix = `properties/${prop.rid}/`;
+  const siblings = objectProperties(resource);
+  const moreFields = ['sharedPropertyType', 'valueType', 'derived', 'visibility', 'description', 'semanticRole'];
+  // 定位到“更多”里的字段，或已选的语义角色因改类型等不再成立时，自动展开；之后仍可收起。
+  const locatedHere = moreFields.some(
+    key => located?.field === prefix + key || !!located?.field.startsWith(prefix + key + '/'),
+  );
+  const roleBroken = !!prop.semanticRole && roleProblems(prop.semanticRole, prop, siblings).length > 0;
+  const wanted = locatedHere || roleBroken;
+  const [opened, setOpened] = useState(wanted);
+  const [wasWanted, setWasWanted] = useState(wanted);
+  if (wanted !== wasWanted) {
+    setWasWanted(wanted);
+    if (wanted) setOpened(true);
+  }
   const prior = objectProperties(committed).find(item => item.rid === prop.rid);
   const contractLocked = !!prior && (committed?.status === 'active' || prior.status === 'active');
   const inherits = prop.sharedPropertyType !== null;
   const sharedSource = sharedProperties(others).find(source => source.apiName === prop.sharedPropertyType);
-  const hidden = ['sharedPropertyType', 'valueType', 'derived', 'visibility', 'description'].some(
-    key => errors[prefix + key],
-  );
+  const hidden = moreFields.some(key => errors[prefix + key]);
   const more = opened || hidden;
   const issue = errors[prefix + 'displayName'] ?? errors[prefix + 'apiName'];
   const isKey = prop.apiName === resource.primaryKey,
@@ -309,7 +328,7 @@ function PropertyRow({
             <SharedPropertyPicker
               property={prop}
               resources={others}
-              siblings={objectProperties(resource)}
+              siblings={siblings}
               selectId={prop.rid + '-shared-source'}
               field={prefix + 'sharedPropertyType'}
               contractLocked={contractLocked}
@@ -319,6 +338,16 @@ function PropertyRow({
               showSourceLink={false}
             />
           </div>
+          <SemanticRolePicker
+            prop={prop}
+            siblings={siblings}
+            field={prefix + 'semanticRole'}
+            issue={
+              errors[prefix + 'semanticRole'] ??
+              (located?.field === prefix + 'semanticRole' ? located.message : undefined)
+            }
+            onChange={onChange}
+          />
           <ValueVersionPicker
             reference={prop.valueType}
             dataType={prop.dataType}

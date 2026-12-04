@@ -3,7 +3,16 @@ import { resourceLabel } from '@/lib/text/displayLabels';
 import { fieldLabel } from '@/lib/text/fieldLabel';
 import { Button, Checkbox } from '@blueprintjs/core';
 import { useWorkspace } from '@/lib/state/context';
-import { objectProperties, type Difference, type Finding, type Resource, type Rule } from '@/lib/model/types';
+import {
+  objectProperties,
+  propertyPath,
+  type Difference,
+  type Finding,
+  type Resource,
+  type Rule,
+} from '@/lib/model/types';
+import { isSemanticRole } from '@/lib/model/semanticRoles';
+import { semanticRoleText } from '@/lib/text/semanticRoleText';
 import { copy, reviewText } from '@/lib/text/uiText';
 
 export function LedgerGroup({
@@ -121,7 +130,7 @@ export function LedgerGroup({
 }
 
 function compactPath(path: string, resource?: Resource) {
-  let result = path;
+  let result = propertyPath(path, resource);
   for (const prop of objectProperties(resource)) result = result.replace(prop.rid, prop.apiName);
   return result;
 }
@@ -145,6 +154,8 @@ function Value({ value, path, resource }: { value: unknown; path?: string; resou
     },
   };
   const lines = path ? readableKinetic(path, value, labels) : undefined;
+  if (path?.endsWith('/semanticRole') && typeof value === 'string' && isSemanticRole(value))
+    return <span className="diff-value">{`${semanticRoleText.roles[value]} · ${value}`}</span>;
   if (lines)
     return (
       <ul className="diff-lines">

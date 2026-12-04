@@ -191,7 +191,7 @@ export function SaveDialog({
       navigate(route(profile, 'reviews', { id: draft.id }));
     }, text.failed);
   const undo = (rid: string) => run(() => discardChange(rid), text.failed);
-  const edit = (rid: string, path?: string) => {
+  const edit = (rid: string, path?: string, message?: string) => {
     onClose();
     navigate(
       editHref({
@@ -200,6 +200,7 @@ export function SaveDialog({
         rid,
         doc: documentOf(rid),
         path,
+        message,
         published: resources?.find(doc => doc.rid === rid),
       }),
     );
@@ -311,7 +312,7 @@ export function SaveDialog({
             {item.suggestedFix && <small>{item.suggestedFix}</small>}
           </div>
           {item.resourceRid && hasEditor(draft, item.resourceRid, documentOf(item.resourceRid)) && (
-            <Button small variant="minimal" onClick={() => edit(item.resourceRid!, item.path)}>
+            <Button small variant="minimal" onClick={() => edit(item.resourceRid!, item.path, item.message)}>
               {text.locate}
             </Button>
           )}

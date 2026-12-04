@@ -46,6 +46,7 @@ import type {
   Report,
   Resource,
 } from '@/lib/model/types';
+import { propertyPath } from '@/lib/model/types';
 import {
   candidateExportText,
   cleanupText,
@@ -590,7 +591,7 @@ function ReviewDetail({ id, proposalId }: { id: string; proposalId: string | nul
     }
   };
   const base = { base_version: cs.base_version };
-  const editTarget = (rid = resourceRid, path?: string) =>
+  const editTarget = (rid = resourceRid, path?: string, message?: string) =>
     navigate(
       editHref({
         profile,
@@ -598,6 +599,7 @@ function ReviewDetail({ id, proposalId }: { id: string; proposalId: string | nul
         rid,
         doc: documentFor(rid) as Resource | undefined,
         path,
+        message,
         published: resources?.find(item => item.rid === rid),
       }),
     );
@@ -608,9 +610,10 @@ function ReviewDetail({ id, proposalId }: { id: string; proposalId: string | nul
       [operationRid(op), op.targetRid, op.value?.rid].includes(finding.resourceRid ?? ''),
     );
     const rid = target ? operationRid(target) : finding.resourceRid;
-    if (canEdit && canOpen(rid)) return { label: copy.c335, run: () => editTarget(rid, finding.path) };
+    if (canEdit && canOpen(rid)) return { label: copy.c335, run: () => editTarget(rid, finding.path, finding.message) };
     if (!target) return;
-    const field = visibleRows(rid).find(row => row.path === finding.path)?.path;
+    const path = propertyPath(finding.path, documentFor(rid) as Resource | undefined);
+    const field = visibleRows(rid).find(row => row.path === path)?.path;
     return {
       label: field ? copy.c335 : reviewText.openDifference,
       run: () => {

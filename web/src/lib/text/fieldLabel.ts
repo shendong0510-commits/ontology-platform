@@ -1,9 +1,9 @@
-import { isInterfaceDefinition, objectProperties, type Resource } from '@/lib/model/types';
+import { isInterfaceDefinition, objectProperties, propertyPath, type Resource } from '@/lib/model/types';
 import { fields, interfaceText, valueTypeText } from './uiText';
 
 /** 把字段路径说成人能看懂的名字，属性带上显示名。 */
 export function fieldLabel(path: string, resource?: Resource) {
-  const segments = path.split('/').filter(Boolean);
+  const segments = propertyPath(path, resource).split('/').filter(Boolean);
   const property = isInterfaceDefinition(resource)
     ? segments[0] === 'properties'
       ? resource.properties.find(prop => prop.apiName === segments[1])

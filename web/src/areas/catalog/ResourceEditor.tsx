@@ -39,6 +39,7 @@ import { resourceLabel } from '@/lib/text/displayLabels';
 import { propertyVisibilityLabel, propertyVisibilityOptions, propertyVisibilityText } from '@/lib/text/explorerText';
 import { validateResource } from '@/lib/model/model';
 import { navigate, route, updateParams, useDirty } from '@/lib/state/router';
+import { findingNote } from '@/lib/state/editTarget';
 import { isInterfaceDefinition, type Binding, type ChangeSet, type Resource } from '@/lib/model/types';
 import { propertyBases } from '@/lib/model/sharedPropertyModel';
 import { CodeLabelFields, ConstraintSummary, ValueConstraintFields, ValueVersionPicker } from './ValueTypes';
@@ -141,6 +142,10 @@ export function ResourceEditor({
   }
   Object.assign(errors, parsed?.errors);
   const root = useRef<HTMLDivElement>(null);
+  const locatedField = params.get('field')?.replace(/^\//, '');
+  const located = locatedField
+    ? { field: locatedField, message: findingNote(params.get('cs'), value.rid, locatedField) }
+    : undefined;
   const jump = (next: number) =>
     updateParams(params, { step: String(next), field: undefined }, profile, workspaceId, true);
   const pickTable = (asset: Asset) => {
@@ -490,6 +495,7 @@ export function ResourceEditor({
               others={others}
               errors={attempted ? errors : {}}
               issue={attempted ? (errors.primaryKey ?? errors.titleProperty) : undefined}
+              located={located}
               isKnown={rid => editing && !!initial.properties?.some(item => item.rid === rid)}
               onChange={patch}
               source={
