@@ -85,7 +85,7 @@ type ChatStep = { status?: number; error?: { code: string; message: string }; re
 async function mockChat(page: Page, models: (typeof flash)[], steps: ChatStep[] = []) {
   const bodies: Record<string, unknown>[] = [];
   const conversations = new Map<string, typeof flash>();
-  await page.route(agentPath + '/chat', async (route: Route) => {
+  await page.route(agentPath + '/chat/stream', async (route: Route) => {
     const body = route.request().postDataJSON();
     bodies.push(body);
     const requestId = 'req-chat-' + bodies.length;
@@ -94,9 +94,7 @@ async function mockChat(page: Page, models: (typeof flash)[], steps: ChatStep[] 
     const id = (body.conversationId as string) ?? 'conv-' + bodies.length;
     const used = models.find(model => model.ref === body.modelRef) ?? conversations.get(id) ?? models[0];
     conversations.set(id, used);
-    return route.fulfill({
-      json: envelope(
-        {
+    const reply = {
           conversationId: id,
           outcome: 'verified',
           asOf: '2026-12-02T14:00:00+08:00',
@@ -112,9 +110,10 @@ async function mockChat(page: Page, models: (typeof flash)[], steps: ChatStep[] 
           ],
           effectiveModel: { ref: used.ref, modelId: used.ref.slice(2), label: used.label, provider: used.provider, reasoningEffort: body.reasoningEffort },
           ...step?.reply,
-        },
-        requestId,
-      ),
+    };
+    return route.fulfill({
+      headers: { 'Content-Type': 'text/event-stream', 'X-Request-ID': requestId },
+      body: `event: reply\ndata: ${JSON.stringify(reply)}\n\n`,
     });
   });
   return bodies;
@@ -563,7 +562,7 @@ test('没有问答权限的身份：真实模型接口拒绝后，开场直接�
   // 测试档案没有已发布的消费范围。模型列表和问答用同一套权限，服务在列表这一步就拒绝。
   let chats = 0;
   page.on('request', request => {
-    if (request.url().endsWith('/agent/chat')) chats++;
+    if (request.url().endsWith('/agent/chat/stream')) chats++;
   });
   const models = page.waitForResponse(reply => reply.url().endsWith('/agent/models'));
   await page.goto('/p/workspace/assistant');

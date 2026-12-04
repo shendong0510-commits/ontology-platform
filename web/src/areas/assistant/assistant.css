@@ -297,14 +297,32 @@
   color: var(--text-muted);
   font-size: var(--font-table);
 }
+.answer-pending {
+  flex-direction: column;
+  align-items: stretch;
+}
+.pending-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
 .answer-pending .bp6-spinner {
   flex: none;
 }
 .pending-time {
   font-variant-numeric: tabular-nums;
 }
-.answer-pending small {
-  flex-basis: 100%;
+.answer-steps.is-live {
+  margin: 0 0 0 6px;
+  padding: 0 0 0 var(--space-2);
+  list-style: none;
+  border-left: var(--border-width) solid var(--border);
+}
+.answer-steps .steps-earlier {
+  color: var(--text-muted);
+}
+.answer-pending > .pending-hint {
   padding-left: calc(14px + var(--space-2));
   font-size: var(--font-xs);
 }

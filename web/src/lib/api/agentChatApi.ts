@@ -165,10 +165,8 @@ export function readReply(value: unknown): AgentReply {
     : undefined;
   const steps = Array.isArray(data.steps)
     ? data.steps.flatMap(value => {
-        const item = record(value);
-        return item && text(item.label)
-          ? [{ label: item.label, summary: optionalText(item.summary), failed: item.failed === true }]
-          : [];
+        const step = readStep(value);
+        return step ? [step] : [];
       })
     : undefined;
   const model = record(data.effectiveModel);
@@ -195,27 +193,102 @@ export function readReply(value: unknown): AgentReply {
   };
 }
 
-/** POST /api/v1/profiles/{profile}/agent/chat，沿用平台的同源请求和登录令牌。 */
-export async function sendAgentChat(
+function readStep(value: unknown): AgentStep | undefined {
+  const item = record(value);
+  return item && text(item.label) && item.label
+    ? { label: item.label, summary: optionalText(item.summary), failed: item.failed === true }
+    : undefined;
+}
+
+/** 把 text/event-stream 的一帧拆成事件名和 JSON 数据；注释行和空帧返回 undefined。 */
+function readFrame(frame: string): { event: string; data: unknown } | undefined {
+  let event = 'message';
+  const data: string[] = [];
+  for (const line of frame.split(/\r?\n/)) {
+    if (line.startsWith('event:')) event = line.slice(6).trim();
+    else if (line.startsWith('data:')) data.push(line.slice(5).replace(/^ /, ''));
+  }
+  if (!data.length) return undefined;
+  try {
+    return { event, data: JSON.parse(data.join('\n')) };
+  } catch {
+    throw new ApiError('AGENT_BAD_RESPONSE', agentText.badResponse, copy.c002);
+  }
+}
+
+/**
+ * POST /api/v1/profiles/{profile}/agent/chat/stream：每完成一次读取先回调一步进度，
+ * 最后一帧是完整答复或错误。建流前的鉴权、参数错误仍按普通 HTTP 错误返回。
+ */
+export async function streamAgentChat(
   profile: string,
   token: string,
   body: AgentChatRequest,
   signal: AbortSignal,
+  onProgress: (step: AgentStep) => void,
 ): Promise<AgentReplyEnvelope> {
+  let requestId: string = copy.c002;
   try {
-    const envelope = await request<unknown>(
-      prefix(profile) + '/agent/chat',
-      token,
-      'POST',
-      body,
+    const response = await fetch(prefix(profile) + '/agent/chat/stream', {
+      method: 'POST',
       signal,
-      crypto.randomUUID(),
-    );
-    return { reply: readReply(envelope.data), requestId: envelope.requestId };
+      cache: 'no-store',
+      headers: {
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        'Content-Type': 'application/json',
+        Accept: 'text/event-stream',
+        'Idempotency-Key': crypto.randomUUID(),
+      },
+      body: JSON.stringify(body),
+    });
+    requestId = response.headers.get('X-Request-ID') ?? requestId;
+    if (!response.ok) {
+      const result = await response.json();
+      throw new ApiError(
+        result.error?.code ?? 'HTTP_ERROR',
+        result.error?.message ?? copy.c383,
+        result.requestId ?? requestId,
+        response.status,
+        result.error?.details ?? [],
+      );
+    }
+    if (!response.body) throw new ApiError('AGENT_BAD_RESPONSE', agentText.badResponse, requestId);
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let buffer = '';
+    for (;;) {
+      const { value, done } = await reader.read();
+      buffer += decoder.decode(value, { stream: !done });
+      const frames = buffer.split(/\r?\n\r?\n/);
+      buffer = done ? '' : (frames.pop() ?? '');
+      for (const raw of frames) {
+        const frame = readFrame(raw);
+        if (!frame) continue;
+        if (frame.event === 'progress') {
+          const step = readStep(frame.data);
+          if (step) onProgress(step);
+        } else if (frame.event === 'reply') {
+          void reader.cancel();
+          return { reply: readReply(frame.data), requestId };
+        } else if (frame.event === 'error') {
+          void reader.cancel();
+          const failure = record(frame.data);
+          throw new ApiError(
+            text(failure?.code) ? failure.code : 'AGENT_UNAVAILABLE',
+            text(failure?.message) ? failure.message : agentText.unavailable.description,
+            requestId,
+            // 错误帧带上同一错误在普通接口里的 HTTP 状态时，页面按状态归类（无权限、登录过期等）。
+            Number.isInteger(failure?.status) ? (failure?.status as number) : 0,
+          );
+        }
+      }
+      if (done) break;
+    }
+    throw new ApiError('AGENT_BAD_RESPONSE', agentText.badResponse, requestId);
   } catch (error) {
     if (signal.aborted || error instanceof ApiError) throw error;
-    // 非 JSON 的网关错误页之类，统一按接口不可用处理。
-    throw new ApiError('AGENT_UNAVAILABLE', agentText.unavailable.description, copy.c002, 502);
+    // 网络中断、非 JSON 的网关错误页之类，统一按接口不可用处理。
+    throw new ApiError('AGENT_UNAVAILABLE', agentText.unavailable.description, requestId, 502);
   }
 }
 
@@ -229,6 +302,11 @@ export function failureKind(error: Pick<ApiError, 'code' | 'status'>): FailureKi
   if (error.status === 401) return 'expired';
   if ((modelErrors as readonly string[]).includes(error.code)) return 'model';
   if (error.status === 403) return 'permission';
-  if (error.code === 'NETWORK_ERROR' || [404, 405, 501, 502, 503, 504].includes(error.status)) return 'unavailable';
+  // 流式问答建流后才出错时没有 HTTP 状态，只能按错误码判断。
+  if (
+    ['NETWORK_ERROR', 'AGENT_UNAVAILABLE'].includes(error.code) ||
+    [404, 405, 501, 502, 503, 504].includes(error.status)
+  )
+    return 'unavailable';
   return 'failed';
 }

@@ -27,6 +27,9 @@ export const agentText = {
   pending: '正在查询平台记录…',
   pendingHint: '查询可能需要几十秒，可以先写下一问。',
   elapsed: (seconds: number) => `${seconds} 秒`,
+  pendingSteps: (n: number) => `正在查询，已完成 ${n} 步…`,
+  liveSteps: '已完成的查询步骤',
+  earlierSteps: (n: number) => `前面还有 ${n} 步`,
   outcome: {
     conversation: '对话',
     verified: '已核实',

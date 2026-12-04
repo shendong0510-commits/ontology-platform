@@ -1,7 +1,8 @@
 import { Button, Icon } from '@blueprintjs/core';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, useLoad } from '@/lib/api/api';
-import { failureKind, loadAgentExamples, sendAgentChat } from '@/lib/api/agentChatApi';
+import type { AgentStep } from '@/lib/api/agentChatApi';
+import { failureKind, loadAgentExamples, streamAgentChat } from '@/lib/api/agentChatApi';
 import { loadAgentModels } from '@/lib/api/agentModelApi';
 import { Heading } from '@/kit/components';
 import { useWorkspace } from '@/lib/state/context';
@@ -131,10 +132,21 @@ export function Assistant() {
         ...current,
         conversationId: conversation ?? current.conversationId,
         turns: current.turns.map(item =>
-          item.id === turn.id ? { ...item, ...patch, seconds: seconds(turn.startedAt) } : item,
+          item.id === turn.id ? { ...item, ...patch, progress: undefined, seconds: seconds(turn.startedAt) } : item,
         ),
       }));
-    sendAgentChat(
+    const advance = (step: AgentStep) => {
+      if (epoch !== generation.current || controller.signal.aborted) return;
+      setChat(current => ({
+        ...current,
+        turns: current.turns.map(item =>
+          item.id === turn.id && item.state === 'pending'
+            ? { ...item, progress: [...(item.progress ?? []), step] }
+            : item,
+        ),
+      }));
+    };
+    streamAgentChat(
       profile,
       token,
       {
@@ -146,6 +158,7 @@ export function Assistant() {
         ...(turn.reasoningEffort && { reasoningEffort: turn.reasoningEffort }),
       },
       controller.signal,
+      advance,
     )
       .then(({ reply, requestId }) => {
         if (epoch !== generation.current || controller.signal.aborted) return;
@@ -194,7 +207,9 @@ export function Assistant() {
     setChat(current => ({
       ...current,
       turns: current.turns.map(item =>
-        item.id === flight.turnId ? { ...item, state: 'stopped', restored, seconds: seconds(flight.startedAt) } : item,
+        item.id === flight.turnId
+          ? { ...item, state: 'stopped', restored, progress: undefined, seconds: seconds(flight.startedAt) }
+          : item,
       ),
     }));
     inputRef.current?.focus();

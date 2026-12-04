@@ -1,6 +1,6 @@
 import { Button, Icon, Spinner, type IconName } from '@blueprintjs/core';
 import { forwardRef, useEffect, useState } from 'react';
-import { failureKind, type AgentReply } from '@/lib/api/agentChatApi';
+import { failureKind, type AgentReply, type AgentStep } from '@/lib/api/agentChatApi';
 import { agentText as text } from '@/lib/text/agentText';
 import { errors } from '@/lib/text/uiText';
 import { evidenceFor, messageParts, showAt, zoneName } from './answerText';
@@ -36,7 +36,7 @@ export const TurnView = forwardRef<HTMLElement, TurnProps>(function TurnView(
       </div>
       <div className="turn-answer">
         {turn.state === 'pending' ? (
-          <Pending startedAt={turn.startedAt} />
+          <Pending startedAt={turn.startedAt} steps={turn.progress ?? []} />
         ) : turn.state === 'answered' && turn.reply ? (
           <Answer
             reply={turn.reply}
@@ -67,19 +67,38 @@ export const TurnView = forwardRef<HTMLElement, TurnProps>(function TurnView(
   );
 });
 
-function Pending({ startedAt }: { startedAt: number }) {
+/** 进行中只列最近几步，前面的折成一行计数，答完后完整过程在“查询过程”里。 */
+const recentSteps = 5;
+
+function Pending({ startedAt, steps }: { startedAt: number; steps: AgentStep[] }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     const timer = window.setInterval(() => setNow(Date.now()), 1000);
     return () => window.clearInterval(timer);
   }, []);
   const seconds = Math.max(0, Math.floor((now - startedAt) / 1000));
+  const hidden = Math.max(0, steps.length - recentSteps);
   return (
-    <div className="answer-pending" role="status">
-      <Spinner size={14} />
-      <span>{text.pending}</span>
-      <span className="pending-time">{text.elapsed(seconds)}</span>
-      {seconds >= 8 && <small>{text.pendingHint}</small>}
+    <div className="answer-pending">
+      <p className="pending-status" role="status">
+        <Spinner size={14} />
+        <span>{steps.length ? text.pendingSteps(steps.length) : text.pending}</span>
+        <span className="pending-time">{text.elapsed(seconds)}</span>
+      </p>
+      {steps.length > 0 && (
+        <ol className="answer-steps is-live" aria-label={text.liveSteps}>
+          {hidden > 0 && <li className="steps-earlier">{text.earlierSteps(hidden)}</li>}
+          {steps.slice(hidden).map((step, index) => (
+            <li key={hidden + index} className={step.failed ? 'is-failed' : undefined}>
+              <Icon icon={step.failed ? 'cross' : 'tick'} size={12} />
+              <span>{step.label}</span>
+              {step.summary && <small>{step.summary}</small>}
+              {step.failed && <small className="step-failed">{text.stepFailed}</small>}
+            </li>
+          ))}
+        </ol>
+      )}
+      {seconds >= 8 && <small className="pending-hint">{text.pendingHint}</small>}
     </div>
   );
 }

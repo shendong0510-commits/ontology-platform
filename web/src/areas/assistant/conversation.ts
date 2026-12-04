@@ -1,5 +1,5 @@
 import type { ApiError } from '@/lib/api/api';
-import type { AgentReply } from '@/lib/api/agentChatApi';
+import type { AgentReply, AgentStep } from '@/lib/api/agentChatApi';
 import { readEffort, type ReasoningEffort } from '@/lib/api/agentModelApi';
 
 export type TurnState = 'pending' | 'answered' | 'failed' | 'stopped';
@@ -19,6 +19,8 @@ export interface Turn {
   startedAt: number;
   seconds?: number;
   reply?: AgentReply;
+  /** 查询进行中已完成的读取步骤；有了答复就以答复里的 steps 为准。 */
+  progress?: AgentStep[];
   requestId?: string;
   error?: TurnError;
   /** 失败或停止时，问题是否放回了输入框。 */
@@ -50,7 +52,7 @@ export function readChat(profile: string, owner: string): Chat {
     if (!stored || !Array.isArray(stored.turns)) return emptyChat();
     // 离开页面时还在查询的那一问已经取消，按停止处理。
     const turns = stored.turns.map(turn =>
-      turn.state === 'pending' ? { ...turn, state: 'stopped' as const, restored: false } : turn,
+      turn.state === 'pending' ? { ...turn, state: 'stopped' as const, restored: false, progress: undefined } : turn,
     );
     const model = stored.model;
     return {

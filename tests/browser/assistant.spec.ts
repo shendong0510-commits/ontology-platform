@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import starterQuestions from '../../examples/inbound-logistics/agent-examples.json';
 
 // 各轮可以重复使用同一引用编号。样例故意让两轮的 c4/0 指向不同原始记录。
-const chatPath = '**/api/v1/profiles/workspace/agent/chat';
+const chatPath = '**/api/v1/profiles/workspace/agent/chat/stream';
 
 // Exercise conversations created before the model picker was deployed.
 test.beforeEach(async ({ page }) => {
@@ -32,7 +32,8 @@ async function mockChat(page: Page, steps: Step[]) {
       else if (step.abort) await route.abort('connectionrefused');
       else if (step.reply)
         await route.fulfill({
-          json: { data: step.reply, readContext: { profileId: 'workspace', ontologyVersion: 1 }, warnings: [], requestId },
+          headers: { 'Content-Type': 'text/event-stream', 'X-Request-ID': requestId },
+          body: `event: reply\ndata: ${JSON.stringify(step.reply)}\n\n`,
         });
       else await route.fulfill({ status: step.status ?? 500, json: { error: step.error, requestId } });
     } catch {
@@ -441,7 +442,7 @@ test('停止后保留问题，空档案的真实聊天接口拒绝越范围查�
 
   // 测试档案没有已发布的消费范围，服务应在启动模型调用前拒绝请求。
   await page.unrouteAll({ behavior: 'ignoreErrors' });
-  const response = page.waitForResponse(reply => reply.url().endsWith('/agent/chat'));
+  const response = page.waitForResponse(reply => reply.url().endsWith('/agent/chat/stream'));
   await page.getByRole('button', { name: '发送', exact: true }).click();
   const real = await response;
   expect(real.status()).toBe(403);
@@ -449,4 +450,44 @@ test('停止后保留问题，空档案的真实聊天接口拒绝越范围查�
   await expect(turn(page, 2).getByRole('alert')).toBeVisible();
   await expect(input(page)).toHaveValue(question1);
   await page.screenshot({ path: testInfo.outputPath('07-real-endpoint.png') });
+});
+
+test('查询中逐步列出已完成的读取，答完收进查询过程', async ({ page }, testInfo) => {
+  // route.fulfill 只能一次给完整个响应体，这里在页面里换掉 fetch，让进度帧先到、答复等测试放行再到。
+  await page.addInitScript(reply => {
+    const native = window.fetch.bind(window);
+    const hold = window as unknown as { releaseReply?: () => void };
+    window.fetch = (input, init) => {
+      const url = input instanceof Request ? input.url : String(input);
+      if (!url.endsWith('/agent/chat/stream')) return native(input, init);
+      const encoder = new TextEncoder();
+      const frame = (event: string, data: unknown) => encoder.encode(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
+      const body = new ReadableStream<Uint8Array>({
+        start(controller) {
+          controller.enqueue(frame('progress', { label: '查找工厂', summary: '一厂', failed: false }));
+          controller.enqueue(frame('progress', { label: '查询要货明细', summary: '3 行', failed: false }));
+          hold.releaseReply = () => {
+            controller.enqueue(frame('reply', reply));
+            controller.close();
+          };
+        },
+      });
+      return Promise.resolve(
+        new Response(body, { headers: { 'Content-Type': 'text/event-stream', 'X-Request-ID': 'req-stream-1' } }),
+      );
+    };
+  }, delayReply);
+  await openAgent(page);
+  await input(page).fill(question1);
+  await input(page).press('Enter');
+
+  const live = turn(page, 1).locator('.answer-pending');
+  await expect(live.getByRole('status')).toContainText('已完成 2 步');
+  await expect(live.locator('.answer-steps li')).toHaveText([/查找工厂\s*一厂/, /查询要货明细\s*3 行/]);
+  await page.screenshot({ path: testInfo.outputPath('08-live-progress.png') });
+
+  await page.evaluate(() => (window as unknown as { releaseReply: () => void }).releaseReply());
+  await expect(turn(page, 1).locator('.answer-pending')).toHaveCount(0);
+  await expect(turn(page, 1).locator('.answer-text')).toContainText('最早晚点的环节是提货签到');
+  await expect(turn(page, 1).locator('.answer-steps summary')).toContainText('查询过程');
 });
