@@ -106,7 +106,7 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 每次发送带平台登录令牌和 `Idempotency-Key`，请求填写 `question`。首问可提供带偏移的 `asOf` 和 IANA 时区 `timeZone`。追问带回 `conversationId`。省略 `asOf` 会沿用会话时点，主动切换时点会清掉上一轮定位的对象。使用操作者身份时，平台临时签发只读消费令牌。存在多个合格范围时通过 `ONTOLOGY_AGENT_SCOPE` 指定 API 名或 RID。会话空闲一小时或服务重启后需新建。
 
-普通问候和使用说明返回 `conversation`，不附业务凭证。业务问题返回 `verified`、`clarification` 或 `unverified`。正文引用对应**本轮** `evidence` 的 `ref`。来源记录提供 `system`、`recordId`，并可附上发生时间 `occurredAt` 和入库时间 `ingestedAt`。 [请求与响应](../server/agent/contracts.py) · [会话与权限测试](../tests/rest/access/test_agent_chat.py)
+普通问候和使用说明返回 `conversation`，不附业务凭证。业务问题返回 `verified`、`clarification` 或 `unverified`。正文引用对应**本轮** `evidence` 的 `ref`。来源记录提供 `system`、`recordId`，并可附上发生时间 `occurredAt` 和同步时间 `ingestedAt`。 [请求与响应](../server/agent/contracts.py) · [会话与权限测试](../tests/rest/access/test_agent_chat.py)
 
 每轮可用 `modelRef` 选择档案中已启用的模型。省略时，首问使用档案默认模型，追问沿用上次收到答复的模型。切换时继续传原 `conversationId`，同一业务时点下可以继续追问已定位的对象。切换失败时会话保留上一次答复的模型与上下文。
 
@@ -130,19 +130,19 @@ DeepSeek Flash 和 Pro 提供关闭、低、高和最高四档，默认高。兼
 
 ## 对象属性的语义角色
 
-对象属性可通过 `semanticRole` 指明一列在业务凭证中的用途。来源系统（`sourceSystem`）和原始记录号（`sourceRecordId`）用字符串，发生时间（`occurredAt`）和入库时间（`knowledgeTime`）用时间戳，计划时间（`plannedAt`）也支持日期。这些凭证和时间角色在一个类型中各限一个标量。入库时间必须来自存储的属性。
+对象属性可通过 `semanticRole` 指明一列在业务凭证中的用途。来源系统（`sourceSystem`）和原始记录号（`sourceRecordId`）用字符串，发生时间（`occurredAt`）和同步时间（`knowledgeTime`）用时间戳，计划时间（`plannedAt`）也支持日期。这些凭证和时间角色在一个类型中各限一个标量。同步时间必须来自存储的属性。
 
 角色随对象定义一起提交、发布、导出和恢复。未设置时省略字段。资源详情和 MCP 发现结果只在可见属性上返回角色。草稿校验失败返回 HTTP 422，`error.details[0].ledger[].findings[]`（已保存报告中的 `ledger[].findings[]`） 给出对象 RID 和具体属性路径，如 `/properties/1/semanticRole`。
 
 在对象类型编辑器的属性行展开“更多”可以设置语义角色。禁用的选项会显示原因。从检查结果定位时，编辑器按提交时的属性顺序找到对应的属性 RID，并显示服务端原话。修改属性后，提示随当前问题更新。
 
-## 查询指定时点已入库的对象
+## 查询指定时点已同步的对象
 
 `knownAt` 表示查询当时已经知道哪些记录。REST 搜索和聚合把它放在请求体，读取单个对象与沿链接查询把它放在 URL 查询参数。这些 MCP 工具均使用顶层参数，例如 `{"objectType":"GoodsReceiptLine","knownAt":"2026-12-02T11:27:00+08:00","query":{}}`。时间须带时区，翻页时沿用同一时刻。
 
-当类型声明了入库时间，平台只读取该值非空且不晚于截止时点的有效对象。先过滤再聚合，关联条件也只使用届时可见的目标行。从已给定的对象沿链接查询时只截断目标端。实时来源、已发布索引和本地编辑使用同一规则。按主键读取一条当时尚不可见的记录会返回 HTTP 404 `OBJECT_NOT_KNOWN_AT`。
+当类型声明了同步时间，平台只读取该值非空且不晚于截止时点的有效对象。先过滤再聚合，关联条件也只使用届时可见的目标行。从已给定的对象沿链接查询时只截断目标端。实时来源、已发布索引和本地编辑使用同一规则。按主键读取一条当时尚不可见的记录会返回 HTTP 404 `OBJECT_NOT_KNOWN_AT`。
 
-成功结果在 `readContext.knownAt` 回显 UTC 时刻。未声明入库时间的参与类型照常返回，名字列在 `readContext.knownAtUnapplied`。不传 `knownAt` 时查询当前有效对象。例如签收在 11:26 发生、11:28 入库，查询 11:27 时看不到这笔签收。函数继续使用各自定义中的 `asOf`。
+成功结果在 `readContext.knownAt` 回显 UTC 时刻。未声明同步时间的参与类型照常返回，名字列在 `readContext.knownAtUnapplied`。不传 `knownAt` 时查询当前有效对象。例如签收在 11:26 发生、11:28 同步，查询 11:27 时看不到这笔签收。函数继续使用各自定义中的 `asOf`。
 
 ## 常见错误
 

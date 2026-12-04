@@ -50,7 +50,7 @@ def test_historical_reads_apply_before_projection_grouping_and_paging(tmp_path, 
                 404,
                 "OBJECT_NOT_KNOWN_AT",
             )
-            assert denied["message"] == "该对象在指定时点尚未入库"
+            assert denied["message"] == "该对象在指定时点尚未同步"
         error(
             p.req("GET", path + "/LN-absent", params={"knownAt": CUTOFF}), 404, "OBJECT_NOT_FOUND"
         )

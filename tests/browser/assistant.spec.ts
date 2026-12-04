@@ -55,7 +55,7 @@ const delayReply = {
   asOf: '2026-12-02T14:00:00+08:00',
   timeZone: 'Asia/Shanghai',
   message:
-    '最早晚点的环节是提货签到：约定 07:20 前签到，实际 07:52 签到，晚 32 分钟 [c4/0]。\n之后首站发车晚 38 分钟，到厂签到晚 2 分钟 [c4/0]。\n\n提货签到的打卡记录 [c6/0]，到厂签到的打卡记录 [c6/4]。优先找供应商A、承运商D核实。',
+    '最早晚点的环节是提货签到：约定 07:20 前签到，实际 07:52 签到，晚 32 分钟 [c4/0]。\n之后首站发车晚 38 分钟，到厂签到晚 2 分钟 [c4/0]。\n\n提货签到的打卡记录 [c6/0]，到厂签到的打卡记录 [c6/4]。优先找瑞联线束制造有限公司、承运商D核实。',
   evidence: [
     {
       ref: 'c4/0',
@@ -329,16 +329,16 @@ test('新建对话后按 09:45 查询；旧请求晚到不进新对话；输入�
   const bodies = await mockChat(page, [{ reply: delayReply, gate: late.promise }, { reply: earlyReply }]);
 
   // 中文输入法组字时按 Enter 只上屏，不发送；Shift+Enter 换行。
-  await input(page).fill('工厂 A 车门线束');
+  await input(page).fill('一厂 车门线束');
   await input(page).dispatchEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true });
   await input(page).press('Shift+Enter');
   await input(page).pressSequentially('最早在哪里晚了？');
-  await expect(input(page)).toHaveValue('工厂 A 车门线束\n最早在哪里晚了？');
+  await expect(input(page)).toHaveValue('一厂 车门线束\n最早在哪里晚了？');
   expect(bodies).toHaveLength(0);
 
   await input(page).press('Enter');
   await expect(turn(page, 1).locator('.answer-pending')).toBeVisible();
-  expect(bodies[0]).toEqual({ question: '工厂 A 车门线束\n最早在哪里晚了？', timeZone: 'Asia/Shanghai' });
+  expect(bodies[0]).toEqual({ question: '一厂 车门线束\n最早在哪里晚了？', timeZone: 'Asia/Shanghai' });
 
   // 回答还没到就新建对话：旧回答到达后不出现。
   await page.getByRole('button', { name: '新建对话' }).click();

@@ -2,11 +2,11 @@
   {
     "function": "ReconcileWaybillReceipts",
     "label": "查收货进度",
-    "question": "工厂 A 上午要的车门线束，仓库收齐了吗？"
+    "question": "一厂 上午要的车门线束，仓库收齐了吗？"
   },
   {
     "function": "TraceInboundDelay",
     "label": "查到厂时间",
-    "question": "上午送到工厂 A 的车门线束，车按时到了吗？"
+    "question": "上午送到一厂 的车门线束，车按时到了吗？"
   }
 ]

@@ -39,5 +39,5 @@ def test_a_role_is_unique_per_type_and_knowledge_time_is_stored():
     assert {f["path"] for f in failures} == {"/properties/3/semanticRole"}
     assert {f["message"] for f in failures} == {
         "语义角色 knowledgeTime 在同一类型中只能指定一个属性",
-        "入库时间不能由派生属性提供",
+        "同步时间不能由派生属性提供",
     }

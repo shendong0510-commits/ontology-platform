@@ -27,7 +27,7 @@
     "id": "supplier-code",
     "split": "dev",
     "category": "唯一名称",
-    "question": "供应商A对应哪个编号？",
+    "question": "瑞联线束制造有限公司对应哪个编号？",
     "asOf": "2026-12-02T14:00:00+08:00",
     "timeZone": "Asia/Shanghai"
   },

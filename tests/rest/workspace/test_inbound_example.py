@@ -39,12 +39,13 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
                 assert example_questions(service, AuthContext(reader.secret)) == []
                 service.revoke_token(ctx, reader.id)
                 assets = service.assets(ctx)
-                assert len(assets) == 18
+                assert len(assets) == 19
                 asset_ids.append({a["assetId"] for a in assets})
                 evidence = service.interface_metadata(ctx, "InboundEvidence")
                 assert {t["apiName"] for t in evidence["implementations"]} == {
                     "StopEvent",
                     "GoodsReceiptLine",
+                    "TransportException",
                 }
                 rows = service.run_function(
                     ctx,
@@ -62,8 +63,22 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
                 )["result"]
                 assert rows[0]["earliestObservedStage"] == "提货签到"
                 assert rows[0]["pickupDelayMinutes"] == 32
-                assert "TMS_APP | DEMO-EVENT-001" in rows[0]["sourceRecords"]
-                assert len(service.layout(ctx, "typeGraph")["positions"]) == 18
+                assert "TMS_APP | APP/20261202/0001/P-IN" in rows[0]["sourceRecords"]
+                if directory == clean:
+                    focus = {"objectType": "Plant", "primaryKey": "PLANT-A"}
+                    for name, field, expected in (
+                        ("ListReadinessGaps", "gapQuantity", 50),
+                        ("ListYardWaiting", "waitMinutes", 8),
+                        ("AssessTransitArrivals", "delayMinutes", 25),
+                    ):
+                        parameters = {"focus": focus, "asOf": "2026-12-02T06:00:00Z"}
+                        if name == "ListReadinessGaps":
+                            parameters["serviceDate"] = "2026-12-02"
+                        result = service.run_function(
+                            ctx, name, {"implementationVersion": "1.0.0", "parameters": parameters}
+                        )["result"]
+                        assert [float(item[field]) for item in result] == [expected]
+                assert len(service.layout(ctx, "typeGraph")["positions"]) == 19
             finally:
                 service.close_local_session(ctx)
     assert asset_ids[0].isdisjoint(asset_ids[1])

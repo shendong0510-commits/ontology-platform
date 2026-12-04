@@ -12,7 +12,10 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "物流商"
+    - "车队"
+    - "运输公司"
     "capabilities": {}
     "icon": "office"
     "implements": []
@@ -64,7 +67,10 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "派车"
+    - "调度"
+    - "改派"
     "capabilities": {}
     "icon": "calendar"
     "implements": []
@@ -189,6 +195,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.f1788406-bd67-57d5-8f08-7eb48f2798b6"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -206,11 +213,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.667e4d43-a45b-556a-b0e6-bd2c7b38c609"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -223,6 +231,7 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "dispatchId"
   - "rid": "ri.ontology.objectType.156f3ad9-e966-5594-9a4e-341ee06137d8"
@@ -233,7 +242,8 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "师傅"
     "capabilities": {}
     "icon": "person"
     "implements": []
@@ -280,12 +290,16 @@
   - "rid": "ri.ontology.objectType.04a6c4a2-91f5-5842-99af-19130bfdd36f"
     "kind": "objectType"
     "apiName": "GoodsReceiptLine"
-    "displayName": "签收明细"
+    "displayName": "收货明细"
     "description": "仓库针对一条运单明细进行的一次签收，记录实收数量及差异。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "签收"
+    - "收货记录"
+    - "到货登记"
+    - "入库记录"
     "capabilities": {}
     "icon": "inbox"
     "implements":
@@ -299,7 +313,7 @@
     - "rid": "ri.ontology.property.8d30306f-015e-558b-87c5-592d45683c7b"
       "kind": "property"
       "apiName": "receiptLineId"
-      "displayName": "签收明细号"
+      "displayName": "收货明细号"
       "description": "唯一标识一次签收单据中的一条明细。"
       "owner": "example-team"
       "status": "experimental"
@@ -316,7 +330,7 @@
     - "rid": "ri.ontology.property.ff0068a4-c775-5236-8a49-8001c709c8aa"
       "kind": "property"
       "apiName": "receiptNo"
-      "displayName": "签收单号"
+      "displayName": "收货单号"
       "description": "本次收货对应的签收单号。"
       "owner": "example-team"
       "status": "experimental"
@@ -350,7 +364,7 @@
     - "rid": "ri.ontology.property.3ad9152c-293c-5ad9-bca2-07b209d0d4cb"
       "kind": "property"
       "apiName": "receivedAt"
-      "displayName": "签收时间"
+      "displayName": "收货时间"
       "description": "仓库完成这次清点并确认收货的时间。"
       "owner": "example-team"
       "status": "experimental"
@@ -364,6 +378,7 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "occurredAt"
     - "rid": "ri.ontology.property.fc6d535c-66cc-5ff7-b302-af2be5d943e1"
       "kind": "property"
       "apiName": "receivedQuantity"
@@ -372,7 +387,9 @@
       "owner": "example-team"
       "status": "experimental"
       "version": 1
-      "aliases": []
+      "aliases":
+      - "实收"
+      - "收了多少"
       "dataType":
         "array": false
         "base": "decimal"
@@ -386,7 +403,7 @@
     - "rid": "ri.ontology.property.bf62fcb4-dfe0-5995-9336-c6a9776993fb"
       "kind": "property"
       "apiName": "unit"
-      "displayName": "业务计量单位"
+      "displayName": "单位"
       "description": "当前明细数量使用的业务单位。只有单位一致的数量才直接相加。"
       "owner": "example-team"
       "status": "experimental"
@@ -408,7 +425,10 @@
       "owner": "example-team"
       "status": "experimental"
       "version": 1
-      "aliases": []
+      "aliases":
+      - "少收"
+      - "短少"
+      - "缺件"
       "dataType":
         "array": false
         "base": "decimal"
@@ -427,7 +447,9 @@
       "owner": "example-team"
       "status": "experimental"
       "version": 1
-      "aliases": []
+      "aliases":
+      - "货损"
+      - "坏件"
       "dataType":
         "array": false
         "base": "decimal"
@@ -475,7 +497,7 @@
     - "rid": "ri.ontology.property.050a9213-c09e-5365-9c21-4dc058873742"
       "kind": "property"
       "apiName": "warehouseId"
-      "displayName": "签收仓库编号"
+      "displayName": "收货仓库编号"
       "description": "清点并登记本笔实收数量的仓库编号。"
       "owner": "example-team"
       "status": "experimental"
@@ -506,6 +528,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.1c6fb4d3-d15d-5ca9-afc2-36e6100bbbe0"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -523,11 +546,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.8fc16ffc-7922-54ee-a0bd-93fa07eb9ed4"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -540,6 +564,7 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "receiptLineId"
   - "rid": "ri.ontology.objectType.b9d56b7f-068d-544e-a6fc-c54263d6a8a5"
@@ -550,7 +575,11 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "叫料"
+    - "拉动"
+    - "要货单"
+    - "到货需求"
     "capabilities": {}
     "icon": "clipboard"
     "implements": []
@@ -615,7 +644,9 @@
       "owner": "example-team"
       "status": "experimental"
       "version": 1
-      "aliases": []
+      "aliases":
+      - "要货量"
+      - "叫料数量"
       "dataType":
         "array": false
         "base": "decimal"
@@ -629,7 +660,7 @@
     - "rid": "ri.ontology.property.b32e3520-e662-5a4c-8b18-d2d4f6f94c22"
       "kind": "property"
       "apiName": "unit"
-      "displayName": "业务计量单位"
+      "displayName": "单位"
       "description": "当前明细数量使用的业务单位。只有单位一致的数量才直接相加。"
       "owner": "example-team"
       "status": "experimental"
@@ -664,11 +695,13 @@
       "kind": "property"
       "apiName": "arrivalWindowEnd"
       "displayName": "要求到厂结束时间"
-      "description": "工厂要求这批物料最晚到达的时间。"
+      "description": "要求到货时段的截止时间。交货站点的到厂签到不晚于此时间，算准时到货。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
-      "aliases": []
+      "aliases":
+      - "最晚到厂"
+      - "到货截止"
       "dataType":
         "array": false
         "base": "timestamp"
@@ -732,7 +765,7 @@
       "kind": "property"
       "apiName": "requiredReceivingSiteId"
       "displayName": "要求收货地点编号"
-      "description": "要货时指定的收货地点，用来与交货站次的实际停靠地点核对。"
+      "description": "要货时指定的收货地点，用来与交货站点的实际停靠地点核对。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -762,6 +795,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.20947bc0-d803-5eb6-9f83-4b48101134be"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -779,11 +813,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.d81daab4-cfca-5ec2-a171-405549a44035"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -796,6 +831,7 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "requestLineId"
   - "rid": "ri.ontology.objectType.6d4594e5-c776-5788-b8f2-6cd2275b0395"
@@ -806,7 +842,10 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "零件"
+    - "料"
+    - "件"
     "capabilities": {}
     "icon": "barcode"
     "implements": []
@@ -894,7 +933,10 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "备货"
+    - "备妥"
+    - "备货反馈"
     "capabilities": {}
     "editsEnabled": true
     "icon": "endorsed"
@@ -935,6 +977,7 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "occurredAt"
     - "rid": "ri.ontology.property.04dc34e9-32a8-56bd-be5b-a91b6cfc5f29"
       "kind": "property"
       "apiName": "readyQuantity"
@@ -957,7 +1000,7 @@
     - "rid": "ri.ontology.property.e10e3dc5-8e32-5f1e-ad1e-973268f880c1"
       "kind": "property"
       "apiName": "unit"
-      "displayName": "业务计量单位"
+      "displayName": "单位"
       "description": "当前明细数量使用的业务单位。只有单位一致的数量才直接相加。"
       "owner": "example-team"
       "status": "experimental"
@@ -1005,6 +1048,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.7f2422fc-a5a4-5413-b772-f65d73f571d3"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -1022,11 +1066,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.689cd2f2-d9ad-58f8-a5b5-3a0a6581ace3"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1039,6 +1084,7 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "readinessId"
   - "rid": "ri.ontology.objectType.f59f9896-2633-5577-9fe7-afcaaf457caa"
@@ -1049,7 +1095,9 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "厂区"
+    - "厂"
     "capabilities": {}
     "color": "#2f6fb5"
     "icon": "office"
@@ -1102,7 +1150,12 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "月台"
+    - "卸货口"
+    - "道口"
+    - "收货口"
+    - "提货口"
     "capabilities": {}
     "icon": "map-marker"
     "implements": []
@@ -1167,11 +1220,14 @@
     "kind": "objectType"
     "apiName": "StopEta"
     "displayName": "到达预测"
-    "description": "承运商针对某个交货站次发布的一次预计到达时间。每次更新单独留一条。"
+    "description": "承运商针对某个交货站点发布的一次预计到达时间。每次更新单独留一条。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "ETA"
+    - "预计到达"
+    - "预计到厂"
     "capabilities": {}
     "editsEnabled": true
     "icon": "predictive-analysis"
@@ -1182,7 +1238,7 @@
       "kind": "property"
       "apiName": "etaId"
       "displayName": "预测记录号"
-      "description": "唯一标识承运商针对一个站次发布的一次预测。"
+      "description": "唯一标识承运商针对一个站点发布的一次预测。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1216,11 +1272,13 @@
       "kind": "property"
       "apiName": "estimatedArrivalAt"
       "displayName": "预计到达时间"
-      "description": "本次预测认为车辆将到达交货站次的时间。"
+      "description": "本次预测认为车辆将到达交货站点的时间。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
-      "aliases": []
+      "aliases":
+      - "ETA"
+      - "预计到厂"
       "dataType":
         "array": false
         "base": "timestamp"
@@ -1232,8 +1290,8 @@
     - "rid": "ri.ontology.property.698930c0-de56-5bb7-ad7e-50ebc8b1aaef"
       "kind": "property"
       "apiName": "stopId"
-      "displayName": "预测站次号"
-      "description": "本次预计到达时间所指的交货站次。同一站次的历次预测按更新时间区分。"
+      "displayName": "预测站点号"
+      "description": "本次预计到达时间所指的交货站点。同一站点的历次预测按更新时间区分。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1263,6 +1321,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.bb79a2e0-e726-569f-89bb-117e488bc3d9"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -1280,11 +1339,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.a8e4d5eb-1168-54a6-9674-47b5efa5bd1e"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1297,17 +1357,25 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "etaId"
   - "rid": "ri.ontology.objectType.65f117a8-7bf8-5413-973d-02c7fc0b3bc0"
     "kind": "objectType"
     "apiName": "StopEvent"
-    "displayName": "现场作业记录"
+    "displayName": "车辆节点记录"
     "description": "在某次停靠期间实际发生的一次现场作业，例如签到、装完或发车。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "签到"
+    - "打卡"
+    - "进门"
+    - "进厂"
+    - "卸货"
+    - "发车"
+    - "节点"
     "capabilities": {}
     "editsEnabled": true
     "icon": "timeline-events"
@@ -1323,7 +1391,7 @@
       "kind": "property"
       "apiName": "eventId"
       "displayName": "作业记录号"
-      "description": "唯一标识一个站次中实际发生的一次作业。"
+      "description": "唯一标识一个站点中实际发生的一次作业。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1339,7 +1407,7 @@
     - "rid": "ri.ontology.property.c4e92d5b-4936-596d-98c2-bba7e5aeadca"
       "kind": "property"
       "apiName": "eventKind"
-      "displayName": "作业类型"
+      "displayName": "节点类型"
       "description": "提货站可记录签到、开始装货、装货完成、发车。交货站可记录签到、进门、开始卸货、卸货完成。"
       "owner": "example-team"
       "status": "experimental"
@@ -1370,11 +1438,12 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "occurredAt"
     - "rid": "ri.ontology.property.21404b32-436c-55bf-86d7-6b7396a1dfb9"
       "kind": "property"
       "apiName": "stopId"
-      "displayName": "作业站次号"
-      "description": "本条签到或现场作业实际发生的停靠站次。结合站次的作业目的，可区分提货签到和交货签到。"
+      "displayName": "作业站点号"
+      "description": "本条签到或现场作业实际发生的停靠站点。结合站点的作业目的，可区分提货签到和交货签到。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1404,6 +1473,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.84e72cae-0d10-5996-8e0b-89da29f7b4a7"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -1421,11 +1491,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.e05f0cfb-90a0-52a6-8b59-25c32603d204"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1438,6 +1509,7 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "eventId"
   - "rid": "ri.ontology.objectType.103b9f13-1236-52d1-aaa6-a74961d0f70e"
@@ -1448,7 +1520,9 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "供方"
+    - "供货商"
     "capabilities": {}
     "color": "#2f6fb5"
     "icon": "office"
@@ -1501,7 +1575,11 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "车次"
+    - "趟"
+    - "这趟车"
+    - "运输任务"
     "capabilities": {}
     "icon": "route"
     "implements": []
@@ -1575,6 +1653,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.0cbe458d-e7f3-5635-9448-0d59948d0fb6"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -1592,11 +1671,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.e45b4a7e-b591-5e10-8702-c535693ac1df"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1609,17 +1689,23 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "tripId"
   - "rid": "ri.ontology.objectType.e6216ebc-82fe-5c67-b634-7562e3f2a26e"
     "kind": "objectType"
     "apiName": "TripStop"
-    "displayName": "停靠站次"
+    "displayName": "车次站点"
     "description": "某趟车在一个装卸地点的一次停靠。同一地点停靠两次分别登记。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "停靠"
+    - "到站"
+    - "提货站"
+    - "送货站"
+    - "到厂预约"
     "capabilities": {}
     "icon": "flag"
     "implements": []
@@ -1628,7 +1714,7 @@
     - "rid": "ri.ontology.property.c08d8c4b-f712-5e11-8af4-21e18c3a74c4"
       "kind": "property"
       "apiName": "stopId"
-      "displayName": "站次号"
+      "displayName": "站点编号"
       "description": "唯一标识某一车次的一次停靠。"
       "owner": "example-team"
       "status": "experimental"
@@ -1662,7 +1748,7 @@
     - "rid": "ri.ontology.property.66ee7b6a-00ec-5e6a-bdba-a13b0b2328e5"
       "kind": "property"
       "apiName": "stopKind"
-      "displayName": "站次类型"
+      "displayName": "站点类型"
       "description": "这次停靠的作业目的，第一版使用「提货」或「交货」。"
       "owner": "example-team"
       "status": "experimental"
@@ -1679,7 +1765,7 @@
     - "rid": "ri.ontology.property.315a422e-eda6-5bf7-bf4f-998b7f10790f"
       "kind": "property"
       "apiName": "appointmentStart"
-      "displayName": "预约开始时间"
+      "displayName": "预约时段开始"
       "description": "该站与现场约定的到达时段起点。有预约时与预约结束时间成对填写。"
       "owner": "example-team"
       "status": "experimental"
@@ -1696,7 +1782,7 @@
     - "rid": "ri.ontology.property.fbb5a361-3f18-5273-9d6f-cca1ac4be836"
       "kind": "property"
       "apiName": "appointmentEnd"
-      "displayName": "预约结束时间"
+      "displayName": "预约时段结束"
       "description": "该站与现场约定的到达时段终点。有预约时与预约开始时间成对填写。"
       "owner": "example-team"
       "status": "experimental"
@@ -1730,8 +1816,8 @@
     - "rid": "ri.ontology.property.ee029830-c971-532b-b6b6-91ed4addc10f"
       "kind": "property"
       "apiName": "siteId"
-      "displayName": "停靠地点编号"
-      "description": "本次停靠对应的装卸地点。同一车次重复到访同一地点时，各次停靠仍有各自的站次号。"
+      "displayName": "装卸地点编号"
+      "description": "本次停靠对应的装卸地点。同一车次重复到访同一地点时，各次停靠仍有各自的站点号。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1761,6 +1847,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.d49fe96b-0a8a-5093-9412-999a81df4638"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -1778,11 +1865,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.a71b5f5b-b24c-5d61-b334-12c0f8410656"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -1795,6 +1883,7 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "stopId"
   - "rid": "ri.ontology.objectType.b3d067bc-8393-5c4e-aff6-ec80237bbc20"
@@ -1805,7 +1894,9 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "货车"
+    - "运输车辆"
     "capabilities": {}
     "icon": "truck"
     "implements": []
@@ -1836,7 +1927,8 @@
       "owner": "example-team"
       "status": "experimental"
       "version": 1
-      "aliases": []
+      "aliases":
+      - "车牌"
       "dataType":
         "array": false
         "base": "string"
@@ -1856,7 +1948,10 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "仓库"
+    - "收货仓"
+    - "库房"
     "capabilities": {}
     "icon": "office"
     "implements": []
@@ -1898,6 +1993,23 @@
       "visibility": "normal"
       "searchable": true
       "semanticRole": "name"
+    - "rid": "ri.ontology.property.4f6b9b1c-c324-59b6-83ca-bce2b6a6618e"
+      "kind": "property"
+      "apiName": "plantCode"
+      "displayName": "所属工厂编码"
+      "description": "该仓库所属工厂的主键。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": false
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
     "protected": false
     "titleProperty": "warehouseName"
   - "rid": "ri.ontology.objectType.1a128ebd-4759-5354-aee8-d75a755ea9ff"
@@ -1908,7 +2020,10 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "单子"
+    - "货运单"
+    - "这票"
     "capabilities": {}
     "icon": "document"
     "implements": []
@@ -1983,6 +2098,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.606714bd-434f-591d-bf9a-5acc81736d41"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -2000,11 +2116,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.40b475e9-1e8b-5865-bca8-bfe0c14469ca"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -2017,6 +2134,7 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "waybillNo"
   - "rid": "ri.ontology.objectType.2743e5e7-100c-519b-9033-0c522bb77c63"
@@ -2027,7 +2145,8 @@
     "owner": "example-team"
     "status": "experimental"
     "version": 1
-    "aliases": []
+    "aliases":
+    - "运单行"
     "capabilities": {}
     "icon": "clipboard"
     "implements": []
@@ -2070,7 +2189,7 @@
     - "rid": "ri.ontology.property.88acbe43-f066-5526-aa83-4ffb9c3150ce"
       "kind": "property"
       "apiName": "unit"
-      "displayName": "业务计量单位"
+      "displayName": "单位"
       "description": "当前明细数量使用的业务单位。只有单位一致的数量才直接相加。"
       "owner": "example-team"
       "status": "experimental"
@@ -2087,12 +2206,14 @@
     - "rid": "ri.ontology.property.cf0ef0f4-2e29-52ce-9991-16cefdab5caa"
       "kind": "property"
       "apiName": "loadedQuantity"
-      "displayName": "实装数量"
+      "displayName": "装车数量"
       "description": "本行货物实际装上车辆的数量，装车核对后填写。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
-      "aliases": []
+      "aliases":
+      - "发货数量"
+      - "发了多少"
       "dataType":
         "array": false
         "base": "decimal"
@@ -2157,8 +2278,8 @@
     - "rid": "ri.ontology.property.599802a0-5897-52ee-b633-50e34d0533a5"
       "kind": "property"
       "apiName": "pickupStopId"
-      "displayName": "提货站次号"
-      "description": "这行货装车时对应的停靠站次，用于查找该站的签到、装货和发车记录。"
+      "displayName": "提货站点号"
+      "description": "这行货装车时对应的停靠站点，用于查找该站的签到、装货和发车记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -2174,8 +2295,8 @@
     - "rid": "ri.ontology.property.fe53cda4-5793-5fae-a7c8-d41e9f5fffa0"
       "kind": "property"
       "apiName": "deliveryStopId"
-      "displayName": "交货站次号"
-      "description": "这行货交付时对应的停靠站次，用于查找到厂预测、签到和卸货记录。"
+      "displayName": "交货站点号"
+      "description": "这行货交付时对应的停靠站点，用于查找到厂预测、签到和卸货记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -2205,6 +2326,7 @@
       "sharedPropertyType": "EvidenceSourceSystem"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceSystem"
     - "rid": "ri.ontology.property.ce10b5e2-6659-50b6-b2a0-eaf546cda163"
       "kind": "property"
       "apiName": "sourceRecordId"
@@ -2222,11 +2344,12 @@
       "sharedPropertyType": "EvidenceRecordId"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "sourceRecordId"
     - "rid": "ri.ontology.property.fae58e9d-1100-533c-8241-53c62f6da5d3"
       "kind": "property"
       "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "owner": "example-team"
       "status": "experimental"
       "version": 1
@@ -2239,8 +2362,192 @@
       "sharedPropertyType": "EvidenceIngestedAt"
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "waybillLineId"
+  - "rid": "ri.ontology.objectType.b619d804-7974-5ccb-b323-e616fb317f49"
+    "kind": "objectType"
+    "apiName": "TransportException"
+    "displayName": "运输异常"
+    "description": "司机或调度对一次车次异常所作的上报。同一车次可以多次上报。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases":
+    - "异常"
+    - "延误原因"
+    - "异常上报"
+    "capabilities": {}
+    "icon": "timeline-events"
+    "implements":
+    - "interfaceType": "InboundEvidence"
+      "propertyMapping":
+        "sourceSystem": "sourceSystem"
+        "sourceRecordId": "sourceRecordId"
+        "ingestedAt": "ingestedAt"
+    "primaryKey": "exceptionId"
+    "properties":
+    - "rid": "ri.ontology.property.4782224c-7fd8-5688-87b7-9157702026c7"
+      "kind": "property"
+      "apiName": "exceptionId"
+      "displayName": "异常编号"
+      "description": "唯一识别这次运输异常上报。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.9b7d3634-e227-5bae-a2d9-9be037a4cc7c"
+      "kind": "property"
+      "apiName": "reportedAt"
+      "displayName": "上报时间"
+      "description": "司机或调度上报情况的业务时刻。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "timestamp"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "occurredAt"
+    - "rid": "ri.ontology.property.b23a3c47-5f4d-5e08-b39e-44ca2bb99d6c"
+      "kind": "property"
+      "apiName": "exceptionType"
+      "displayName": "异常类型"
+      "description": "按上报记录归类的异常原因。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType":
+        "apiName": "TransportExceptionKind"
+        "version": "1.0.0"
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.e4f06c43-99c2-5e9a-a658-5e35abcfb3f9"
+      "kind": "property"
+      "apiName": "description"
+      "displayName": "情况说明"
+      "description": "上报人记录的影响与现场情况。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.8f3ca594-655b-5b88-a087-99aef43c26e8"
+      "kind": "property"
+      "apiName": "reportedBy"
+      "displayName": "上报人"
+      "description": "提供本次异常记录的司机或调度员。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.4bed91dc-cef5-5553-bffd-ef3a9fb9172c"
+      "kind": "property"
+      "apiName": "tripId"
+      "displayName": "所属车次号"
+      "description": "关联本次异常实际影响的运输车次。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.4018e407-1a05-5ed8-ad34-4e2fc89455a0"
+      "kind": "property"
+      "apiName": "sourceSystem"
+      "displayName": "来源系统"
+      "description": "提供这条业务记录的系统代码。与原始记录号配合定位单据或回执。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": false
+      "sharedPropertyType": "EvidenceSourceSystem"
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "sourceSystem"
+    - "rid": "ri.ontology.property.07528306-b730-5ae3-a7b3-3864d55576de"
+      "kind": "property"
+      "apiName": "sourceRecordId"
+      "displayName": "原始记录号"
+      "description": "来源系统内的原始记录号，用于回查原始单据或打卡凭证。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": false
+      "sharedPropertyType": "EvidenceRecordId"
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "sourceRecordId"
+    - "rid": "ri.ontology.property.f8d1f27f-edd7-569e-a80e-1247c73ad857"
+      "kind": "property"
+      "apiName": "ingestedAt"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "timestamp"
+      "protected": false
+      "required": false
+      "sharedPropertyType": "EvidenceIngestedAt"
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "knowledgeTime"
+    "protected": false
+    "titleProperty": "exceptionId"
   "linkTypes":
   - "rid": "ri.ontology.linkType.c7d4e551-764e-5202-986c-1135ddc265a0"
     "kind": "linkType"
@@ -2305,7 +2612,7 @@
   - "rid": "ri.ontology.linkType.8fd4f4bf-cffa-57fb-bc95-6a2e901d1523"
     "kind": "linkType"
     "apiName": "ReadinessRequestLine"
-    "displayName": "备货对应需求"
+    "displayName": "备货对应要货"
     "description": "每次备妥反馈对应一条要货明细，分批备货时保留多次反馈及各批数量。"
     "owner": "example-team"
     "status": "experimental"
@@ -2320,13 +2627,13 @@
     "target": "InboundRequestLine"
     "targetToSource":
       "apiName": "readinessRecords"
-      "displayName": "备货确认记录"
+      "displayName": "备货确认"
       "cardinality": "MANY"
   - "rid": "ri.ontology.linkType.a57694f7-8887-54bc-913b-c6646e2bea27"
     "kind": "linkType"
     "apiName": "ReceiptLineWarehouse"
-    "displayName": "签收仓库"
-    "description": "记录负责本次清点和收货记账的仓库，实际卸货位置由交货站次定位。"
+    "displayName": "收货仓库"
+    "description": "记录负责本次清点和收货记账的仓库，实际卸货位置由交货站点定位。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -2335,17 +2642,17 @@
     "source": "GoodsReceiptLine"
     "sourceToTarget":
       "apiName": "warehouse"
-      "displayName": "签收仓库"
+      "displayName": "收货仓库"
       "cardinality": "ONE"
     "target": "Warehouse"
     "targetToSource":
       "apiName": "receiptLines"
-      "displayName": "仓库签收明细"
+      "displayName": "仓库的收货明细"
       "cardinality": "MANY"
   - "rid": "ri.ontology.linkType.a343917c-1cdd-50ad-9cd7-24b0dcddad2d"
     "kind": "linkType"
     "apiName": "ReceiptLineWaybillLine"
-    "displayName": "核收货物"
+    "displayName": "收货对应运单明细"
     "description": "本次实收、短收和破损数量针对哪条运单明细。同一行分次签收时分别留存记录。"
     "owner": "example-team"
     "status": "experimental"
@@ -2355,12 +2662,12 @@
     "source": "GoodsReceiptLine"
     "sourceToTarget":
       "apiName": "waybillLine"
-      "displayName": "核收的运单明细"
+      "displayName": "对应运单明细"
       "cardinality": "ONE"
     "target": "WaybillLine"
     "targetToSource":
       "apiName": "receiptLines"
-      "displayName": "签收明细"
+      "displayName": "收货明细"
       "cardinality": "MANY"
   - "rid": "ri.ontology.linkType.7c853134-e2e0-51f1-8259-3d4929af4290"
     "kind": "linkType"
@@ -2425,7 +2732,7 @@
   - "rid": "ri.ontology.linkType.8f0a8b42-2651-55a9-b6fe-1e83b7b786f9"
     "kind": "linkType"
     "apiName": "RequestLineSupplier"
-    "displayName": "指定供方"
+    "displayName": "供货供应商"
     "description": "记录工厂在要货明细中指定的供应商。"
     "owner": "example-team"
     "status": "experimental"
@@ -2435,18 +2742,18 @@
     "source": "InboundRequestLine"
     "sourceToTarget":
       "apiName": "supplier"
-      "displayName": "指定供应商"
+      "displayName": "供货供应商"
       "cardinality": "ONE"
     "target": "Supplier"
     "targetToSource":
       "apiName": "requestLines"
-      "displayName": "指定供货的要货明细"
+      "displayName": "供应的要货明细"
       "cardinality": "MANY"
   - "rid": "ri.ontology.linkType.633bd21d-3e1a-561a-b904-6aaf19813738"
     "kind": "linkType"
     "apiName": "StopEtaStop"
-    "displayName": "预测到达站次"
-    "description": "每一次预计到达时间更新对应一个交货站次，按更新时间保留该站次的历次预测。"
+    "displayName": "预测到达站点"
+    "description": "每一次预计到达时间更新对应一个交货站点，按更新时间保留该站点的历次预测。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -2455,7 +2762,7 @@
     "source": "StopEta"
     "sourceToTarget":
       "apiName": "stop"
-      "displayName": "预测对应站次"
+      "displayName": "预测对应站点"
       "cardinality": "ONE"
     "target": "TripStop"
     "targetToSource":
@@ -2465,8 +2772,8 @@
   - "rid": "ri.ontology.linkType.e331231a-967e-50de-b07b-85f79cf25e1f"
     "kind": "linkType"
     "apiName": "StopEventStop"
-    "displayName": "作业发生站次"
-    "description": "每条实际发生的现场作业记录对应一次具体停靠。按实际发生时间可还原本站装卸经过。"
+    "displayName": "作业发生站点"
+    "description": "每条实际发生的车辆节点记录对应一次具体停靠。按实际发生时间可还原本站装卸经过。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -2475,12 +2782,12 @@
     "source": "StopEvent"
     "sourceToTarget":
       "apiName": "stop"
-      "displayName": "作业所在站次"
+      "displayName": "作业所在站点"
       "cardinality": "ONE"
     "target": "TripStop"
     "targetToSource":
       "apiName": "events"
-      "displayName": "现场作业记录"
+      "displayName": "车辆节点记录"
       "cardinality": "MANY"
   - "rid": "ri.ontology.linkType.a62fc48e-4cb8-59fb-93d8-67657ff446e4"
     "kind": "linkType"
@@ -2506,7 +2813,7 @@
     "kind": "linkType"
     "apiName": "TripStopSite"
     "displayName": "停靠地点"
-    "description": "记录该站次实际对应的装卸地点。同一车次重复到访同一地点时分别保留站次。"
+    "description": "记录该站点实际对应的装卸地点。同一车次重复到访同一地点时分别保留站点。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -2520,7 +2827,7 @@
     "target": "Site"
     "targetToSource":
       "apiName": "stops"
-      "displayName": "在此停靠的站次"
+      "displayName": "在此停靠的站点"
       "cardinality": "MANY"
   - "rid": "ri.ontology.linkType.f07f7f9f-8269-5684-8dc2-482303c72c2f"
     "kind": "linkType"
@@ -2540,7 +2847,7 @@
     "target": "TransportTrip"
     "targetToSource":
       "apiName": "stops"
-      "displayName": "停靠站次"
+      "displayName": "停靠站点"
       "cardinality": "MANY"
   - "rid": "ri.ontology.linkType.e6924d61-d251-51ec-831d-890bbfea2450"
     "kind": "linkType"
@@ -2565,7 +2872,7 @@
   - "rid": "ri.ontology.linkType.9b033b43-1d87-5222-85f6-23b3d479c9d6"
     "kind": "linkType"
     "apiName": "WaybillLineDeliveryStop"
-    "displayName": "交货站次"
+    "displayName": "交货站点"
     "description": "这行货在承运车次的哪一次停靠交付，供定位到厂预测、签到和卸货记录。"
     "owner": "example-team"
     "status": "experimental"
@@ -2575,7 +2882,7 @@
     "source": "WaybillLine"
     "sourceToTarget":
       "apiName": "deliveryStop"
-      "displayName": "交货站次"
+      "displayName": "交货站点"
       "cardinality": "ONE"
     "target": "TripStop"
     "targetToSource":
@@ -2585,7 +2892,7 @@
   - "rid": "ri.ontology.linkType.ce38cde3-d3ab-5cf2-ba8f-e49d74fabf85"
     "kind": "linkType"
     "apiName": "WaybillLinePickupStop"
-    "displayName": "提货站次"
+    "displayName": "提货站点"
     "description": "这行货在承运车次的哪一次停靠装车，供定位该行货的提货签到和装货记录。"
     "owner": "example-team"
     "status": "experimental"
@@ -2595,7 +2902,7 @@
     "source": "WaybillLine"
     "sourceToTarget":
       "apiName": "pickupStop"
-      "displayName": "提货站次"
+      "displayName": "提货站点"
       "cardinality": "ONE"
     "target": "TripStop"
     "targetToSource":
@@ -2605,7 +2912,7 @@
   - "rid": "ri.ontology.linkType.ba61a84b-5617-553c-bf8b-a940f10d8767"
     "kind": "linkType"
     "apiName": "WaybillLineRequestLine"
-    "displayName": "履行需求"
+    "displayName": "运单对应要货"
     "description": "本行实装数量用于履行哪一行要货。拆票时，多条运单明细可对应同一要货明细。"
     "owner": "example-team"
     "status": "experimental"
@@ -2615,12 +2922,12 @@
     "source": "WaybillLine"
     "sourceToTarget":
       "apiName": "requestLine"
-      "displayName": "履行的要货明细"
+      "displayName": "对应要货明细"
       "cardinality": "ONE"
     "target": "InboundRequestLine"
     "targetToSource":
       "apiName": "waybillLines"
-      "displayName": "履行此需求的运单明细"
+      "displayName": "发运的运单明细"
       "cardinality": "MANY"
   - "rid": "ri.ontology.linkType.e3da2891-5dc2-53f6-8475-bf05168e8a81"
     "kind": "linkType"
@@ -2662,6 +2969,46 @@
       "apiName": "lines"
       "displayName": "运单明细"
       "cardinality": "MANY"
+  - "rid": "ri.ontology.linkType.9118e634-94a8-5f8b-96e1-5f76be079769"
+    "kind": "linkType"
+    "apiName": "ExceptionTrip"
+    "displayName": "所属车次"
+    "description": "异常所属车次，每条来源记录只对应一个目标。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases": []
+    "protected": false
+    "source": "TransportException"
+    "sourceToTarget":
+      "apiName": "trip"
+      "displayName": "所属车次"
+      "cardinality": "ONE"
+    "target": "TransportTrip"
+    "targetToSource":
+      "apiName": "exceptions"
+      "displayName": "车次异常"
+      "cardinality": "MANY"
+  - "rid": "ri.ontology.linkType.a546aeea-9cd6-5a2f-b363-865d113fa6a2"
+    "kind": "linkType"
+    "apiName": "WarehousePlant"
+    "displayName": "所属工厂"
+    "description": "仓库所属工厂，每条来源记录只对应一个目标。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases": []
+    "protected": false
+    "source": "Warehouse"
+    "sourceToTarget":
+      "apiName": "plant"
+      "displayName": "所属工厂"
+      "cardinality": "ONE"
+    "target": "Plant"
+    "targetToSource":
+      "apiName": "warehouses"
+      "displayName": "工厂的收货仓库"
+      "cardinality": "MANY"
   "typeGroups":
   - "rid": "ri.ontology.typeGroup.220be3a0-cc53-5e04-aa8d-47f9439ef2c3"
     "kind": "typeGroup"
@@ -2693,6 +3040,7 @@
     - "StopEta"
     - "Warehouse"
     - "GoodsReceiptLine"
+    - "TransportException"
     "protected": false
   "actionTypes":
   - "rid": "ri.ontology.actionType.c0998bc4-1f23-5dd8-9b0a-991b4b037f70"
@@ -2788,8 +3136,8 @@
   - "rid": "ri.ontology.actionType.ae8f9d99-a84f-5554-91a6-6f46b2f327a7"
     "kind": "actionType"
     "apiName": "RecordStopCheckIn"
-    "displayName": "补登站次签到"
-    "description": "现场调度根据原始打卡凭证补登一次签到。相同回执沿用同一主键，按实际停靠站次区分提货与交货。"
+    "displayName": "补登司机签到"
+    "description": "现场调度根据原始打卡凭证补登一次签到。相同回执沿用同一主键，按实际停靠站点区分提货与交货。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -2860,7 +3208,7 @@
     "kind": "actionType"
     "apiName": "ReportDeliveryEta"
     "displayName": "更新预计到厂时间"
-    "description": "承运调度按交货站次追加一次 ETA 上报。历史预测可用于还原调度当时掌握的信息。"
+    "description": "承运调度按交货站点追加一次 ETA 上报。历史预测可用于还原调度当时掌握的信息。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -2979,8 +3327,8 @@
       "sharedPropertyType": "EvidenceRecordId"
       "visibility": "normal"
     - "apiName": "ingestedAt"
-      "displayName": "记录入库时间"
-      "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
       "dataType":
         "array": false
         "base": "timestamp"
@@ -2994,8 +3342,8 @@
   - "rid": "ri.ontology.sharedPropertyType.b2a698b3-cd86-5191-9b05-18cc29199c2f"
     "kind": "sharedPropertyType"
     "apiName": "EvidenceIngestedAt"
-    "displayName": "记录入库时间"
-    "description": "平台数据源何时收到该记录；按当时已知信息复盘时与业务发生时间一起筛选。"
+    "displayName": "同步时间"
+    "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -3039,7 +3387,7 @@
   - "rid": "ri.ontology.sharedPropertyType.ec52613e-1352-5a25-aa20-5cfeb98b60b5"
     "kind": "sharedPropertyType"
     "apiName": "TransactionUnit"
-    "displayName": "业务计量单位"
+    "displayName": "单位"
     "description": "当前明细数量使用的业务单位。只有单位一致的数量才直接相加。"
     "owner": "example-team"
     "status": "experimental"
@@ -3065,6 +3413,26 @@
     "constraints":
       "maxScale": 3
       "minimum": "0"
+    "protected": false
+    "valueVersion": "1.0.0"
+  - "rid": "ri.ontology.valueType.08e39021-96ba-52a0-8888-2ce77511f9ed"
+    "kind": "valueType"
+    "apiName": "TransportExceptionKind"
+    "displayName": "运输异常类型"
+    "description": "司机或调度上报的运输异常分类。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases": []
+    "baseType": "string"
+    "constraints":
+      "allowedValues":
+      - "交通拥堵"
+      - "车辆故障"
+      - "备货延迟"
+      - "装货延迟"
+      - "排队等待"
+      - "其他"
     "protected": false
     "valueVersion": "1.0.0"
   "functionSignatures":
@@ -3637,7 +4005,7 @@
     "kind": "functionSignature"
     "apiName": "ListYardWaiting"
     "displayName": "查询厂内等待车辆"
-    "description": "按目的工厂与业务时点，分别列已到厂等进门、已进门等卸货的交货站次。从对应作业开始计时，按等待时长降序。用到厂时生效的派车记录找车牌。"
+    "description": "按目的工厂与业务时点，分别列已到厂等进门、已进门等卸货的交货站点。从对应作业开始计时，按等待时长降序。用到厂时生效的派车记录找车牌。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -3998,8 +4366,8 @@
   - "rid": "ri.ontology.functionSignature.b3e1cecf-8019-5481-acc1-78ec70f7bc11"
     "kind": "functionSignature"
     "apiName": "ReconcileWaybillReceipts"
-    "displayName": "核对分批签收与差异"
-    "description": "按一票运单分行核对实装、分批实收、明确短收或破损，保留待核差额和签收单号。破损已计入实收量。追查某批要货何时收齐时，按要货行核对需求量和单位，根据返回的签收明细逐笔按实际签收时间累计。首次达到需求量的时刻就是收齐时间，后续超收不改变它。"
+    "displayName": "核对分批收货与差异"
+    "description": "按一票运单分行核对实装、分批实收、明确短收或破损，保留待核差额和收货单号。破损已计入实收量。追查某批要货何时收齐时，按要货行核对需求量和单位，根据返回的收货明细逐笔按实际收货时间累计。首次达到需求量的时刻就是收齐时间，后续超收不改变它。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -4733,7 +5101,7 @@
 - "rid": "ri.ontology.binding.81a018f5-f0b1-5505-a019-ae10e0cb4f8f"
   "kind": "binding"
   "apiName": "BindGoodsReceiptLine0577bb82"
-  "displayName": "签收明细 · 数据挂接"
+  "displayName": "收货明细 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -4910,7 +5278,7 @@
 - "rid": "ri.ontology.binding.34245d50-a059-54ff-a05b-463c03c368e2"
   "kind": "binding"
   "apiName": "BindReadinessRequestLine7de26c14"
-  "displayName": "备货对应需求 · 数据挂接"
+  "displayName": "备货对应要货 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -4935,7 +5303,7 @@
 - "rid": "ri.ontology.binding.c4938c9d-508b-524b-ac41-79e9558ebbec"
   "kind": "binding"
   "apiName": "BindReceiptLineWarehousef70f2c49"
-  "displayName": "签收仓库 · 数据挂接"
+  "displayName": "收货仓库 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -4960,7 +5328,7 @@
 - "rid": "ri.ontology.binding.c4d36262-c46e-51f7-a72a-eb5127b1d426"
   "kind": "binding"
   "apiName": "BindReceiptLineWaybillLine678d4639"
-  "displayName": "核收货物 · 数据挂接"
+  "displayName": "收货对应运单明细 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -5060,7 +5428,7 @@
 - "rid": "ri.ontology.binding.905db91e-b751-5275-b307-8404b46b44f4"
   "kind": "binding"
   "apiName": "BindRequestLineSupplier9761de29"
-  "displayName": "指定供方 · 数据挂接"
+  "displayName": "供货供应商 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -5115,7 +5483,7 @@
 - "rid": "ri.ontology.binding.9ecd2a59-6a70-5903-973d-adfc0cd72ece"
   "kind": "binding"
   "apiName": "BindStopEtaStopa0ee2144"
-  "displayName": "预测到达站次 · 数据挂接"
+  "displayName": "预测到达站点 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -5174,7 +5542,7 @@
 - "rid": "ri.ontology.binding.ba8ed567-64e1-5ba3-b57b-6aff35c6d141"
   "kind": "binding"
   "apiName": "BindStopEvent5e3f95af"
-  "displayName": "现场作业记录 · 数据挂接"
+  "displayName": "车辆节点记录 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -5208,7 +5576,7 @@
 - "rid": "ri.ontology.binding.bb849ce4-fbc1-5b3e-8fca-a9b6ae8d02fc"
   "kind": "binding"
   "apiName": "BindStopEventStop7fabb38a"
-  "displayName": "作业发生站次 · 数据挂接"
+  "displayName": "作业发生站点 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -5370,7 +5738,7 @@
 - "rid": "ri.ontology.binding.09c2c486-9e01-590f-9285-1336dc114729"
   "kind": "binding"
   "apiName": "BindTripStopa72d571f"
-  "displayName": "停靠站次 · 数据挂接"
+  "displayName": "车次站点 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -5454,6 +5822,7 @@
   "propertyMappings":
     "warehouseId": "warehouse_id"
     "warehouseName": "warehouse_name"
+    "plantCode": "plant_code"
   "protected": false
   "readMode": "virtual"
   "sourceColumn": null
@@ -5490,7 +5859,7 @@
 - "rid": "ri.ontology.binding.68be5e03-f941-58c8-9f0d-066387f3a4d5"
   "kind": "binding"
   "apiName": "BindWaybillLineDeliveryStopef36a04f"
-  "displayName": "交货站次 · 数据挂接"
+  "displayName": "交货站点 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -5515,7 +5884,7 @@
 - "rid": "ri.ontology.binding.970ddd88-3a4c-57fd-a76e-9c014fb6f853"
   "kind": "binding"
   "apiName": "BindWaybillLinePickupStop82e654ae"
-  "displayName": "提货站次 · 数据挂接"
+  "displayName": "提货站点 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -5540,7 +5909,7 @@
 - "rid": "ri.ontology.binding.e907ea77-5e20-5220-b5e4-e04097f9d026"
   "kind": "binding"
   "apiName": "BindWaybillLineRequestLine734b1789"
-  "displayName": "履行需求 · 数据挂接"
+  "displayName": "运单对应要货 · 数据挂接"
   "description": "UI 挂接映射；保存后生效，类型定义不变。"
   "owner": "example-team"
   "status": "experimental"
@@ -5684,6 +6053,92 @@
   "title":
     "column": "waybill_no"
     "property": "waybillNo"
+- "rid": "ri.ontology.binding.dcf94734-2b29-595d-94d2-f447cde13955"
+  "kind": "binding"
+  "apiName": "BindTransportException"
+  "displayName": "运输异常 · 数据挂接"
+  "description": "按异常编号把运输上报映射为车次异常。"
+  "owner": "example-team"
+  "status": "experimental"
+  "version": 1
+  "aliases": []
+  "assetId": "inbound.dwd_transport_exception"
+  "bindingKind": "object"
+  "enabled": true
+  "expectedSchemaVersion": 1
+  "foreignKey": null
+  "mode": null
+  "primaryKey":
+    "column": "exception_id"
+    "property": "exceptionId"
+  "propertyMappings":
+    "exceptionId": "exception_id"
+    "reportedAt": "reported_at"
+    "exceptionType": "exception_type"
+    "description": "description"
+    "reportedBy": "reported_by"
+    "tripId": "trip_id"
+    "sourceSystem": "source_system"
+    "sourceRecordId": "source_record_id"
+    "ingestedAt": "ingested_at"
+  "protected": false
+  "readMode": "virtual"
+  "sourceColumn": null
+  "target": "TransportException"
+  "targetColumn": null
+  "title":
+    "column": "exception_id"
+    "property": "exceptionId"
+- "rid": "ri.ontology.binding.78c75d34-f87f-5679-9ddd-92a1e034fec5"
+  "kind": "binding"
+  "apiName": "BindExceptionTrip"
+  "displayName": "所属车次 · 数据挂接"
+  "description": "按来源对象外键连接目标主键。"
+  "owner": "example-team"
+  "status": "experimental"
+  "version": 1
+  "aliases": []
+  "assetId": null
+  "bindingKind": "link"
+  "enabled": true
+  "expectedSchemaVersion": null
+  "foreignKey":
+    "objectType": "TransportException"
+    "property": "tripId"
+  "mode": "foreignKey"
+  "primaryKey": null
+  "propertyMappings": null
+  "protected": false
+  "readMode": "virtual"
+  "sourceColumn": null
+  "target": "ExceptionTrip"
+  "targetColumn": null
+  "title": null
+- "rid": "ri.ontology.binding.3106dbd0-7f19-5c8b-964e-8263dd035995"
+  "kind": "binding"
+  "apiName": "BindWarehousePlant"
+  "displayName": "所属工厂 · 数据挂接"
+  "description": "按来源对象外键连接目标主键。"
+  "owner": "example-team"
+  "status": "experimental"
+  "version": 1
+  "aliases": []
+  "assetId": null
+  "bindingKind": "link"
+  "enabled": true
+  "expectedSchemaVersion": null
+  "foreignKey":
+    "objectType": "Warehouse"
+    "property": "plantCode"
+  "mode": "foreignKey"
+  "primaryKey": null
+  "propertyMappings": null
+  "protected": false
+  "readMode": "virtual"
+  "sourceColumn": null
+  "target": "WarehousePlant"
+  "targetColumn": null
+  "title": null
 "scopes":
 - "rid": "ri.ontology.scope.23cfb9fe-285f-5061-875b-20b65610a57e"
   "kind": "scope"
@@ -5725,6 +6180,8 @@
   - "StopEtaStop"
   - "RequestLineSupplier"
   - "RequestLineMaterial"
+  - "ExceptionTrip"
+  - "WarehousePlant"
   "objectTypes":
   - "Plant"
   - "Material"
@@ -5744,6 +6201,7 @@
   - "Warehouse"
   - "GoodsReceiptLine"
   - "Supplier"
+  - "TransportException"
   "operations":
   - "metadata:read"
   - "instances:read"
@@ -5859,6 +6317,7 @@
     "Warehouse":
     - "warehouseId"
     - "warehouseName"
+    - "plantCode"
     "Waybill":
     - "waybillId"
     - "waybillNo"
@@ -5876,6 +6335,16 @@
     - "tripId"
     - "pickupStopId"
     - "deliveryStopId"
+    - "sourceSystem"
+    - "sourceRecordId"
+    - "ingestedAt"
+    "TransportException":
+    - "exceptionId"
+    - "reportedAt"
+    - "exceptionType"
+    - "description"
+    - "reportedBy"
+    - "tripId"
     - "sourceSystem"
     - "sourceRecordId"
     - "ingestedAt"

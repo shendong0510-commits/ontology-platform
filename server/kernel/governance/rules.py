@@ -295,7 +295,7 @@ def semantic_role_findings(doc: dict[str, Any]) -> list[dict[str, Any]]:
                 finding(doc["rid"], path, f"语义角色 {role} 在同一类型中只能指定一个属性")
             )
         if role == "knowledgeTime" and prop.get("derived") is not None:
-            result.append(finding(doc["rid"], path, "入库时间不能由派生属性提供"))
+            result.append(finding(doc["rid"], path, "同步时间不能由派生属性提供"))
         seen.add(role)
     return result
 
