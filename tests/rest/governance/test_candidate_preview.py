@@ -1,9 +1,9 @@
 """验证HTTP 接口在临时档案中的行为。"""
 
 import hashlib
+from collections import Counter
 from copy import deepcopy
 
-from server.kernel.storage.normalization import canonical_json
 from tests.fixtures.bindings import object_map
 from tests.fixtures.definitions import common, draft, object_doc, replace_op
 from tests.fixtures.http_host import error, success
@@ -47,12 +47,7 @@ def persistent_state(store):
             for row in db.execute("SELECT name FROM sqlite_master WHERE type='table' ORDER BY name")
         ]
         return {
-            table: canonical_json(
-                sorted(
-                    [list(row) for row in db.execute('SELECT * FROM "' + table + '"')],
-                    key=canonical_json,
-                )
-            )
+            table: Counter(tuple(row) for row in db.execute('SELECT * FROM "' + table + '"'))
             for table in tables
         }
 

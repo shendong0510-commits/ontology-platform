@@ -52,6 +52,8 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "searchable": true
+      "semanticRole": "name"
     "protected": false
     "titleProperty": "carrierName"
   - "rid": "ri.ontology.objectType.49c7aedb-fdac-5211-9ccc-e987b9b762f3"
@@ -271,6 +273,8 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "searchable": true
+      "semanticRole": "name"
     "protected": false
     "titleProperty": "driverName"
   - "rid": "ri.ontology.objectType.04a6c4a2-91f5-5842-99af-19130bfdd36f"
@@ -842,6 +846,8 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "searchable": true
+      "semanticRole": "name"
     - "rid": "ri.ontology.property.ac9c839d-259d-54f9-a84f-bd030446fbac"
       "kind": "property"
       "apiName": "baseUnit"
@@ -859,6 +865,25 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+    - "rid": "ri.ontology.property.0fcb8a23-8dbc-5efa-8036-5d81a92c232e"
+      "kind": "property"
+      "apiName": "commonName"
+      "displayName": "物料俗称"
+      "description": "仓库、采购或产线在沟通时使用的物料简称。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": false
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+      "searchable": true
+      "semanticRole": "name"
     "protected": false
     "titleProperty": "materialName"
   - "rid": "ri.ontology.objectType.cd808266-ff58-5ceb-8d04-5a8b92a9fef3"
@@ -1065,6 +1090,8 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "searchable": true
+      "semanticRole": "name"
     "protected": false
     "titleProperty": "plantName"
   - "rid": "ri.ontology.objectType.0d12f008-43f7-5e22-bbd4-c25fef28c407"
@@ -1115,6 +1142,8 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "searchable": true
+      "semanticRole": "name"
     - "rid": "ri.ontology.property.0a73a274-85ce-5d8a-a61f-97c98834e439"
       "kind": "property"
       "apiName": "siteKind"
@@ -1460,6 +1489,8 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "searchable": true
+      "semanticRole": "name"
     "protected": false
     "titleProperty": "supplierName"
   - "rid": "ri.ontology.objectType.08015f8c-8f1f-5b24-bea2-ac99405d042f"
@@ -1814,6 +1845,7 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "identifier"
     "protected": false
     "titleProperty": "plateNo"
   - "rid": "ri.ontology.objectType.27e2cce6-bc62-5474-8620-e240be04c2aa"
@@ -1864,6 +1896,8 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "searchable": true
+      "semanticRole": "name"
     "protected": false
     "titleProperty": "warehouseName"
   - "rid": "ri.ontology.objectType.1a128ebd-4759-5354-aee8-d75a755ea9ff"
@@ -1914,6 +1948,7 @@
       "sharedPropertyType": null
       "valueType": null
       "visibility": "normal"
+      "semanticRole": "identifier"
     - "rid": "ri.ontology.property.3313133e-97aa-5e2a-b3e8-8603e91a5e30"
       "kind": "property"
       "apiName": "issuingCarrierId"
@@ -4799,6 +4834,7 @@
     "baseUnit": "base_unit"
     "materialId": "material_id"
     "materialName": "material_name"
+    "commonName": "common_name"
   "protected": false
   "readMode": "virtual"
   "sourceColumn": null
@@ -5763,6 +5799,7 @@
     - "materialId"
     - "materialName"
     - "baseUnit"
+    - "commonName"
     "PickupReadiness":
     - "readinessId"
     - "readyAt"

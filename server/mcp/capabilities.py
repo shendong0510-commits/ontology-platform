@@ -56,6 +56,7 @@ CONSUMER_TOOLS: dict[str, tuple[str, str | None]] = {
     "describe_ontology": ("metadata:read", None),
     "get_type": ("metadata:read", "objectTypes"),
     "search_objects": ("instances:read", "objectTypes"),
+    "find_objects": ("instances:read", "objectTypes"),
     "aggregate_objects": ("instances:read", "objectTypes"),
     "list_saved_object_sets": ("instances:read", None),
     "get_saved_object_set": ("instances:read", None),

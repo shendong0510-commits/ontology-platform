@@ -26,6 +26,7 @@ CONSUME = {
     "describe_ontology",
     "get_type",
     "search_objects",
+    "find_objects",
     "aggregate_objects",
     "get_object",
     "traverse_link",
@@ -585,6 +586,7 @@ async def test_mcp_scope_fields_operations_match_rest(mcp_live):
         (
             ["instances:read"],
             {
+                "find_objects",
                 "search_objects",
                 "aggregate_objects",
                 "get_object",

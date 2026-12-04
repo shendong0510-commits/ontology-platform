@@ -7,6 +7,7 @@ from mcp import types
 from pydantic import create_model
 
 from server.api.aggregation_contracts import AggregateResult
+from server.api.find_contracts import FindResult
 from server.api.function_contracts import FunctionRunResult, TrustedCatalog
 from server.api.saved_set_contracts import (
     SavedSetCreated,
@@ -435,6 +436,7 @@ def response_data() -> dict[str, dict[str, Any]]:
             ),
             "object": RestObjectData.model_json_schema(),
             "object_search": RestObjectPage.model_json_schema(),
+            "object_find": FindResult.model_json_schema(),
             "object_result_export": object_schema(
                 filename=STRING,
                 mediaType=STRING,
@@ -773,6 +775,7 @@ def enrich_openapi(result: dict[str, Any]) -> None:
                 "action_undo",
                 "object",
                 "object_search",
+                "object_find",
                 "object_result_export",
                 "object_aggregate",
                 "object_traverse",

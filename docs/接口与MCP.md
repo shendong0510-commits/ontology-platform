@@ -120,9 +120,17 @@ DeepSeek Flash 和 Pro 提供关闭、低、高和最高四档，默认高。兼
 
 每条凭证的 `tool` 和 `requestId` 可定位产生该行的 MCP 查询。把 `ONTOLOGY_AGENT_RUNS_DIR` 指向仓库外的绝对路径，每轮会生成 `web-<receiptId>.json`，保存问题、业务时点、本体版本、消费范围指纹、回答和本轮执行的 MCP 查询。可按调用号复核参数、返回条数及函数版本。旧归档只包含被引用的查询。重复发送同一幂等请求会得到同一个 `receiptId`。目录含业务数据，由部署方管理访问和保留期限。 [凭证归档](../server/agent/receipts.py)
 
+## 按名称、别名和编码找对象
+
+`POST /api/v1/profiles/{profileId}/objects/{type}/find` 接受 `text`、可选的 `properties`、`limit`（默认 8，最多 20）及 `knownAt`。只读 MCP 工具 `find_objects` 使用相同参数，另传 `objectType`。结果含 `items`、`truncated`、`mode`、`exhaustive`、`readContext`。每项给出 `primaryKey`、`title`、`matchedProperty`、`matchedText`、`match` 和 0 至 1 的 `score`。
+
+检索范围是授权可见的主键、标题，以及标有 `searchable: true` 的字符串或字符串数组。指定重复、不可见或不可检索的属性返回 `SCHEMA_INVALID`。候选按完全相同、前缀、包含、片段相似四档排序，同档按分数、标题、主键排序。实时模式最多比较 2,000 个对象，超出时返回 `exhaustive: false`。来源完整性检查覆盖全表。
+
+文本属性的 `semanticRole: "name"` 表示名称或俗称，`"identifier"` 表示编码。它们可在同一类型上重复。可检索的名称类字段和普通文本标题在其他匹配均落空时可作单字纠错，返回 `fuzzy` 供确认。编码标题可显式标为 `identifier`，继续参加常规检索。
+
 ## 对象属性的语义角色
 
-对象属性可通过 `semanticRole` 指明一列在业务凭证中的用途。来源系统（`sourceSystem`）和原始记录号（`sourceRecordId`）用字符串，发生时间（`occurredAt`）和入库时间（`knowledgeTime`）用时间戳，计划时间（`plannedAt`）也支持日期。每种角色在一个类型中最多使用一次，只接受标量。入库时间必须来自存储的属性。
+对象属性可通过 `semanticRole` 指明一列在业务凭证中的用途。来源系统（`sourceSystem`）和原始记录号（`sourceRecordId`）用字符串，发生时间（`occurredAt`）和入库时间（`knowledgeTime`）用时间戳，计划时间（`plannedAt`）也支持日期。这些凭证和时间角色在一个类型中各限一个标量。入库时间必须来自存储的属性。
 
 角色随对象定义一起提交、发布、导出和恢复。未设置时省略字段。资源详情和 MCP 发现结果只在可见属性上返回角色。草稿校验失败返回 HTTP 422，`error.details[0].ledger[].findings[]`（已保存报告中的 `ledger[].findings[]`） 给出对象 RID 和具体属性路径，如 `/properties/1/semanticRole`。
 
@@ -130,7 +138,7 @@ DeepSeek Flash 和 Pro 提供关闭、低、高和最高四档，默认高。兼
 
 ## 查询指定时点已入库的对象
 
-`knownAt` 表示查询当时已经知道哪些记录。REST 搜索和聚合把它放在请求体，读取单个对象与沿链接查询把它放在 URL 查询参数。四个对应的 MCP 工具均使用顶层参数，例如 `{"objectType":"GoodsReceiptLine","knownAt":"2026-12-02T11:27:00+08:00","query":{}}`。时间须带时区，翻页时沿用同一时刻。
+`knownAt` 表示查询当时已经知道哪些记录。REST 搜索和聚合把它放在请求体，读取单个对象与沿链接查询把它放在 URL 查询参数。这些 MCP 工具均使用顶层参数，例如 `{"objectType":"GoodsReceiptLine","knownAt":"2026-12-02T11:27:00+08:00","query":{}}`。时间须带时区，翻页时沿用同一时刻。
 
 当类型声明了入库时间，平台只读取该值非空且不晚于截止时点的有效对象。先过滤再聚合，关联条件也只使用届时可见的目标行。从已给定的对象沿链接查询时只截断目标端。实时来源、已发布索引和本地编辑使用同一规则。按主键读取一条当时尚不可见的记录会返回 HTTP 404 `OBJECT_NOT_KNOWN_AT`。
 

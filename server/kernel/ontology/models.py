@@ -230,8 +230,18 @@ class DerivedProperty(StrictModel):
 
 class Property(Resource):
     kind: Literal["property"]
+    searchable: bool = Field(default=False, exclude_if=lambda value: not value)
     semanticRole: (
-        Literal["sourceSystem", "sourceRecordId", "occurredAt", "knowledgeTime", "plannedAt"] | None
+        Literal[
+            "sourceSystem",
+            "sourceRecordId",
+            "occurredAt",
+            "knowledgeTime",
+            "plannedAt",
+            "name",
+            "identifier",
+        ]
+        | None
     ) = Field(default=None, exclude_if=lambda value: value is None)
     dataType: DataType
     required: bool

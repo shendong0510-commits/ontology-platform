@@ -37,6 +37,8 @@ def build_warehouse(destination: Path, source: Path | None, tables: set[str]) ->
             if schema != "inbound" or not name.isidentifier():
                 raise ValueError(f"示例中出现了无效的表名 {table}")
             db.execute(f'CREATE TABLE inbound."{name}" AS SELECT * FROM supplied.inbound."{name}"')
+        # Older copies of the example predate the optional material alias.
+        db.execute("ALTER TABLE inbound.dim_material ADD COLUMN IF NOT EXISTS common_name VARCHAR")
         db.execute("COMMIT")
 
 

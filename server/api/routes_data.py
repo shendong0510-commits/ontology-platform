@@ -9,6 +9,7 @@ from server.kernel import AuthContext, DomainError, OntologyService
 from server.kernel.storage.read_limits import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 
 from .contracts import EmptyRequest, LayoutRequest, TimedSearchRequest
+from .find_contracts import FindRequest
 from .pagination import page
 from .routing import register
 from .support import body, call, integer, queries
@@ -208,6 +209,32 @@ def install(router: APIRouter) -> None:
             profileId,
             "instances:read",
             lambda s, c: s.instances(c, type, data, known_at=cutoff),
+        )
+
+    @register(
+        router,
+        "POST",
+        "/objects/{type}/find",
+        "object_find",
+        "instances:read",
+        model=FindRequest,
+        read_only=True,
+    )
+    async def find(request: Request, profileId: str, type: str) -> JSONResponse:
+        queries(request, set())
+        data = body(request, FindRequest)
+        return await call(
+            request,
+            profileId,
+            "instances:read",
+            lambda s, c: s.find_objects(
+                c,
+                type,
+                data["text"],
+                data.get("properties"),
+                data.get("limit", 8),
+                known_at=data.get("knownAt"),
+            ),
         )
 
     @register(router, "GET", "/objects/{type}/{pk}", "object", "instances:read")

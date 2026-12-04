@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from server.api.aggregation_contracts import AggregateInput, AggregateResult
 from server.api.catalog import catalog_resources, lookup_type
+from server.api.find_contracts import FindInput, FindResult
 from server.api.function_contracts import FunctionRunResult, RunFunctionInput
 from server.api.routes_saved_sets import saved_set_page
 from server.api.saved_set_contracts import (
@@ -126,6 +127,12 @@ CONSUME = (
         "读取一个可见对象或链接类型，字段按白名单裁剪，链接端点必须闭合。",
         TypeInput,
         ToolEnvelope[ObjectType | LinkType],
+    ),
+    consume_tool(
+        "find_objects",
+        "按名称、别名或编号检索授权对象候选，按匹配程度排序。候选用于定位，业务事实须另行读取。",
+        FindInput,
+        ToolEnvelope[FindResult],
     ),
     consume_tool(
         "search_objects",
@@ -312,6 +319,15 @@ def invoke(
                 "implementationVersion": args["implementationVersion"],
                 "parameters": args["parameters"],
             },
+        )
+    if name == "find_objects":
+        return service.find_objects(
+            ctx,
+            args["objectType"],
+            args["text"],
+            args.get("properties"),
+            args.get("limit", 8),
+            known_at=args.get("knownAt"),
         )
     if name == "search_objects":
         return service.instances(

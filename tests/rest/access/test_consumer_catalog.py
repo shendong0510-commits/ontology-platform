@@ -47,6 +47,7 @@ def test_consumer_catalog_pages_complete_and_describe_effective_limits(live):
         "describe_ontology",
         "get_type",
         "search_objects",
+        "find_objects",
         "aggregate_objects",
         "list_saved_object_sets",
         "get_saved_object_set",

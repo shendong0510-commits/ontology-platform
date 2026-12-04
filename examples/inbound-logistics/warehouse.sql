@@ -19,10 +19,11 @@ CREATE TABLE inbound.dim_material (
     material_id VARCHAR,
     material_name VARCHAR,
     base_unit VARCHAR,
-    usage_note VARCHAR
+    usage_note VARCHAR,
+    common_name VARCHAR
 );
 INSERT INTO inbound.dim_material VALUES
-    ('MAT-A', '车门线束总成', '套', '连接车门内的开关、电机与车身电路。');
+    ('MAT-A', '车门线束总成', '套', '连接车门内的开关、电机与车身电路。', '门线束');
 
 CREATE TABLE inbound.dim_plant (
     plant_code VARCHAR,

@@ -71,6 +71,8 @@ async def test_http_refresh_publishes_source_changes_and_rejects_confirmed_failu
     grant = issue(profile, "consumer", ["metadata:read", "instances:read"], scope)
     query = {"pageSize": 2, "sort": [{"property": "id", "direction": "asc"}]}
     old_page = success(consume(profile, grant, "POST", SEARCH, json=query))
+    find = f"/objects/{LOAN}/find"
+    assert not success(profile.req("POST", find, json={"text": "新需求"}))["items"]
     assert keys(old_page) == [1, 2] and keys(success(profile.req("GET", LINKS))) == ["已借出"]
     with duckdb.connect(str(path)) as db:
         db.execute("UPDATE dwd.loans SET quantity=42 WHERE loan_id=1")
@@ -103,6 +105,9 @@ async def test_http_refresh_publishes_source_changes_and_rejects_confirmed_failu
     } == {current["version"]}
     assert keys(success(profile.req("GET", LINKS))) == ["待借出"]
     assert success(profile.req("GET", f"/objects/{LOAN}/12"))["title"] == "新需求"
+    candidate = success(profile.req("POST", find, json={"text": "新需求"}))
+    assert keys(candidate) == [12]
+    assert candidate["readContext"]["readModels"][0]["version"] == current["version"]
     error(profile.req("GET", f"/objects/{LOAN}/2"), 404, "OBJECT_NOT_FOUND")
     error(
         consume(

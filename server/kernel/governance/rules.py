@@ -268,7 +268,20 @@ def semantic_role_findings(doc: dict[str, Any]) -> list[dict[str, Any]]:
     seen = set()
     result = []
     for i, prop in enumerate(object_properties(doc)):
+        if prop.get("searchable") and prop["dataType"]["base"] != "string":
+            result.append(
+                finding(doc["rid"], f"/properties/{i}/searchable", "只有文本属性可以设为可检索")
+            )
         role = prop.get("semanticRole")
+        if role in ("name", "identifier"):
+            # A type can expose several names (including arrays of aliases) or business codes.
+            if prop["dataType"]["base"] != "string":
+                result.append(
+                    finding(
+                        doc["rid"], f"/properties/{i}/semanticRole", f"语义角色 {role} 需要文本属性"
+                    )
+                )
+            continue
         if role not in allowed:
             continue
         path = f"/properties/{i}/semanticRole"

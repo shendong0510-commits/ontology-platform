@@ -14,6 +14,7 @@ from server.kernel.storage.normalization import fingerprint
 from server.kernel.storage.profile_store import current_documents
 
 from .aggregation import aggregated_view
+from .find import find_in_view
 from .interface_query import InterfaceSourceReader, plan_interface_read, search_interface
 from .object_reader import ObjectReader
 from .result_export import ExportSelection
@@ -22,6 +23,24 @@ type ReadQuery = Callable[[sqlite3.Connection, Principal], tuple[ObjectReader, d
 
 
 class QueryService(AssetService):
+    def find_objects(
+        self,
+        ctx: AuthContext,
+        name: str,
+        text: str,
+        properties: list[str] | None = None,
+        limit: int = 8,
+        *,
+        known_at: str | None = None,
+    ) -> dict[str, Any]:
+        def evaluate(
+            db: sqlite3.Connection, principal: Principal
+        ) -> tuple[ObjectReader, dict[str, Any]]:
+            read = self._reader(db, principal, name, known_at=known_at)
+            return read, find_in_view(read, text, properties, limit)
+
+        return self._run_instance_read(ctx, name, "objectsFind", evaluate)
+
     def instances(
         self,
         ctx: AuthContext,

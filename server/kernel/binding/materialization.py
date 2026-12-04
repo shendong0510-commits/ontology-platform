@@ -39,6 +39,7 @@ from .materialized_storage import (
     reservation,
     reserve_attempt,
 )
+from .search_index import build_index
 from .source_reader import RegisteredSourceReader, SourceSnapshot
 from .warehouse import registry
 
@@ -250,6 +251,14 @@ def _write_version(
         delta = candidate.deltas[rid]
         inc = candidate.incremental
         write_records(db, version, rid, member, delta, inc)
+        binding = plan.bindings[rid]
+        if binding["bindingKind"] == "object":
+            build_index(
+                db,
+                plan.inspector.by_name[binding["target"]],
+                version,
+                (json.loads(values) for _, values in member.objects),
+            )
         db.execute(
             "INSERT INTO read_model_sync VALUES (?,?,?,?,?,?,?,?,?,?)",
             (

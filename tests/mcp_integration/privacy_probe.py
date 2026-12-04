@@ -22,6 +22,7 @@ async def assert_private_binding_error(live, profile, token, forbidden):
                 assert {t.name for t in (await client.list_tools()).tools} == {
                     "describe_ontology",
                     "get_type",
+                    "find_objects",
                     "search_objects",
                     "aggregate_objects",
                     "list_saved_object_sets",
