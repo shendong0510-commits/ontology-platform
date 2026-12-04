@@ -1075,7 +1075,7 @@ class ObjectReader:
             obj, select, error_message="select 包含未授权、不存在或重复的字段"
         )
         if not self.known(self.name, row):
-            raise DomainError("OBJECT_NOT_KNOWN_AT", "该对象在指定时点尚未入库", 404)
+            raise DomainError("OBJECT_NOT_KNOWN_AT", "该对象在指定时点尚未同步", 404)
         self.derived.evaluate_page([(self.name, row, fields)])
         return {**self.output(self.name, row, fields), "readContext": self.context}
 

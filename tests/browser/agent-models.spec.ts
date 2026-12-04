@@ -218,10 +218,10 @@ test('首次配置 DeepSeek，测试通过后保存，再去 Ontology Agent 用�
   await page.getByRole('link', { name: '去问第一道问题' }).click();
   await expect(page).toHaveURL(/\/p\/workspace\/assistant$/);
   await expect(page.getByRole('button', { name: '对话模型：DeepSeek Pro' })).toBeVisible();
-  await ask(page, '工厂 A 那批车门线束最早在哪个环节晚了？');
+  await ask(page, '一厂 那批车门线束最早在哪个环节晚了？');
   await expect(answerModel(page, 1)).toHaveText('回答模型：DeepSeek Pro');
   expect(bodies[0]).toEqual({
-    question: '工厂 A 那批车门线束最早在哪个环节晚了？',
+    question: '一厂 那批车门线束最早在哪个环节晚了？',
     timeZone: 'Asia/Shanghai',
     modelRef: 'm-deepseek-v4-pro',
   });
@@ -392,7 +392,7 @@ test('同一对话从 Flash 切到 Pro，重试可以换模型，每轮保留实
   await page.screenshot({ path: testInfo.outputPath('07-model-menu.png') });
   await menu.getByRole('option', { name: /DeepSeek Flash/ }).click();
 
-  const question = '工厂 A 上午要求 09:35 到的那批车门线束，最早在哪个环节晚了？';
+  const question = '一厂 上午要求 09:35 到的那批车门线束，最早在哪个环节晚了？';
   await ask(page, question);
   await expect(answerModel(page, 1)).toHaveText('回答模型：DeepSeek Flash');
   expect(bodies[0]).toEqual({ question, timeZone: 'Asia/Shanghai', modelRef: flash.ref });

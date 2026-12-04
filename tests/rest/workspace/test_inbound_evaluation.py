@@ -27,19 +27,19 @@ def test_arrival_cutoff_uses_ingestion_and_includes_the_boundary(evaluation):
     )
     ids = ["before-first", "first-visible", "before-second", "second-visible"]
     assert [len(expectations[i][0]["rows"]) for i in ids] == [0, 1, 1, 2]
-    assert ("WMS", "DEMO-RECEIPT-002") not in expectations["before-second"][0]["visibleSources"]
-    assert ("WMS", "DEMO-RECEIPT-002") in expectations["second-visible"][0]["visibleSources"]
+    assert ("WMS", "GR/20261202/0002/01") not in expectations["before-second"][0]["visibleSources"]
+    assert ("WMS", "GR/20261202/0002/01") in expectations["second-visible"][0]["visibleSources"]
 
 
 def test_grader_checks_the_cited_row_value_and_source_separately(evaluation):
     oracle, grader, warehouse = evaluation
     answer = oracle.build(EVALUATION / "dev", warehouse)["before-second"][0]
     props = {
-        "receiptNo": "RC-DEMO-01",
+        "receiptNo": "GR20261202-0001",
         "receivedQuantity": "55",
         "unit": "套",
         "sourceSystem": "WMS",
-        "sourceRecordId": "DEMO-RECEIPT-001",
+        "sourceRecordId": "GR/20261202/0001/01",
     }
     row = {"objectType": "GoodsReceiptLine", "primaryKey": "RC-L-001", "properties": props}
     call = {
@@ -55,9 +55,9 @@ def test_grader_checks_the_cited_row_value_and_source_separately(evaluation):
     def score(message):
         return grader.grade_turn(answer, trace, message, "Asia/Shanghai")
 
-    assert score("RC-DEMO-01 实收 55 套") == [True, True, True]
-    assert score("RC-DEMO-01 实收 155 套") == [False, True, True]
-    props["sourceRecordId"] = "DEMO-RECEIPT-002"
-    assert score("RC-DEMO-01 实收 55 套") == [True, True, False]
+    assert score("GR20261202-0001 实收 55 套") == [True, True, True]
+    assert score("GR20261202-0001 实收 155 套") == [False, True, True]
+    props["sourceRecordId"] = "GR/20261202/0002/01"
+    assert score("GR20261202-0001 实收 55 套") == [True, True, False]
     row["primaryKey"] = "RC-L-002"
-    assert score("RC-DEMO-01 实收 55 套") == [False, False, False]
+    assert score("GR20261202-0001 实收 55 套") == [False, False, False]

@@ -53,7 +53,7 @@ def publish_example(profiles: Path, profile: str, warehouse: Path, model: dict[s
         ctx = AuthContext(operator.secret, "example-install")
         try:
             source = service.register_source(
-                ctx, {"displayName": "入厂物流示例数仓", "path": str(warehouse)}
+                ctx, {"displayName": "入厂物流运营示例数仓", "path": str(warehouse)}
             )
             assets = {
                 asset["displayName"]: asset
@@ -133,7 +133,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="在仓库外创建独立的入厂物流示例。")
     parser.add_argument("workspace", type=Path, help="尚未创建的外部目录")
     parser.add_argument("--profile", default="inbound-demo", help="新档案名称")
-    parser.add_argument("--warehouse", type=Path, help="可选的本机模拟数仓，仅复制示例挂接的表")
+    parser.add_argument("--warehouse", type=Path, help="可选的本机模拟数仓，按本体挂接复制 19 张业务表")
     args = parser.parse_args()
     try:
         create_workspace(args.workspace, args.profile, args.warehouse)

@@ -70,5 +70,9 @@
   "WaybillLine": {
     "x": -96.0,
     "y": -104.0
+  },
+  "TransportException": {
+    "x": 152.0,
+    "y": 210.0
   }
 }

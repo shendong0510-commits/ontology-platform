@@ -120,7 +120,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
             assert 0 <= int(row) < reads[call]["total"] == 1
             assert item["object"]["primaryKey"] == "RC-L-001"
             assert [(src["system"], src["recordId"]) for src in item["sources"]] == [
-                ("WMS", "DEMO-RECEIPT-001")
+                ("WMS", "GR/20261202/0001/01")
             ]
         # The second receipt happened at 11:26, but the warehouse learned of it at 11:28.
         for minute, expected in (("27", ["RC-L-001"]), ("28", ["RC-L-001", "RC-L-002"])):

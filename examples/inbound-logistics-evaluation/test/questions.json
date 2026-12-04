@@ -11,7 +11,7 @@
     "id": "plant-code",
     "split": "test",
     "category": "唯一名称",
-    "question": "工厂A的工厂代码是什么？",
+    "question": "一厂的工厂代码是什么？",
     "asOf": "2026-12-02T14:00:00+08:00",
     "timeZone": "Asia/Shanghai"
   },
