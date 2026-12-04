@@ -1,7 +1,13 @@
 """对话界面的只读业务查询入口。"""
 
+import asyncio
+import json
+from collections.abc import AsyncIterator, Awaitable, Callable
+from typing import Any
+
+from anyio import CancelScope
 from fastapi import APIRouter, Request
-from starlette.responses import JSONResponse
+from starlette.responses import JSONResponse, StreamingResponse
 
 from server.agent.contracts import ChatRequest
 from server.agent.examples import example_questions
@@ -15,10 +21,14 @@ from server.agent.model_settings import (
     test_credentials,
 )
 from server.agent.sessions import Conversations
+from server.agent.worker_stream import ProgressHandler
 from server.kernel import AuthContext, DomainError, OntologyService
 
 from .routing import register
 from .support import body, call, credential, queries
+
+ChatTurn = tuple[dict[str, Any], dict[str, Any]]
+ChatCall = Callable[[ProgressHandler | None], Awaitable[ChatTurn]]
 
 
 def install(router: APIRouter) -> None:
@@ -92,6 +102,31 @@ def install(router: APIRouter) -> None:
         queries(request, set())
         return await call(request, profileId, "instances:read", example_questions)
 
+    def prepare_chat(request: Request, profileId: str) -> ChatCall:
+        data = body(request, ChatRequest, metadata_aliases=False)
+        bound = request.scope.get("server")
+        if not bound or not isinstance(bound[1], int) or not 0 < bound[1] < 65536:
+            raise DomainError("AGENT_UNAVAILABLE", "本机 MCP 监听端口不可用", 503)
+        # 消费令牌只发回本机监听端口。Host 和转发头由客户端提供，不能用来拼 MCP 地址。
+        origin = f"http://127.0.0.1:{bound[1]}"
+        svc = OntologyService(
+            request.app.state.profile_manager.open(profileId), initialize_schema=False
+        )
+        ctx = AuthContext(credential(request), request.state.request_id)
+
+        async def ask(on_progress: ProgressHandler | None) -> ChatTurn:
+            return await conversations.turn(
+                svc,
+                ctx,
+                data,
+                request.headers["idempotency-key"].strip(),
+                origin,
+                request.is_disconnected,
+                on_progress,
+            )
+
+        return ask
+
     @register(
         router,
         "POST",
@@ -104,24 +139,63 @@ def install(router: APIRouter) -> None:
     )
     async def chat(request: Request, profileId: str) -> JSONResponse:
         """在调用者获准的消费范围内回答问题并返回本轮业务凭证。"""
-        data = body(request, ChatRequest, metadata_aliases=False)
-        bound = request.scope.get("server")
-        if not bound or not isinstance(bound[1], int) or not 0 < bound[1] < 65536:
-            raise DomainError("AGENT_UNAVAILABLE", "本机 MCP 监听端口不可用", 503)
-        # 消费令牌只发回本机监听端口。Host 和转发头由客户端提供，不能用来拼 MCP 地址。
-        origin = f"http://127.0.0.1:{bound[1]}"
-        svc = OntologyService(
-            request.app.state.profile_manager.open(profileId), initialize_schema=False
-        )
-        ctx = AuthContext(credential(request), request.state.request_id)
-        reply, context = await conversations.turn(
-            svc,
-            ctx,
-            data,
-            request.headers["idempotency-key"].strip(),
-            origin,
-            request.is_disconnected,
-        )
+        reply, context = await prepare_chat(request, profileId)(None)
         return JSONResponse(
-            {"data": reply, "readContext": context, "warnings": [], "requestId": ctx.request_id}
+            {
+                "data": reply,
+                "readContext": context,
+                "warnings": [],
+                "requestId": request.state.request_id,
+            }
+        )
+
+    @register(
+        router,
+        "POST",
+        "/agent/chat/stream",
+        "agent_chat_stream",
+        "instances:read",
+        model=ChatRequest,
+        idempotent="required",
+        read_only=True,
+    )
+    async def chat_stream(request: Request, profileId: str) -> StreamingResponse:
+        """逐步返回当前查询进度及经过核验的最终答复。"""
+        ask = prepare_chat(request, profileId)
+
+        async def events() -> AsyncIterator[str]:
+            queue: asyncio.Queue[tuple[str, dict[str, Any]]] = asyncio.Queue()
+
+            async def execute() -> None:
+                try:
+                    reply, _ = await ask(
+                        lambda step: queue.put_nowait(("progress", step.model_dump()))
+                    )
+                    queue.put_nowait(("reply", reply))
+                except DomainError as exc:
+                    queue.put_nowait(("error", {"code": exc.code, "message": exc.message}))
+                except Exception:
+                    queue.put_nowait(
+                        ("error", {"code": "AGENT_UNAVAILABLE", "message": "问答服务暂不可用"})
+                    )
+
+            task = asyncio.create_task(execute())
+            try:
+                while True:
+                    event, document = await queue.get()
+                    yield f"event: {event}\ndata: {json.dumps(document, ensure_ascii=False)}\n\n"
+                    if event != "progress":
+                        break
+            finally:
+                task.cancel()
+                with CancelScope(shield=True):
+                    await asyncio.gather(task, return_exceptions=True)
+
+        return StreamingResponse(
+            events(),
+            media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
         )

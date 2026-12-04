@@ -11,6 +11,7 @@ from .reasoning import ReasoningEffort
 
 
 class WorkerRequest(StrictModel):
+    protocol: Literal[1, 2] = 1
     question: str
     asOf: str
     timeZone: str
@@ -39,13 +40,40 @@ class WorkerFailure(StrictModel):
     ]
 
 
+class ProgressStep(StrictModel):
+    label: str = Field(min_length=1, max_length=500)
+    summary: str = Field(max_length=500)
+    failed: bool
+
+
+class WorkerProgress(StrictModel):
+    type: Literal["progress"]
+    step: ProgressStep
+
+
+class WorkerResultLine(WorkerResult):
+    type: Literal["result"]
+
+
+class WorkerFailureLine(WorkerFailure):
+    type: Literal["failure"]
+
+
+WORKER_LINE = TypeAdapter(WorkerProgress | WorkerResultLine | WorkerFailureLine)
 WORKER_OUTPUT = TypeAdapter(WorkerResult | WorkerFailure)
 
 
 def protocol_schema() -> dict[str, Any]:
     # Each direction has its own entry point. Keep shared definitions at the document root
     # so independent JSON Schema implementations resolve the same references.
-    schema = TypeAdapter(WorkerRequest | WorkerResult | WorkerFailure).json_schema()
+    schema = TypeAdapter(
+        WorkerRequest
+        | WorkerResult
+        | WorkerFailure
+        | WorkerProgress
+        | WorkerResultLine
+        | WorkerFailureLine
+    ).json_schema()
     return {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "Ontology Agent worker protocol",

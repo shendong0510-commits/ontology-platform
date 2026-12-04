@@ -122,6 +122,30 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
             assert [(src["system"], src["recordId"]) for src in item["sources"]] == [
                 ("WMS", "GR/20261202/0001/01")
             ]
+        streamed = host.req(
+            "POST",
+            f"/api/v1/profiles/{profile}/agent/chat/stream",
+            token=operator.secret,
+            headers={"Idempotency-Key": str(uuid4())},
+            timeout=45,
+            json={
+                "question": "运单行 WL-001 有哪些签收记录？",
+                "asOf": "2026-12-02T11:00:00+08:00",
+            },
+        )
+        assert streamed.status_code == 200
+        frames = [frame.splitlines() for frame in streamed.text.strip().split("\n\n")]
+        kinds = [kind.removeprefix("event: ") for kind, _ in frames]
+        values = [json.loads(data.removeprefix("data: ")) for _, data in frames]
+        assert kinds == ["progress"] * (len(values) - 1) + ["reply"]
+        final = values[-1]
+        receipt = json.loads(
+            (tmp_path / "receipts" / f"web-{final['receiptId']}.json").read_bytes()
+        )
+        assert len(receipt["reads"]) == len(values) - 1 > 0
+        assert values[:-1] == final["steps"] and receipt["reply"] == final
+        assert [item["object"] for item in final["evidence"]] == [reply["evidence"][0]["object"]]
+        assert final["outcome"] == "verified" and "55" in final["message"]
         # The second receipt happened at 11:26, but the warehouse learned of it at 11:28.
         for minute, expected in (("27", ["RC-L-001"]), ("28", ["RC-L-001", "RC-L-002"])):
             next_reply = success(

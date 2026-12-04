@@ -880,7 +880,12 @@ def enrich_openapi(result: dict[str, Any]) -> None:
                 )
             if identifier == "read_model_status":
                 operation["x-error-codes"]["409"].append("READ_MODEL_NOT_CONFIGURED")
-            if identifier == "agent_chat":
+            if identifier == "agent_chat_stream":
+                operation["responses"]["200"] = {
+                    "description": "查询进度，最后为 reply 或 error 事件",
+                    "content": {"text/event-stream": {"schema": {"type": "string"}}},
+                }
+            if identifier in {"agent_chat", "agent_chat_stream"}:
                 operation["x-required-operations"] = ["metadata:read", "instances:read"]
                 codes = operation["x-error-codes"]
                 codes["403"].append("AGENT_SCOPE_REQUIRED")

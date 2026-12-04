@@ -20,6 +20,7 @@ from .model_settings import select_model
 from .receipts import archive_receipt, check_citations
 from .worker import run_worker
 from .worker_protocol import WorkerRequest
+from .worker_stream import ProgressHandler
 
 SESSION_TTL = 3600
 MAX_SESSIONS = 128
@@ -81,6 +82,7 @@ class Conversations:
         key: str,
         origin: str,
         disconnected: Callable[[], Awaitable[bool]],
+        on_progress: ProgressHandler | None = None,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         self._prune()
         profile = service.store.profile_id
@@ -149,11 +151,19 @@ class Conversations:
                 memory=session.memory if as_of == session.as_of else None,
                 **({"reasoningEffort": effort} if effort is not None else {}),
             )
+            if on_progress is not None:
+                request.protocol = 2
             payload = request.model_dump(exclude_unset=True)
             # 子进程会通过 MCP 回到同一档案。等待它时持有写事务会阻塞它自己的查询。
             with consumer_access(service, ctx, access) as (token, fingerprint):
                 result = await run_worker(
-                    origin, profile, token, payload, disconnected, selection=selection
+                    origin,
+                    profile,
+                    token,
+                    payload,
+                    disconnected,
+                    selection=selection,
+                    **({"on_progress": on_progress} if on_progress is not None else {}),
                 )
                 if (
                     result.get("version") != access.version

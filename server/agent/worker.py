@@ -14,7 +14,8 @@ from pydantic import ValidationError
 from server.kernel import DomainError
 
 from .model_settings import Selection
-from .worker_protocol import WORKER_OUTPUT, WorkerResult
+from .worker_protocol import WORKER_OUTPUT, WorkerFailure, WorkerResult
+from .worker_stream import ProgressHandler, read_stream
 
 TURN_TIMEOUT = 180
 
@@ -35,6 +36,7 @@ async def run_worker(
     disconnected: Callable[[], Awaitable[bool]],
     *,
     selection: Selection,
+    on_progress: ProgressHandler | None = None,
 ) -> dict[str, Any]:
     node = shutil.which("node")
     entry = agent_entry()
@@ -70,28 +72,36 @@ async def run_worker(
         raise DomainError("AGENT_UNAVAILABLE", "无法启动 Pi Agent", 503) from exc
     # Windows 的 selector 事件循环不能读子进程管道。在线程中收发，主循环仍能响应浏览器取消。
     encoded = json.dumps(payload, ensure_ascii=False, allow_nan=False).encode("utf-8")
-    work = asyncio.create_task(asyncio.to_thread(process.communicate, input=encoded))
+
+    async def read_output() -> WorkerFailure | WorkerResult:
+        if payload.get("protocol") == 2:
+            return await read_stream(process, encoded, on_progress)
+        output, _ = await asyncio.to_thread(process.communicate, input=encoded)
+        if process.returncode != 0:
+            raise DomainError("AGENT_UNAVAILABLE", "Pi Agent 进程未完成本轮查询", 503)
+        try:
+            return WORKER_OUTPUT.validate_json(output)
+        except ValidationError as exc:
+            raise DomainError("AGENT_BAD_RESPONSE", "Pi Agent 返回的答复格式无效", 502) from exc
+
+    work = asyncio.create_task(read_output())
     try:
         async with asyncio.timeout(TURN_TIMEOUT):
             while not work.done():
                 await asyncio.wait({work}, timeout=0.25)
                 if await disconnected():
                     raise DomainError("AGENT_CANCELLED", "本次问答已停止", 409)
-            output, _ = work.result()
+            result = work.result()
     except TimeoutError as exc:
         raise DomainError("AGENT_TIMEOUT", "本次问答超时，可以重试", 504) from exc
     finally:
         if process.poll() is None:
             process.kill()
-        await asyncio.shield(work)
+        await asyncio.shield(asyncio.gather(work, return_exceptions=True))
     if process.returncode != 0:
         raise DomainError("AGENT_UNAVAILABLE", "Pi Agent 进程未完成本轮查询", 503)
-    try:
-        result = WORKER_OUTPUT.validate_json(output)
-    except ValidationError as exc:
-        raise DomainError("AGENT_BAD_RESPONSE", "Pi Agent 返回的答复格式无效", 502) from exc
     if isinstance(result, WorkerResult):
-        return result.model_dump(exclude_unset=True)
+        return result.model_dump(exclude_unset=True, exclude={"type"})
     if result.error == "TIME_ZONE_INVALID":
         raise DomainError("SCHEMA_INVALID", "timeZone 需要有效的 IANA 时区", 422)
     if result.error == "AGENT_BAD_RESPONSE":

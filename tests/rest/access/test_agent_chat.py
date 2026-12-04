@@ -184,7 +184,8 @@ async def test_late_evidence_returns_a_safe_service_error(tmp_path, monkeypatch)
 
 @pytest.mark.asyncio
 @pytest.mark.skipif(not shutil.which("node"), reason="需要 Node.js")
-async def test_disconnect_reaps_the_running_node_worker(tmp_path, monkeypatch):
+@pytest.mark.parametrize("payload", [{}, {"protocol": 2}])
+async def test_disconnect_reaps_the_running_node_worker(tmp_path, monkeypatch, payload):
     entry = tmp_path / "running.mjs"
     entry.write_text(
         'import { writeFileSync } from "node:fs";\n'
@@ -213,7 +214,7 @@ async def test_disconnect_reaps_the_running_node_worker(tmp_path, monkeypatch):
                 "http://127.0.0.1",
                 "test",
                 "test",
-                {},
+                payload,
                 disconnected,
                 selection=worker.Selection("ref", "faux-1", "test", "test", "fake/fixture", "", ""),
             ),
@@ -459,3 +460,77 @@ async def test_verified_reply_requires_a_matching_receipt_and_actual_model(
         response = await send({"question": "你好"})
         assert response.status_code == 200
         assert response.json()["data"]["outcome"] == "conversation"
+
+
+@pytest.mark.asyncio
+async def test_stream_delivers_steps_busy_and_cross_endpoint_replay(chat_profile, monkeypatch):
+    from server.agent.worker_protocol import ProgressStep
+
+    profile, _, _, calls, fake, send, client = chat_profile
+    reached, release = asyncio.Event(), asyncio.Event()
+    step = ProgressStep(label="查询对象", summary="查到 1 条记录", failed=False)
+    headers = {"Authorization": f"Bearer {profile.operator}", "Idempotency-Key": "stream"}
+    url = f"/api/v1/profiles/{profile.name}/agent/chat/stream"
+    body = {"question": "核对记录"}
+
+    async def reporting(*args, on_progress, **kwargs):
+        assert args[3]["protocol"] == 2
+        on_progress(step)
+        reached.set()
+        await release.wait()
+        return await fake(*args, **kwargs)
+
+    async def stream():
+        response = await client.post(url, headers=headers, json=body)
+        assert response.headers["content-type"].startswith("text/event-stream")
+        return [
+            (event.removeprefix("event: "), json.loads(data.removeprefix("data: ")))
+            for event, data in (frame.splitlines() for frame in response.text.strip().split("\n\n"))
+        ]
+
+    monkeypatch.setattr(sessions, "run_worker", reporting)
+    async with client:
+        pending = asyncio.create_task(stream())
+        await asyncio.wait_for(reached.wait(), 5)
+        try:
+            [(event, busy)] = await stream()
+            assert event == "error" and busy["code"] == "AGENT_BUSY"
+        finally:
+            release.set()
+        progress, (event, reply) = await pending
+        assert progress == ("progress", step.model_dump())
+        assert event == "reply" and reply["receiptId"]
+        assert await stream() == [("reply", reply)]
+        assert (await send(body, "stream")).json()["data"] == reply
+        assert len(calls) == 1
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("variant", ["bytes", "count", "after_terminal"])
+async def test_invalid_worker_stream_is_bounded(tmp_path, monkeypatch, variant):
+    if not shutil.which("node"):
+        pytest.skip("需要 Node.js")
+    frame = '{"type":"progress","step":{"label":"Q","summary":"1","failed":false}}\n'
+    terminal = '{"type":"failure","error":"AGENT_UNAVAILABLE"}\n'
+    scripts = {
+        "bytes": 'process.stdout.write("x".repeat(1024 * 1024 + 1))',
+        "count": f"process.stdout.write({json.dumps(frame)}.repeat(65))",
+        "after_terminal": f"process.stdout.write({json.dumps(terminal + frame)})",
+    }
+    entry = tmp_path / "frames.mjs"
+    entry.write_text(scripts[variant], encoding="utf-8")
+    monkeypatch.setenv("ONTOLOGY_AGENT_ENTRY", str(entry))
+
+    async def connected():
+        return False
+
+    with pytest.raises(DomainError) as err:
+        await worker.run_worker(
+            "http://127.0.0.1",
+            "test",
+            "test",
+            {"protocol": 2},
+            connected,
+            selection=worker.Selection("ref", "faux-1", "test", "test", "fake/fixture", "", ""),
+        )
+    assert err.value.code == "AGENT_BAD_RESPONSE"

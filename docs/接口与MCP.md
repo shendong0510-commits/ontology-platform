@@ -108,6 +108,16 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 问答首页通过同一档案下的 `GET /agent/examples` 读取示例问题。部署者可在档案目录放置 `agent-examples.json`，每项填函数 API 名 `function`、按钮名称 `label` 和完整问句 `question`。页面只展示当前消费范围允许的函数对应的问题。未配置时返回空列表，仍可自由提问。 [示例文件](../examples/inbound-logistics/agent-examples.json)
 
+问答页可用 `fetch` 向 `POST /api/v1/profiles/{profileId}/agent/chat/stream` 发送相同的 JSON、Bearer 和 `Idempotency-Key`。响应类型是 `text/event-stream`。按空行分帧，读取 `event` 和 JSON 编码的 `data`。
+
+| 事件 | data |
+| --- | --- |
+| `progress` | `{"label":"查询签收记录","summary":"查到 1 条记录","failed":false}`。每完成一次业务查询发一条。 |
+| `reply` | 完整的 `ChatReply`，含 `receiptId`、`conversationId` 和凭证。流结束。 |
+| `error` | `{"code":"AGENT_BUSY","message":"该请求仍在进行"}`。流结束。 |
+
+重复发送已经完成的请求只收到一次 `reply`。原请求正在运行时返回 `AGENT_BUSY`。鉴权、幂等键或请求体在建立流之前被拒时，按常规 HTTP JSON 错误处理。中途断开会取消本轮查询。
+
 每次发送带平台登录令牌和 `Idempotency-Key`，请求填写 `question`。首问可提供带偏移的 `asOf` 和 IANA 时区 `timeZone`。追问带回 `conversationId`。省略 `asOf` 会沿用会话时点，主动切换时点会清掉上一轮定位的对象。使用操作者身份时，平台临时签发只读消费令牌。存在多个合格范围时通过 `ONTOLOGY_AGENT_SCOPE` 指定 API 名或 RID。会话空闲一小时或服务重启后需新建。
 
 普通问候和使用说明返回 `conversation`，不附业务凭证。业务问题返回 `verified`、`clarification` 或 `unverified`。正文引用对应**本轮** `evidence` 的 `ref`。来源记录提供 `system`、`recordId`，并可附上发生时间 `occurredAt` 和同步时间 `ingestedAt`。 [请求与响应](../server/agent/contracts.py) · [会话与权限测试](../tests/rest/access/test_agent_chat.py)
