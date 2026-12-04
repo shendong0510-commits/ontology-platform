@@ -30,6 +30,7 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
                     "查到厂时间",
                 ]
                 scope = service.scopes(ctx)[0]
+                assert scope["description"].strip()
                 reader = service.issue_token(
                     ctx,
                     role="consumer",

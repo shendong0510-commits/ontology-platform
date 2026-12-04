@@ -155,7 +155,20 @@ def supplier(db, plan, day):
         "mode": "records",
         "rows": rows,
         "metrics": {k: counts[k] for k in plan["metrics"]},
-        "replay": {"lookupRows": groups, "deliveryPerformance": True, "mode": "records"},
+        "replay": {
+            "lookupRows": groups,
+            "mode": "records",
+            "comparison": {
+                "link": {
+                    "type": "WaybillLine",
+                    "thresholdKey": "requestLineId",
+                    "eventKey": "deliveryStopId",
+                },
+                "threshold": {"type": "InboundRequestLine", "time": "arrivalWindowEnd"},
+                "event": {"type": "StopEvent", "key": "stopId", "time": "occurredAt"},
+                "format": "已到 {total} 票，准时 {within} 票，晚到 {over} 票。",
+            },
+        },
     }
 
 
@@ -229,6 +242,11 @@ def receipts(db, q, recipe, fields):
     result = function("ReconcileWaybillReceipts", "Waybill", q["waybill_id"], [row], fields)
     if not slips and "receivedQuantity" in fields:
         result["receiptUnknown"] = True
+        result["replay"]["unknownWhen"] = {
+            "count": "receiptCount",
+            "amount": "receivedQuantity",
+            "message": "这个时点查不到收货凭证，实收数量还无法确认。",
+        }
     return result
 
 

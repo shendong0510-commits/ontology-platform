@@ -240,6 +240,12 @@ def effective_scope(db: sqlite3.Connection, token_id: str) -> tuple[dict[str, An
     # Discovery follows the selected release without changing old scope fingerprints.
     if dedicated:
         effective["dedicatedFunctions"] = dict(sorted(dedicated.items()))
+    if description := scope.get("description", "").strip():
+        effective["guidance"] = {
+            "text": description,
+            "scope": scope["apiName"],
+            "scopeVersion": scope["version"],
+        }
     return effective, digest, set(scope["operations"])
 
 

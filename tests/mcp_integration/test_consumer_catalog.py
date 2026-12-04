@@ -18,6 +18,7 @@ async def test_consumer_catalog_mcp_exchange_cursor_and_recheck_discovery(mcp_li
     live = mcp_live
     profile = live.archive()
     docs, scope = consumer_catalog()
+    scope["description"] = "仅按现场首次登记的时点统计。"
     profile.publish(draft([*docs, scope]))
     operations = ["metadata:read", "instances:read"]
     full = issue(profile, "consumer", operations, scope)
@@ -42,6 +43,11 @@ async def test_consumer_catalog_mcp_exchange_cursor_and_recheck_discovery(mcp_li
         unpaged = (await call(client, tools, "describe_ontology", {"kind": "objectType"}))["data"]
         assert len(unpaged["items"]) == 50 and unpaged["total"] == 61
         assert "capabilities" not in unpaged
+        assert unpaged["guidance"] == {
+            "scope": scope["apiName"],
+            "scopeVersion": 1,
+            "text": scope["description"],
+        }
 
         query = {"kind": "objectType", "q": "catalogdevice", "pageSize": 25}
         first_response = rest_page(full, **query, includeCapabilities="true")
@@ -59,6 +65,7 @@ async def test_consumer_catalog_mcp_exchange_cursor_and_recheck_discovery(mcp_li
                 },
             )
         )["data"]
+        assert "guidance" not in first and "guidance" not in second
         third = success(rest_page(full, **query, cursor=second["nextCursor"]))
         assert first["capabilities"] == second["capabilities"]
         assert set(second["capabilities"]["tools"]) == set(tools)
@@ -125,6 +132,7 @@ async def test_consumer_catalog_mcp_exchange_cursor_and_recheck_discovery(mcp_li
         narrowed["objectTypes"].remove(VISIBLE_NAMES[0])
         narrowed["properties"].pop(VISIBLE_NAMES[0])
         narrowed["linkTypes"] = []
+        narrowed["description"] = "使用新的统计窗口。"
         profile.publish(
             {
                 "base_version": 1,
@@ -145,6 +153,23 @@ async def test_consumer_catalog_mcp_exchange_cursor_and_recheck_discovery(mcp_li
             "CURSOR_STALE",
         )
         await call(client, tools, "get_type", {"apiName": VISIBLE_LINK}, "RESOURCE_NOT_FOUND")
+        updated = (await call(client, tools, "describe_ontology", query))["data"]
+        assert updated["guidance"] == {
+            "scope": scope["apiName"],
+            "scopeVersion": 2,
+            "text": narrowed["description"],
+        }
+        narrowed["version"] = 2
+        narrowed["description"] = "   "
+        profile.publish(
+            {
+                "base_version": 2,
+                "summary": "清空范围指引",
+                "operations": [replace_op(narrowed)],
+                "observations": [],
+            }
+        )
+        assert "guidance" not in (await call(client, tools, "describe_ontology", query))["data"]
         for absent in ("export_results", "execute", "approve", "merge"):
             with pytest.raises(MCPError) as unimplemented:
                 await client.call_tool(absent, {})

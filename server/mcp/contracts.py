@@ -121,7 +121,14 @@ class CatalogData(StrictModel):
     nextCursor: str | None
 
 
+class ScopeGuidance(StrictModel):
+    text: str = Field(min_length=1, max_length=4000)
+    scope: Name
+    scopeVersion: int = Field(ge=1)
+
+
 class ConsumeCatalogData(CatalogData):
+    guidance: ScopeGuidance | None = None
     capabilities: ConsumerCapabilities | None = None
 
 

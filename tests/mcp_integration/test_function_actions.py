@@ -86,7 +86,14 @@ def test_scoped_function_call_and_action_discovery(tmp_path):
                 params={"kind": "actionType", "includeCapabilities": "true"},
             )
         )
-        assert directory["data"] == rest
+        assert directory["data"] == {
+            **rest,
+            "guidance": {
+                "scope": scope["apiName"],
+                "text": scope["description"],
+                "scopeVersion": 1,
+            },
+        }
         assert {d["rid"] for d in rest["items"]} == {action["rid"], computed_action["rid"]}
         assert set(rest["capabilities"]["tools"]) == set(tools)
         assert "actionExecution" in rest["capabilities"]["unsupported"]

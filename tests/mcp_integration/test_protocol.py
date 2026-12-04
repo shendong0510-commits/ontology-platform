@@ -336,6 +336,11 @@ async def test_mcp_official_nine_tools_and_human_gate(mcp_live):
         ]
         catalog = await call(client, tools, "describe_ontology", {"kind": "objectType"})
         assert catalog["data"]["total"] == 3
+        assert catalog["data"].pop("guidance") == {
+            "scope": scope["apiName"],
+            "text": scope["description"],
+            "scopeVersion": 1,
+        }
         assert catalog["data"] == success(
             live.req(
                 "GET",

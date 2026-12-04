@@ -19,9 +19,10 @@ def catalog_resources(
     params: dict[str, str],
     *,
     include_capabilities: bool = False,
+    include_guidance: bool = False,
 ) -> dict[str, Any]:
     principal = None
-    if include_capabilities:
+    if include_capabilities or include_guidance:
         principal = service.authorize(ctx, "metadata:read")
         if principal.role != "consumer":
             raise DomainError("OPERATION_FORBIDDEN", "消费能力说明需要消费令牌", 403)
@@ -80,7 +81,9 @@ def catalog_resources(
         ),
         cursor=params.get("cursor"),
     )
-    if principal is not None:
+    if include_guidance and principal and (guidance := (principal.scope or {}).get("guidance")):
+        result["guidance"] = guidance
+    if include_capabilities and principal:
         result["capabilities"] = capabilities(principal).model_dump(exclude_none=True)
     return result
 

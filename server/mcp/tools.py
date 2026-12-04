@@ -308,6 +308,7 @@ def invoke(
             ctx,
             parameters,
             include_capabilities=bool(args.get("includeCapabilities")),
+            include_guidance=name == "describe_ontology" and not parameters.get("cursor"),
         )
     if name == "get_type":
         return lookup_type(service, ctx, args["apiName"], include_links=True)
