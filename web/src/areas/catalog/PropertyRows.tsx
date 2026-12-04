@@ -9,7 +9,7 @@ import { SharedPropertyPicker } from './SharedProperties';
 import { propertyBases, sharedProperties } from '@/lib/model/sharedPropertyModel';
 import { propertyFrom } from './tableToType';
 import { roleProblems } from '@/lib/model/semanticRoles';
-import { SemanticRolePicker } from './SemanticRolePicker';
+import { SearchableSwitch, SemanticRolePicker } from './SemanticRolePicker';
 import { objectProperties, type Property, type Resource } from '@/lib/model/types';
 import { copy, propertyRowText as text } from '@/lib/text/uiText';
 import { ValueVersionPicker } from './ValueTypes';
@@ -175,13 +175,22 @@ function PropertyRow({
 }) {
   const prefix = `properties/${prop.rid}/`;
   const siblings = objectProperties(resource);
-  const moreFields = ['sharedPropertyType', 'valueType', 'derived', 'visibility', 'description', 'semanticRole'];
-  // 定位到“更多”里的字段，或已选的语义角色因改类型等不再成立时，自动展开；之后仍可收起。
+  const moreFields = [
+    'sharedPropertyType',
+    'valueType',
+    'derived',
+    'visibility',
+    'description',
+    'semanticRole',
+    'searchable',
+  ];
+  // 定位到“更多”里的字段，或已选的语义角色、检索设置因改类型等不再成立时，自动展开；之后仍可收起。
   const locatedHere = moreFields.some(
     key => located?.field === prefix + key || !!located?.field.startsWith(prefix + key + '/'),
   );
   const roleBroken = !!prop.semanticRole && roleProblems(prop.semanticRole, prop, siblings).length > 0;
-  const wanted = locatedHere || roleBroken;
+  const searchBroken = !!prop.searchable && prop.dataType.base !== 'string';
+  const wanted = locatedHere || roleBroken || searchBroken;
   const [opened, setOpened] = useState(wanted);
   const [wasWanted, setWasWanted] = useState(wanted);
   if (wanted !== wasWanted) {
@@ -338,16 +347,28 @@ function PropertyRow({
               showSourceLink={false}
             />
           </div>
-          <SemanticRolePicker
-            prop={prop}
-            siblings={siblings}
-            field={prefix + 'semanticRole'}
-            issue={
-              errors[prefix + 'semanticRole'] ??
-              (located?.field === prefix + 'semanticRole' ? located.message : undefined)
-            }
-            onChange={onChange}
-          />
+          <div className="form-pair">
+            <SemanticRolePicker
+              prop={prop}
+              siblings={siblings}
+              field={prefix + 'semanticRole'}
+              issue={
+                errors[prefix + 'semanticRole'] ??
+                (located?.field === prefix + 'semanticRole' ? located.message : undefined)
+              }
+              onChange={onChange}
+            />
+            <SearchableSwitch
+              prop={prop}
+              always={isKey || isTitle}
+              field={prefix + 'searchable'}
+              issue={
+                errors[prefix + 'searchable'] ??
+                (located?.field === prefix + 'searchable' ? located.message : undefined)
+              }
+              onChange={onChange}
+            />
+          </div>
           <ValueVersionPicker
             reference={prop.valueType}
             dataType={prop.dataType}

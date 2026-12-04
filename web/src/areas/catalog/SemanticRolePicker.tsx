@@ -1,5 +1,5 @@
-import { Button, FormGroup, HTMLSelect } from '@blueprintjs/core';
-import { isSemanticRole, roleProblems, semanticRoles, withRole } from '@/lib/model/semanticRoles';
+import { Button, FormGroup, HTMLSelect, Switch } from '@blueprintjs/core';
+import { isSemanticRole, roleProblems, semanticRoles, withRole, withSearchable } from '@/lib/model/semanticRoles';
 import type { Property } from '@/lib/model/types';
 import { semanticRoleText as text } from '@/lib/text/semanticRoleText';
 
@@ -67,6 +67,48 @@ export function SemanticRolePicker({
             };
           }),
         ]}
+      />
+    </FormGroup>
+  );
+}
+
+/**
+ * 对象检索和 Agent 能否按这个属性找到对象。主键和标题总能找到，只显示不让改。
+ * 已开启的属性改成非文本后仍可关闭，原因写在下方。
+ */
+export function SearchableSwitch({
+  prop,
+  always,
+  field,
+  issue,
+  onChange,
+}: {
+  prop: Property;
+  /** 主键或标题。 */
+  always: boolean;
+  field: string;
+  issue?: string;
+  onChange: (value: Property) => void;
+}) {
+  const textual = prop.dataType.base === 'string';
+  const on = !!prop.searchable;
+  const problem = issue ?? (on && !textual ? text.searchable.textOnly : undefined);
+  return (
+    <FormGroup
+      className="searchable-switch"
+      label={text.searchable.label}
+      labelFor={prop.rid + '-searchable'}
+      helperText={
+        problem ?? (always ? text.searchable.always : textual ? text.searchable.hint : text.searchable.textOnly)
+      }
+      intent={problem ? 'danger' : 'none'}
+    >
+      <Switch
+        id={prop.rid + '-searchable'}
+        data-field={field}
+        checked={always || on}
+        disabled={always || (!on && !textual)}
+        onChange={event => onChange(withSearchable(prop, event.currentTarget.checked))}
       />
     </FormGroup>
   );

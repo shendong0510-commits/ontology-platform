@@ -981,6 +981,7 @@ export const fields: Record<string, string> = {
   derived: '由函数计算',
   function: '函数',
   semanticRole: '语义角色',
+  searchable: '可检索',
 };
 export const errors: Record<string, string> = {
   TOKEN_INVALID: '当前会话已失效，请重新进入工作区。',

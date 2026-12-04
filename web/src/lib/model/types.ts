@@ -59,10 +59,16 @@ export interface PropertyShape {
   valueLabels?: Record<string, string> | null;
   derived?: DerivedConfig | null;
 }
-/** 属性在业务上承担的角色。问答按角色找来源、记录号和时间字段，不按字段名猜。 */
-export type SemanticRole = 'sourceSystem' | 'sourceRecordId' | 'occurredAt' | 'knowledgeTime' | 'plannedAt';
+/**
+ * 属性在业务上承担的角色。检索按名称和编码决定是否纠正错字；
+ * 问答按角色找来源、记录号和时间字段，不按字段名猜。
+ */
+export type SemanticRole =
+  'name' | 'identifier' | 'sourceSystem' | 'sourceRecordId' | 'occurredAt' | 'knowledgeTime' | 'plannedAt';
 export interface Property extends Common, PropertyShape {
   kind: 'property';
+  /** 对象检索和 Agent 能否按这个属性的值找到对象。未开启时省略。 */
+  searchable?: boolean;
   /** 未指定时省略，不写 null。 */
   semanticRole?: SemanticRole;
 }

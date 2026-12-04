@@ -1,4 +1,5 @@
 import { copy } from '@/lib/text/uiText';
+import { semanticRoleText } from '@/lib/text/semanticRoleText';
 import { resourceLabel } from '@/lib/text/displayLabels';
 import {
   Button,
@@ -339,6 +340,8 @@ function ResourceDetail({
           {resource.primaryKey === row.original.apiName && <span>{copy.c128}</span>}
           {resource.titleProperty === row.original.apiName && <span>{copy.c129}</span>}
           {row.original.required && <span>{copy.c130}</span>}
+          {row.original.semanticRole && <span>{semanticRoleText.roles[row.original.semanticRole]}</span>}
+          {row.original.searchable && <span>{semanticRoleText.searchable.label}</span>}
         </span>
       ),
     },
