@@ -84,6 +84,7 @@ class Conversations:
         origin: str,
         disconnected: Callable[[], Awaitable[bool]],
         on_progress: ProgressHandler | None = None,
+        on_started: Callable[[], None] | None = None,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         self._prune()
         profile = service.store.profile_id
@@ -164,7 +165,8 @@ class Conversations:
                     payload,
                     disconnected,
                     selection=selection,
-                    **({"on_progress": on_progress} if on_progress is not None else {}),
+                    on_progress=on_progress,
+                    on_started=on_started,
                 )
                 if (
                     result.get("version") != access.version

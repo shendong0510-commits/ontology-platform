@@ -37,6 +37,7 @@ async def run_worker(
     *,
     selection: Selection,
     on_progress: ProgressHandler | None = None,
+    on_started: Callable[[], None] | None = None,
 ) -> dict[str, Any]:
     node = shutil.which("node")
     entry = agent_entry()
@@ -86,6 +87,8 @@ async def run_worker(
 
     work = asyncio.create_task(read_output())
     try:
+        if on_started is not None:
+            on_started()
         async with asyncio.timeout(TURN_TIMEOUT):
             while not work.done():
                 await asyncio.wait({work}, timeout=0.25)

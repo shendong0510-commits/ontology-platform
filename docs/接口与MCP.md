@@ -108,15 +108,15 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 问答首页通过同一档案下的 `GET /agent/examples` 读取示例问题。部署者可在档案目录放置 `agent-examples.json`，每项填函数 API 名 `function`、按钮名称 `label` 和完整问句 `question`。页面只展示当前消费范围允许的函数对应的问题。未配置时返回空列表，仍可自由提问。 [示例文件](../examples/inbound-logistics/agent-examples.json)
 
-问答页可用 `fetch` 向 `POST /api/v1/profiles/{profileId}/agent/chat/stream` 发送相同的 JSON、Bearer 和 `Idempotency-Key`。响应类型是 `text/event-stream`。按空行分帧，读取 `event` 和 JSON 编码的 `data`。
+问答页可用 `fetch` 向 `POST /api/v1/profiles/{profileId}/agent/chat/stream` 发送相同的 JSON、Bearer 和 `Idempotency-Key`。服务先检查消费权限、会话、模型和幂等键。检查通过后返回 `text/event-stream`，检查失败返回与普通问答相同的 HTTP 状态和 JSON 错误。按空行分帧，读取 `event` 和 JSON 编码的 `data`。
 
 | 事件 | data |
 | --- | --- |
 | `progress` | `{"label":"查询签收记录","summary":"查到 1 条记录","failed":false}`。每完成一次业务查询发一条。 |
 | `reply` | 完整的 `ChatReply`，含 `receiptId`、`conversationId` 和凭证。流结束。 |
-| `error` | `{"code":"AGENT_BUSY","message":"该请求仍在进行"}`。流结束。 |
+| `error` | `{"code":"AGENT_BAD_RESPONSE","message":"答复无效","status":502}`。流结束。 |
 
-重复发送已经完成的请求只收到一次 `reply`。原请求正在运行时返回 `AGENT_BUSY`。鉴权、幂等键或请求体在建立流之前被拒时，按常规 HTTP JSON 错误处理。中途断开会取消本轮查询。
+重复发送已经完成的请求只收到一次 `reply`。原请求正在运行时收到 HTTP 409 和 `AGENT_BUSY`。建流后，错误帧的 `status` 对应该错误在普通问答接口的 HTTP 状态。中途断开会取消本轮查询。
 
 处置建议可含可选的 `action`，形如 `{"label":"更新预计到厂时间","actionType":"ReportDeliveryEta","href":"/p/demo/actions?action=ReportDeliveryEta&p.stop=ST-01","unprefilled":[]}`。页面用 `href` 打开本档案的行动表单，并提示人工补填 `unprefilled` 中的参数。模型只发起预览，用户在平台重新核对并提交。
 

@@ -2,11 +2,11 @@
 
 import asyncio
 import json
-from collections.abc import AsyncIterator, Awaitable, Callable
-from typing import Any
+from collections.abc import AsyncIterator, Callable
+from typing import Annotated, Any
 
 from anyio import CancelScope
-from fastapi import APIRouter, Request
+from fastapi import APIRouter, Depends, Request
 from starlette.responses import JSONResponse, StreamingResponse
 
 from server.agent.contracts import ChatRequest
@@ -28,7 +28,7 @@ from .routing import register
 from .support import body, call, credential, queries
 
 ChatTurn = tuple[dict[str, Any], dict[str, Any]]
-ChatCall = Callable[[ProgressHandler | None], Awaitable[ChatTurn]]
+EventQueue = asyncio.Queue[tuple[str, dict[str, Any]]]
 
 
 def install(router: APIRouter) -> None:
@@ -102,7 +102,12 @@ def install(router: APIRouter) -> None:
         queries(request, set())
         return await call(request, profileId, "instances:read", example_questions)
 
-    def prepare_chat(request: Request, profileId: str) -> ChatCall:
+    async def chat_turn(
+        request: Request,
+        profileId: str,
+        on_progress: ProgressHandler | None = None,
+        on_started: Callable[[], None] | None = None,
+    ) -> ChatTurn:
         data = body(request, ChatRequest, metadata_aliases=False)
         bound = request.scope.get("server")
         if not bound or not isinstance(bound[1], int) or not 0 < bound[1] < 65536:
@@ -114,18 +119,16 @@ def install(router: APIRouter) -> None:
         )
         ctx = AuthContext(credential(request), request.state.request_id)
 
-        async def ask(on_progress: ProgressHandler | None) -> ChatTurn:
-            return await conversations.turn(
-                svc,
-                ctx,
-                data,
-                request.headers["idempotency-key"].strip(),
-                origin,
-                request.is_disconnected,
-                on_progress,
-            )
-
-        return ask
+        return await conversations.turn(
+            svc,
+            ctx,
+            data,
+            request.headers["idempotency-key"].strip(),
+            origin,
+            request.is_disconnected,
+            on_progress,
+            on_started,
+        )
 
     @register(
         router,
@@ -139,7 +142,7 @@ def install(router: APIRouter) -> None:
     )
     async def chat(request: Request, profileId: str) -> JSONResponse:
         """在调用者获准的消费范围内回答问题并返回本轮业务凭证。"""
-        reply, context = await prepare_chat(request, profileId)(None)
+        reply, context = await chat_turn(request, profileId)
         return JSONResponse(
             {
                 "data": reply,
@@ -148,6 +151,48 @@ def install(router: APIRouter) -> None:
                 "requestId": request.state.request_id,
             }
         )
+
+    async def open_stream(request: Request, profileId: str) -> AsyncIterator[EventQueue]:
+        queue: EventQueue = asyncio.Queue()
+        started = asyncio.Event()
+
+        async def execute() -> None:
+            try:
+                reply, _ = await chat_turn(
+                    request,
+                    profileId,
+                    lambda step: queue.put_nowait(("progress", step.model_dump())),
+                    started.set,
+                )
+                queue.put_nowait(("reply", reply))
+            except Exception as exc:
+                if not started.is_set():
+                    raise
+                error = (
+                    exc
+                    if isinstance(exc, DomainError)
+                    else DomainError("INTERNAL_ERROR", "服务内部错误", 500)
+                )
+                queue.put_nowait(
+                    (
+                        "error",
+                        {"code": error.code, "message": error.message, "status": error.status},
+                    )
+                )
+            finally:
+                # Replays and preflight failures finish without starting a worker.
+                started.set()
+
+        task = asyncio.create_task(execute())
+        try:
+            await started.wait()
+            if task.done():
+                task.result()
+            yield queue
+        finally:
+            task.cancel()
+            with CancelScope(shield=True):
+                await asyncio.gather(task, return_exceptions=True)
 
     @register(
         router,
@@ -159,37 +204,17 @@ def install(router: APIRouter) -> None:
         idempotent="required",
         read_only=True,
     )
-    async def chat_stream(request: Request, profileId: str) -> StreamingResponse:
+    async def chat_stream(
+        queue: Annotated[EventQueue, Depends(open_stream, scope="request")],
+    ) -> StreamingResponse:
         """逐步返回当前查询进度及经过核验的最终答复。"""
-        ask = prepare_chat(request, profileId)
 
         async def events() -> AsyncIterator[str]:
-            queue: asyncio.Queue[tuple[str, dict[str, Any]]] = asyncio.Queue()
-
-            async def execute() -> None:
-                try:
-                    reply, _ = await ask(
-                        lambda step: queue.put_nowait(("progress", step.model_dump()))
-                    )
-                    queue.put_nowait(("reply", reply))
-                except DomainError as exc:
-                    queue.put_nowait(("error", {"code": exc.code, "message": exc.message}))
-                except Exception:
-                    queue.put_nowait(
-                        ("error", {"code": "AGENT_UNAVAILABLE", "message": "问答服务暂不可用"})
-                    )
-
-            task = asyncio.create_task(execute())
-            try:
-                while True:
-                    event, document = await queue.get()
-                    yield f"event: {event}\ndata: {json.dumps(document, ensure_ascii=False)}\n\n"
-                    if event != "progress":
-                        break
-            finally:
-                task.cancel()
-                with CancelScope(shield=True):
-                    await asyncio.gather(task, return_exceptions=True)
+            while True:
+                event, document = await queue.get()
+                yield f"event: {event}\ndata: {json.dumps(document, ensure_ascii=False)}\n\n"
+                if event != "progress":
+                    break
 
         return StreamingResponse(
             events(),

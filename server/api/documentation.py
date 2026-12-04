@@ -882,7 +882,10 @@ def enrich_openapi(result: dict[str, Any]) -> None:
                 operation["x-error-codes"]["409"].append("READ_MODEL_NOT_CONFIGURED")
             if identifier == "agent_chat_stream":
                 operation["responses"]["200"] = {
-                    "description": "查询进度，最后为 reply 或 error 事件",
+                    "description": (
+                        "通过会话、权限与模型检查后发送查询进度。"
+                        "最终 error 事件含普通接口对应的 HTTP status。"
+                    ),
                     "content": {"text/event-stream": {"schema": {"type": "string"}}},
                 }
             if identifier in {"agent_chat", "agent_chat_stream"}:
@@ -893,16 +896,20 @@ def enrich_openapi(result: dict[str, Any]) -> None:
                     [
                         "AGENT_BUSY",
                         "AGENT_CONVERSATION_GONE",
+                        "AGENT_MODEL_UNAVAILABLE",
                         "AGENT_CONTEXT_CHANGED",
                         "AGENT_CANCELLED",
                     ]
                 )
-                codes["503"].extend(["AGENT_BUSY", "AGENT_UNAVAILABLE"])
+                codes["503"].extend(
+                    ["AGENT_BUSY", "AGENT_UNAVAILABLE", "AGENT_MODEL_NOT_CONFIGURED"]
+                )
+                codes["422"].append("AGENT_REASONING_UNSUPPORTED")
                 for status, code, description in [
                     ("502", "AGENT_BAD_RESPONSE", "Agent 返回的结果无法通过校验"),
                     ("504", "AGENT_TIMEOUT", "本轮问答超过时限"),
                 ]:
-                    codes[status] = [code]
+                    codes[status] = [code, "AGENT_MODEL_FAILED"] if status == "502" else [code]
                     operation["responses"][status] = {
                         "description": description,
                         "content": {"application/json": {"schema": ApiError.model_json_schema()}},

@@ -28,7 +28,11 @@ def chat_profile(live, monkeypatch, tmp_path):
     monkeypatch.setenv("ONTOLOGY_AGENT_KEY_FILE", str(tmp_path / "agent.key"))
     monkeypatch.delenv("ONTOLOGY_AGENT_RUNS_DIR", raising=False)
 
-    async def fake(origin, name, token, payload, disconnected, *, selection):
+    async def fake(
+        origin, name, token, payload, disconnected, *, selection, on_progress=None, on_started=None
+    ):
+        if on_started is not None:
+            on_started()
         principal = service.authorize(AuthContext(token), "instances:read")
         assert principal.role == "consumer" and name == profile.name
         assert set(principal.operations) <= {"metadata:read", "instances:read", "functions:run"}
@@ -473,8 +477,9 @@ async def test_stream_delivers_steps_busy_and_cross_endpoint_replay(chat_profile
     url = f"/api/v1/profiles/{profile.name}/agent/chat/stream"
     body = {"question": "核对记录"}
 
-    async def reporting(*args, on_progress, **kwargs):
+    async def reporting(*args, on_progress, on_started, **kwargs):
         assert args[3]["protocol"] == 2
+        on_started()
         on_progress(step)
         reached.set()
         await release.wait()
@@ -493,8 +498,8 @@ async def test_stream_delivers_steps_busy_and_cross_endpoint_replay(chat_profile
         pending = asyncio.create_task(stream())
         await asyncio.wait_for(reached.wait(), 5)
         try:
-            [(event, busy)] = await stream()
-            assert event == "error" and busy["code"] == "AGENT_BUSY"
+            busy = await client.post(url, headers=headers, json=body)
+            assert busy.status_code == 409 and busy.json()["error"]["code"] == "AGENT_BUSY"
         finally:
             release.set()
         progress, (event, reply) = await pending
@@ -503,6 +508,69 @@ async def test_stream_delivers_steps_busy_and_cross_endpoint_replay(chat_profile
         assert await stream() == [("reply", reply)]
         assert (await send(body, "stream")).json()["data"] == reply
         assert len(calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_stream_preflight_returns_the_same_http_errors_as_chat(chat_profile, monkeypatch):
+    profile, _, _, calls, _, send, client = chat_profile
+    url = f"/api/v1/profiles/{profile.name}/agent/chat/stream"
+
+    async def rejected(status, code, **changes):
+        data = {"question": "查询进度", **changes}
+        headers = {"Authorization": f"Bearer {profile.operator}", "Idempotency-Key": str(uuid4())}
+        ordinary = await send(data)
+        streamed = await client.post(url, headers=headers, json=data)
+        assert ordinary.status_code == streamed.status_code == status
+        assert streamed.headers["content-type"].startswith("application/json")
+        assert ordinary.json()["error"]["code"] == streamed.json()["error"]["code"] == code
+
+    async with client:
+        monkeypatch.setenv("ONTOLOGY_AGENT_SCOPE", "no-published-scope")
+        await rejected(403, "AGENT_SCOPE_REQUIRED")
+        monkeypatch.delenv("ONTOLOGY_AGENT_SCOPE")
+        await rejected(409, "AGENT_CONVERSATION_GONE", conversationId="conv-expired")
+        await rejected(409, "AGENT_MODEL_UNAVAILABLE", modelRef="m-disabled")
+        monkeypatch.setenv("ONTOLOGY_AGENT_MODEL", "deepseek/deepseek-flash")
+        monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
+        await rejected(503, "AGENT_MODEL_NOT_CONFIGURED")
+    assert not calls
+
+
+@pytest.mark.asyncio
+async def test_stream_errors_after_start_have_the_ordinary_http_status(chat_profile, monkeypatch):
+    profile, _, _, _, _, send, client = chat_profile
+    url = f"/api/v1/profiles/{profile.name}/agent/chat/stream"
+    data = {"question": "查询进度"}
+    async with client:
+        for failure in (
+            DomainError("AGENT_BAD_RESPONSE", "答复无效", 502),
+            RuntimeError("private"),
+        ):
+
+            async def fail(*args, failure=failure, on_started=None, **kwargs):
+                if on_started is not None:
+                    on_started()
+                raise failure
+
+            monkeypatch.setattr(sessions, "run_worker", fail)
+            ordinary = await send(data)
+            streamed = await client.post(
+                url,
+                json=data,
+                headers={
+                    "Authorization": f"Bearer {profile.operator}",
+                    "Idempotency-Key": str(uuid4()),
+                },
+            )
+            assert streamed.status_code == 200
+            event, payload = streamed.text.strip().splitlines()
+            assert event == "event: error"
+            error = ordinary.json()["error"]
+            assert json.loads(payload.removeprefix("data: ")) == {
+                "code": error["code"],
+                "message": error["message"],
+                "status": ordinary.status_code,
+            }
 
 
 @pytest.mark.asyncio
