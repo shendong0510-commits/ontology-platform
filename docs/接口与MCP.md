@@ -72,6 +72,8 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 ### 工具、分页与证据
 
+`describe_ontology` 可传 `kind=objectType`、`q` 和 `rankForQuestion=true`，按问句中的可见类型名称、别名、属性、关系和说明排序。查询明细沿用关键词检索和 `get_type`。
+
 `describe_ontology` 首页在有效消费范围有说明时返回 `data.guidance`，内含 `text`、范围 API 名 `scope` 和资源版本整数 `scopeVersion`。翻页时省略。
 
 `describe_ontology` 和 `get_type` 读目录，`search_objects`、`get_object` 和 `aggregate_objects` 读实例，`traverse_link` 沿已授权的关系查询。函数同时需要 `functions:run` 和 `instances:read`。可独立暴露的函数不超过 16 个时，各自使用 `fn_<API名>`。超过后使用 `run_function`。具体参数、返回列和可见工具以本次 `tools/list` 的契约为准。 [消费能力](../server/mcp/capabilities.py) · [函数工具](../server/mcp/function_tools.py)

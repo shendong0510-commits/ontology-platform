@@ -30,6 +30,8 @@ $env:ONTOLOGY_EVAL_WAREHOUSE = Join-Path $out 'workspace/warehouse.duckdb'
 uv run --frozen --python 3.12 python -B "$evaluation/oracle.py" --questions "$evaluation/dev" --warehouse $env:ONTOLOGY_EVAL_WAREHOUSE --output "$out/oracle-dev.json"
 ```
 
+CLI 批测默认带确定性预检索。做对照时可在命令的进程环境中设置 `ONTOLOGY_AGENT_ABLATE=prefetch`。每次批测的 `report.json` 记录已启用的消融项。
+
 ## 真实模型
 
 获得数据传输和预算授权后，在平台终端用上述 `$out` 启动评测档案。选用空闲端口。

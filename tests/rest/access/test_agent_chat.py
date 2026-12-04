@@ -193,10 +193,12 @@ async def test_disconnect_reaps_the_running_node_worker(tmp_path, monkeypatch):
         encoding="utf-8",
     )
     monkeypatch.setenv("ONTOLOGY_AGENT_ENTRY", str(entry))
+    monkeypatch.setenv("ONTOLOGY_AGENT_ABLATE", "prefetch")
     children = []
     spawn = worker.subprocess.Popen
 
     def track_child(*args, **kwargs):
+        assert "ONTOLOGY_AGENT_ABLATE" not in kwargs["env"]
         child = spawn(*args, **kwargs)
         children.append(child)
         return child

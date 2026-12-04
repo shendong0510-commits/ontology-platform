@@ -18,6 +18,7 @@ async def test_consumer_catalog_mcp_exchange_cursor_and_recheck_discovery(mcp_li
     live = mcp_live
     profile = live.archive()
     docs, scope = consumer_catalog()
+    docs[2]["aliases"] = ["仪表台"]
     scope["description"] = "仅按现场首次登记的时点统计。"
     profile.publish(draft([*docs, scope]))
     operations = ["metadata:read", "instances:read"]
@@ -49,6 +50,20 @@ async def test_consumer_catalog_mcp_exchange_cursor_and_recheck_discovery(mcp_li
             "text": scope["description"],
         }
 
+        ranked = (
+            await call(
+                client,
+                tools,
+                "describe_ontology",
+                {
+                    "kind": "objectType",
+                    "q": "请查仪表台和 CatalogPrivate",
+                    "rankForQuestion": True,
+                    "pageSize": 3,
+                },
+            )
+        )["data"]["items"]
+        assert [doc["apiName"] for doc in ranked] == [VISIBLE_NAMES[2]]
         query = {"kind": "objectType", "q": "catalogdevice", "pageSize": 25}
         first_response = rest_page(full, **query, includeCapabilities="true")
         check_response(schema, template, "get", first_response)

@@ -47,6 +47,7 @@ async def run_worker(
         "ONTOLOGY_CONSUMER_TOKEN": token,
         "ONTOLOGY_AGENT_MODEL": selection.spec,
     }
+    environment.pop("ONTOLOGY_AGENT_ABLATE", None)
     # 服务进程可能同时配置了两种提供方。子进程只需要本轮选中提供方的问答凭据。
     for name in ("DEEPSEEK_API_KEY", "ONTOLOGY_AGENT_GATEWAY_KEY", "ONTOLOGY_AGENT_GATEWAY_URL"):
         environment.pop(name, None)

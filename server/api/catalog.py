@@ -7,6 +7,7 @@ from server.kernel.ontology.models import ENABLED_KINDS, object_properties
 from server.kernel.storage.read_limits import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 from server.mcp.capabilities import capabilities
 
+from .catalog_ranking import rank_types
 from .pagination import page
 from .support import integer
 
@@ -62,7 +63,11 @@ def catalog_resources(
         items = [d for d in selected if kind is None or d["kind"] == kind]
     if status:
         items = [d for d in items if d["status"] == status]
-    if params.get("q"):
+    if params.get("rankForQuestion"):
+        if kind != "objectType" or not params.get("q"):
+            raise DomainError("SCHEMA_INVALID", "按问题检索需要 kind=objectType 和非空 q")
+        items = rank_types(items, documents, params["q"])
+    elif params.get("q"):
         items = [
             d
             for d in items
@@ -72,7 +77,7 @@ def catalog_resources(
     result = page(
         service,
         ctx,
-        sorted(items, key=lambda d: d["rid"]),
+        items if params.get("rankForQuestion") else sorted(items, key=lambda d: d["rid"]),
         operation="metadata:read",
         scope="resources",
         parameters={k: v for k, v in params.items() if k not in PAGE_FIELDS},

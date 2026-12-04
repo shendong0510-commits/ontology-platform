@@ -46,6 +46,9 @@ class DescribeInput(StrictModel):
 
 
 class ConsumeDescribeInput(DescribeInput):
+    rankForQuestion: bool = Field(
+        default=False, description="用 q 中的问题按可见属性、别名和关系检索对象类型"
+    )
     pageSize: int = Field(default=DEFAULT_PAGE_SIZE, ge=1, le=MAX_PAGE_SIZE)
     cursor: str | None = Field(
         default=None, min_length=1, max_length=1024, description="沿用前页返回的 nextCursor"
