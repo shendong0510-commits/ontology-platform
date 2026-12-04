@@ -64,6 +64,7 @@ CONSUMER_TOOLS: dict[str, tuple[str, str | None]] = {
     "traverse_link": ("instances:read", "linkTypes"),
     "search_interface_objects": ("instances:read", "interfaceTypes"),
     "run_function": ("functions:run", "runnableFunctions"),
+    "preview_action": ("actions:preview", "actionTypes"),
 }
 
 

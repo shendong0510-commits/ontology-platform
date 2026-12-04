@@ -118,6 +118,10 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 重复发送已经完成的请求只收到一次 `reply`。原请求正在运行时返回 `AGENT_BUSY`。鉴权、幂等键或请求体在建立流之前被拒时，按常规 HTTP JSON 错误处理。中途断开会取消本轮查询。
 
+处置建议可含可选的 `action`，形如 `{"label":"更新预计到厂时间","actionType":"ReportDeliveryEta","href":"/p/demo/actions?action=ReportDeliveryEta&p.stop=ST-01","unprefilled":[]}`。页面用 `href` 打开本档案的行动表单，并提示人工补填 `unprefilled` 中的参数。模型只发起预览，用户在平台重新核对并提交。
+
+消费 MCP 在有效范围含行动类型且令牌获准 `actions:preview` 时提供 `preview_action({actionType, parameters})`。它在只读快照内返回 `data.{actionType,displayName,parameters,expectedEdits,warnings,submitHref,unprefilledParameters}`。预期变更是 REST 预览的 `changes`，警告来自未满足的提交条件。标量和对象引用的主键用 `p.<参数名>` 预填，数组列入待补填。预览适用当前档案状态；人工打开表单时平台会重新计算。
+
 每次发送带平台登录令牌和 `Idempotency-Key`，请求填写 `question`。首问可提供带偏移的 `asOf` 和 IANA 时区 `timeZone`。追问带回 `conversationId`。省略 `asOf` 会沿用会话时点，主动切换时点会清掉上一轮定位的对象。使用操作者身份时，平台临时签发只读消费令牌。存在多个合格范围时通过 `ONTOLOGY_AGENT_SCOPE` 指定 API 名或 RID。会话空闲一小时或服务重启后需新建。
 
 普通问候和使用说明返回 `conversation`，不附业务凭证。业务问题返回 `verified`、`clarification` 或 `unverified`。正文引用对应**本轮** `evidence` 的 `ref`。来源记录提供 `system`、`recordId`，并可附上发生时间 `occurredAt` 和同步时间 `ingestedAt`。 [请求与响应](../server/agent/contracts.py) · [会话与权限测试](../tests/rest/access/test_agent_chat.py)

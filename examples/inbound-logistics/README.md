@@ -45,6 +45,8 @@ uv run --frozen --python 3.12 python -B dev.py --data-root "$work/profiles" --pr
 
 在下午这轮接着问“那车按时到厂了吗？”。可以用交货站点的预约和司机的到厂签到核对回答。最晚到厂时间是 10:00，实际签到是 10:06。仓库收到第二笔货的 11:26 是签收时间。
 
+要演示处置建议，可在独立测试档案的消费范围勾选已有行动“更新预计到厂时间”（`ReportDeliveryEta`），在范围和消费令牌中授予 `actions:preview`。用交货站次、原始凭证号、上报时间、预计到达时间和本次 ETA 记录主键预览。返回的链接打开预填表单，实际提交由现场调度核对。示例默认的 `InboundOperationsRead` 用于查询。
+
 命令行问答需要单独给 **测试档案** 的 `InboundOperationsRead` 范围签发消费令牌。在 Agent 终端设置以下变量，并通过进程环境提供 `ONTOLOGY_CONSUMER_TOKEN` 和模型凭证。`$work` 指上一步创建的绝对路径。
 
 ```powershell

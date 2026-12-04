@@ -23,6 +23,7 @@ from server.kernel.ontology.models import LinkType, ObjectType, StrictModel
 from server.kernel.storage.profile_store import current_documents
 from server.mcp.capabilities import CONSUMER_TOOLS, consumer_tool_names
 
+from .action_tool import scoped_preview
 from .contracts import (
     CatalogData,
     ConsumeCatalogData,
@@ -35,6 +36,8 @@ from .contracts import (
     ObjectData,
     ObjectPage,
     ObjectReadInput,
+    PreviewActionData,
+    PreviewActionInput,
     ProposalInput,
     SearchInput,
     ToolEnvelope,
@@ -110,6 +113,12 @@ def consume_tool(
 
 
 CONSUME = (
+    consume_tool(
+        "preview_action",
+        "计算行动的预期变化，返回表单链接。用 describe_ontology 查行动参数。",
+        PreviewActionInput,
+        ToolEnvelope[PreviewActionData],
+    ),
     consume_tool(
         "run_function",
         "按精确版本运行只读函数。结构化结果按 returns.fields 的顺序列出，各列附中文名和说明。",
@@ -321,6 +330,8 @@ def invoke(
                 "parameters": args["parameters"],
             },
         )
+    if name == "preview_action":
+        return scoped_preview(service, ctx, args["actionType"], args["parameters"])
     if name == "find_objects":
         return service.find_objects(
             ctx,

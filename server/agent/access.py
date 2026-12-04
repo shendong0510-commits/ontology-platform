@@ -8,8 +8,8 @@ from dataclasses import dataclass
 from server.kernel import AuthContext, DomainError, OntologyService
 from server.kernel.storage.profile_store import head_version
 
-READ_OPS = frozenset({"instances:read", "metadata:read", "functions:run"})
-REQUIRED_OPS = READ_OPS - {"functions:run"}
+REQUIRED_OPS = frozenset({"instances:read", "metadata:read"})
+READ_OPS = REQUIRED_OPS | {"functions:run", "actions:preview"}
 
 
 @dataclass(frozen=True)

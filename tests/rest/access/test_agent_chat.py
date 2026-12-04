@@ -534,3 +534,31 @@ async def test_invalid_worker_stream_is_bounded(tmp_path, monkeypatch, variant):
             selection=worker.Selection("ref", "faux-1", "test", "test", "fake/fixture", "", ""),
         )
     assert err.value.code == "AGENT_BAD_RESPONSE"
+
+
+@pytest.mark.asyncio
+async def test_chat_only_accepts_action_form_for_the_active_profile(chat_profile, monkeypatch):
+    profile, _, _, _, fake, send, client = chat_profile
+    href = f"/p/{profile.name}/actions?action=AdjustUnits&p.quantity=4"
+    action = {
+        "label": "调整数量",
+        "actionType": "AdjustUnits",
+        "href": href,
+        "unprefilled": ["tags"],
+    }
+
+    async def preview(*args, **kwargs):
+        result = await fake(*args, **kwargs)
+        result["reply"]["action"] = action.copy()
+        return result
+
+    monkeypatch.setattr(sessions, "run_worker", preview)
+    async with client:
+        assert (await send({"question": "怎么处理？"})).json()["data"]["action"] == action
+        for address in ("https://outside.example/actions", "/p/another/actions?action=AdjustUnits"):
+            action["href"] = address
+            response = await send({"question": "怎么处理？"})
+            assert (
+                response.status_code == 502
+                and response.json()["error"]["code"] == "AGENT_BAD_RESPONSE"
+            )

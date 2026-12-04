@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from time import monotonic
 from typing import Any
+from urllib.parse import quote
 from uuid import uuid4
 
 from pydantic import ValidationError
@@ -202,6 +203,10 @@ class Conversations:
                 )
             except ValidationError as exc:
                 raise DomainError("AGENT_BAD_RESPONSE", "Agent 答复不符合接口约定", 502) from exc
+            if reply.action and not reply.action.href.startswith(
+                f"/p/{quote(profile, safe='')}/actions?"
+            ):
+                raise DomainError("AGENT_BAD_RESPONSE", "行动链接与本轮档案或答复不一致", 502)
             check_citations(reply)
             document = reply.model_dump(exclude_none=True)
             archive_receipt(

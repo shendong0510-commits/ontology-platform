@@ -63,6 +63,21 @@ class ModelDescribeInput(StrictModel):
     kind: Kind | Literal["sharedPropertyType", "valueType"] | None = None
 
 
+class PreviewActionInput(StrictModel):
+    actionType: Name
+    parameters: dict[str, Any]
+
+
+class PreviewActionData(StrictModel):
+    actionType: str
+    displayName: str
+    parameters: dict[str, Any]
+    expectedEdits: list[dict[str, Any]]
+    warnings: list[str]
+    submitHref: str
+    unprefilledParameters: list[str]
+
+
 class TypeInput(StrictModel):
     apiName: Name
 

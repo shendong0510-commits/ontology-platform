@@ -776,6 +776,14 @@ async def test_mcp_packages_baselines_claims_and_tool_denials(mcp_live):
     async with session(live, profile, consumer) as (client, _, tools, _):
         from mcp.shared.exceptions import MCPError
 
+        assert "preview_action" not in tools
+        await call(
+            client,
+            tools,
+            "preview_action",
+            {"actionType": "AdjustUnits", "parameters": {}},
+            "OPERATION_FORBIDDEN",
+        )
         for name in (
             "approve",
             "merge",
@@ -783,7 +791,6 @@ async def test_mcp_packages_baselines_claims_and_tool_denials(mcp_live):
             "create_model_proposal",
             "search_interface",
             "validate_action",
-            "preview_action",
             "propose_action",
             "get_action_proposal",
         ):

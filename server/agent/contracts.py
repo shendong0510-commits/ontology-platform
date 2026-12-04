@@ -72,7 +72,15 @@ class EffectiveModel(StrictModel):
     reasoningEffort: ReasoningEffort | None = None
 
 
+class ChatAction(StrictModel):
+    label: str = Field(min_length=1, max_length=100)
+    actionType: str = Field(min_length=1)
+    href: str
+    unprefilled: list[str]
+
+
 class ChatContent(StrictModel):
+    action: ChatAction | None = None
     outcome: Literal["verified", "clarification", "unverified", "conversation"]
     asOf: str
     timeZone: str

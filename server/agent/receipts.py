@@ -17,7 +17,11 @@ _CITATIONS = re.compile(rf"\[({_REF}(?:、{_REF})*)\]")
 
 def check_citations(reply: ChatReply) -> None:
     if reply.outcome == "conversation" and (
-        reply.evidence or reply.candidates or reply.steps or _CITATIONS.search(reply.message)
+        reply.evidence
+        or reply.candidates
+        or reply.steps
+        or reply.action
+        or _CITATIONS.search(reply.message)
     ):
         raise DomainError("AGENT_BAD_RESPONSE", "普通对话不能附带业务查询或凭证", 502)
     if reply.outcome != "verified":
