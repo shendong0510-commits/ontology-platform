@@ -144,7 +144,7 @@ export function ResourceEditor({
   const root = useRef<HTMLDivElement>(null);
   const locatedField = params.get('field')?.replace(/^\//, '');
   const located = locatedField
-    ? { field: locatedField, message: findingNote(params.get('cs'), value.rid, locatedField) }
+    ? { field: locatedField, message: findingNote(profile, params.get('cs'), value, locatedField) }
     : undefined;
   const jump = (next: number) =>
     updateParams(params, { step: String(next), field: undefined }, profile, workspaceId, true);

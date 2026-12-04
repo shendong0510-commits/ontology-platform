@@ -24,13 +24,11 @@ export function SemanticRolePicker({
 }) {
   const id = prop.rid + '-semantic-role';
   const role = prop.semanticRole;
-  const problems = role ? roleProblems(role, prop, siblings) : [];
-  // 服务端原话优先；问题都已改掉时不再显示旧话。
-  const messages = problems.length
-    ? issue
-      ? [issue]
-      : problems.map(problem => text.problem(role!, problem, prop.dataType))
-    : [];
+  const messages = issue
+    ? [issue]
+    : role
+      ? roleProblems(role, prop, siblings).map(problem => text.problem(role, problem, prop.dataType))
+      : [];
   const helper = messages.length ? (
     <span className="semantic-role-problem" role="alert">
       {messages.join(' ')}

@@ -1,6 +1,14 @@
 import { route } from './router';
 import { setPreference } from './storage';
-import { propertyPath, type Binding, type ChangeSet, type Operation, type Resource } from '@/lib/model/types';
+import {
+  objectProperties,
+  propertyPath,
+  type Binding,
+  type ChangeSet,
+  type Operation,
+  type Resource,
+} from '@/lib/model/types';
+import { roleProblems } from '@/lib/model/semanticRoles';
 
 const editors = new Set([
   'binding',
@@ -17,11 +25,25 @@ const editors = new Set([
 
 export const operationRid = (op: Operation) => op.objectTypeRid ?? op.targetRid ?? op.value?.rid ?? '';
 
-// 从检查结果定位时带过去的服务端原话，按改动单、定义和字段记下，编辑器打开后读取。
-const notes = new Map<string, string>();
-const noteKey = (cs: string, rid: string, field: string) => [cs, rid, field.replace(/^\//, '')].join(' ');
-export const findingNote = (cs: string | null, rid: string, field: string | null) =>
-  cs && field ? notes.get(noteKey(cs, rid, field)) : undefined;
+// 原话属于点击的那一次校验。用户修正其中一项后，编辑器应解释仍存在的问题。
+type LocatedFinding = { profile: string; cs: string; rid: string; field: string; state: string; message: string };
+let lastFinding: LocatedFinding | undefined;
+
+function roleState(resource: Resource | undefined, field: string) {
+  const match = /^properties\/([^/]+)\/semanticRole$/.exec(field);
+  if (!match) return;
+  const siblings = objectProperties(resource);
+  const prop = siblings.find(p => p.rid === match[1]);
+  if (!prop?.semanticRole) return;
+  const problems = roleProblems(prop.semanticRole, prop, siblings);
+  return JSON.stringify([prop.semanticRole, ...problems.map(p => (p.kind === 'taken' ? p.by.rid : p.kind))]);
+}
+
+export function findingNote(profile: string, cs: string | null, resource: Resource, field: string) {
+  const note = lastFinding;
+  if (!note || note.profile !== profile || note.cs !== cs || note.rid !== resource.rid || note.field !== field) return;
+  return roleState(resource, field) === note.state ? note.message : undefined;
+}
 
 export function hasEditor(cs: ChangeSet, rid: string, doc?: { kind: string }) {
   return (
@@ -51,7 +73,9 @@ export function editHref({
   setPreference(`draft.${profile}`, cs.id);
   // 属性按序号报的问题换成属性 RID，编辑器里调过顺序也能找到那一行。`doc` 应是被检查的那一版。
   const path = findingPath && propertyPath(findingPath, doc);
-  if (path && message) notes.set(noteKey(cs.id, rid, path), message);
+  const field = path?.replace(/^\//, '');
+  const state = field && message ? roleState(doc, field) : undefined;
+  lastFinding = field && state && message ? { profile, cs: cs.id, rid, field, state, message } : undefined;
   if (doc?.kind === 'binding')
     return route(profile, 'bindings', {
       target: (doc as unknown as Binding).target,

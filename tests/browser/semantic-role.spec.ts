@@ -312,6 +312,51 @@ test('重复角色在两行调序后，按提交时的顺序定位到正确的�
   expect(byApi(saved, 'signedAt').semanticRole).toBe('occurredAt');
 });
 
+test('审阅页定位后，修正其中一项错误时更新同一属性的提示', async ({ page }, testInfo) => {
+  const suffix = suffixOf(testInfo);
+  await signIn(page);
+  const type = receipt('RoleReview' + suffix, '审阅凭证' + suffix);
+  const signed = byApi(type, 'signedAt');
+  const received = byApi(type, 'receivedAt');
+  const candidate = {
+    ...type,
+    properties: [
+      byApi(type, 'id'),
+      byApi(type, 'name'),
+      { ...received, semanticRole: 'knowledgeTime' },
+      { ...signed, dataType: { base: 'string', array: false }, semanticRole: 'knowledgeTime' },
+    ],
+  };
+  const cs = await changeSet(page, '检查调序后的签收时间' + suffix, [operation(candidate)], false);
+  try {
+    const { data: draft } = await call<{ data: { base_version: number; revision: number } }>(page, '/changesets/' + cs);
+    await expect(
+      call(page, '/changesets/' + cs + '/validate', 'POST', { base_version: draft.base_version, revision: draft.revision }),
+    ).rejects.toThrow('VALIDATION_FAILED');
+
+    await page.goto('/p/workspace/reviews?id=' + cs);
+    const serverMessage = '语义角色 knowledgeTime 需要 timestamp 属性';
+    const finding = page.locator('.finding').filter({ hasText: serverMessage });
+    await finding.getByRole('button', { name: '定位字段', exact: true }).click();
+
+    const role = roleOf(page, 4);
+    const alert = row(page, 4).getByRole('alert');
+    await expect(role).toBeFocused();
+    await expect(role).toHaveAttribute('data-field', 'properties/' + signed.rid + '/semanticRole');
+    await expect(alert).toContainText(serverMessage);
+    await page.getByLabel('属性2名称').fill('凭证名称');
+    await expect(alert).toContainText(serverMessage);
+    await page.getByLabel('属性4类型').selectOption('timestamp');
+    await expect(alert).toContainText('已由 收到时间 使用');
+    await expect(alert).not.toContainText('需要 timestamp');
+    await role.selectOption('occurredAt');
+    await expect(alert).toHaveCount(0);
+  } finally {
+    // 页面会自动选取未结束的改动单，后续用例应从自己的草稿开始。
+    await call(page, '/changesets/' + cs, 'DELETE', undefined, true);
+  }
+});
+
 test('派生属性不能承担入库时间（模拟派生属性）', async ({ page }, testInfo) => {
   const suffix = suffixOf(testInfo);
   await signIn(page);
