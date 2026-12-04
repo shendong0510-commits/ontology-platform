@@ -27,7 +27,7 @@
     "id": "ruilian-week",
     "split": "dev",
     "category": "供应商表现",
-    "question": "瑞联这周一共到了几票？有几票没赶上到厂时间？",
+    "question": "瑞联这周一共到了几票？有几票晚到了？",
     "asOf": "2026-12-02T14:00:00+08:00",
     "timeZone": "Asia/Shanghai"
   },
@@ -35,7 +35,7 @@
     "id": "original-time",
     "split": "dev",
     "category": "历史时点",
-    "question": "一厂上午要的车门线束，现在查得到几笔收货？",
+    "question": "一厂上午要的车门线束，到现在收了多少？",
     "asOf": "2026-12-02T11:27:00+08:00",
     "timeZone": "Asia/Shanghai"
   },

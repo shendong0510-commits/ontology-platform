@@ -35,7 +35,7 @@
     "id": "seat-before",
     "split": "test",
     "category": "历史时点",
-    "question": "一厂下午那批前排座椅，仓库现在能查到几笔收货，收了多少？",
+    "question": "一厂下午那批前排座椅，仓库收到了吗？收了多少？",
     "asOf": "2026-12-02T14:00:00+08:00",
     "timeZone": "Asia/Shanghai"
   },
@@ -43,7 +43,7 @@
     "id": "seat-after",
     "split": "test",
     "category": "历史时点",
-    "question": "一厂下午那批前排座椅，仓库现在能查到几笔收货，收了多少？",
+    "question": "一厂下午那批前排座椅，仓库收到了吗？收了多少？",
     "asOf": "2026-12-02T15:05:00+08:00",
     "timeZone": "Asia/Shanghai"
   },
