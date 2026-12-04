@@ -1,6 +1,6 @@
 import { bindingText, copy } from '@/lib/text/uiText';
 import { Button, Icon } from '@blueprintjs/core';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, listAll, prefix, request, useLoad } from '@/lib/api/api';
 import { ErrorView, Heading, Loading, State, UnknownWorkspace } from '@/kit/components';
 import { PlatformHeader, Sidebar } from './Shell';
@@ -8,16 +8,7 @@ import { WorkspaceContext, type PublishPolicy, type Workspace } from '@/lib/stat
 import { registerValueLabels } from '@/lib/text/valueLabels';
 import { currentNavId, navLabel } from '@/lib/state/content';
 import { Login } from './Login';
-import { Catalog } from '@/areas/catalog/Catalog';
 import { Home } from './Home';
-import { Reviews } from '@/areas/changes/Reviews';
-import { Bindings } from '@/areas/data/Bindings';
-import { Sync } from '@/areas/data/Sync';
-import { Objects } from '@/areas/objects/Objects';
-import { TypeGraph } from '@/areas/graph/TypeGraph';
-import { Integrations } from '@/areas/agent/Integrations';
-import { Assistant } from '@/areas/assistant/Assistant';
-import { Actions } from '@/areas/kinetics/Actions';
 import type { ConsumptionScope } from '@/lib/model/scopeTypes';
 import { scopeText } from '@/lib/text/uiText';
 import { legacyRoute, navigate, useRoute } from '@/lib/state/router';
@@ -31,6 +22,17 @@ import {
 } from '@/lib/state/storage';
 import type { Binding, ChangeSet, Diagnostics, Identity, Operation, Resource } from '@/lib/model/types';
 import { roles, ui } from '@/lib/text/uiText';
+
+// 首页随入口加载，其余功能页按需加载，首次打开某页时显示加载状态。
+const Catalog = lazy(() => import('@/areas/catalog/Catalog').then(m => ({ default: m.Catalog })));
+const Reviews = lazy(() => import('@/areas/changes/Reviews').then(m => ({ default: m.Reviews })));
+const Bindings = lazy(() => import('@/areas/data/Bindings').then(m => ({ default: m.Bindings })));
+const Sync = lazy(() => import('@/areas/data/Sync').then(m => ({ default: m.Sync })));
+const Objects = lazy(() => import('@/areas/objects/Objects').then(m => ({ default: m.Objects })));
+const TypeGraph = lazy(() => import('@/areas/graph/TypeGraph').then(m => ({ default: m.TypeGraph })));
+const Integrations = lazy(() => import('@/areas/agent/Integrations').then(m => ({ default: m.Integrations })));
+const Assistant = lazy(() => import('@/areas/assistant/Assistant').then(m => ({ default: m.Assistant })));
+const Actions = lazy(() => import('@/areas/kinetics/Actions').then(m => ({ default: m.Actions })));
 
 function failure(value: unknown): ApiError {
   return value instanceof ApiError ? value : new ApiError('UNEXPECTED', copy.c001, copy.c002);
@@ -432,34 +434,36 @@ function Authenticated({
               <Button small variant="minimal" icon="cross" aria-label={copy.c025} onClick={() => setMessage('')} />
             </div>
           )}
-          {['catalog', 'graph'].includes(workspace) && data.identity.role === 'consumer' ? (
-            <>
-              <Heading title={navLabel(currentNavId(workspace, params))} />
-              <State title={ui.noPermission} icon="lock" description={scopeText.modelingDenied} />
-            </>
-          ) : workspace === 'home' ? (
-            <Home />
-          ) : workspace === 'catalog' ? (
-            <Catalog />
-          ) : workspace === 'reviews' ? (
-            <Reviews />
-          ) : workspace === 'graph' ? (
-            <TypeGraph />
-          ) : workspace === 'bindings' ? (
-            <Bindings />
-          ) : workspace === 'sync' ? (
-            <Sync />
-          ) : workspace === 'objects' ? (
-            <Objects />
-          ) : workspace === 'integrations' ? (
-            <Integrations />
-          ) : workspace === 'assistant' ? (
-            <Assistant />
-          ) : workspace === 'actions' ? (
-            <Actions />
-          ) : (
-            <UnknownWorkspace profile={profile} />
-          )}
+          <Suspense fallback={<Loading />}>
+            {['catalog', 'graph'].includes(workspace) && data.identity.role === 'consumer' ? (
+              <>
+                <Heading title={navLabel(currentNavId(workspace, params))} />
+                <State title={ui.noPermission} icon="lock" description={scopeText.modelingDenied} />
+              </>
+            ) : workspace === 'home' ? (
+              <Home />
+            ) : workspace === 'catalog' ? (
+              <Catalog />
+            ) : workspace === 'reviews' ? (
+              <Reviews />
+            ) : workspace === 'graph' ? (
+              <TypeGraph />
+            ) : workspace === 'bindings' ? (
+              <Bindings />
+            ) : workspace === 'sync' ? (
+              <Sync />
+            ) : workspace === 'objects' ? (
+              <Objects />
+            ) : workspace === 'integrations' ? (
+              <Integrations />
+            ) : workspace === 'assistant' ? (
+              <Assistant />
+            ) : workspace === 'actions' ? (
+              <Actions />
+            ) : (
+              <UnknownWorkspace profile={profile} />
+            )}
+          </Suspense>
         </main>
       </div>
       {message && workspace !== 'objects' && (
