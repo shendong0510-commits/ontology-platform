@@ -26,7 +26,9 @@ const overlaps = (a: GraphBox, b: GraphBox) =>
 const framePadding = 12;
 
 // Frames follow the actual arrangement, never a second layout computed from
-// changed edges. An isolated moved member keeps its tag outside the core.
+// changed edges. A frame encloses every member unless that would cover another
+// group's cards; only then does it shrink to a compact core, and members left
+// outside keep their tag.
 export function clusterFrames(graph: GraphSnapshot, positions: Positions): ClusterFrame[] {
   const assigned = new Map(graph.nodes.map(node => [node.rid, memberships(node, graph.groups)[0]?.rid]));
   const result: ClusterFrame[] = [];
@@ -50,6 +52,11 @@ export function clusterFrames(graph: GraphSnapshot, positions: Positions): Clust
         height: Math.max(...points.map(point => point.y)) + CARD_HEIGHT + framePadding - y,
       };
     };
+    const whole = bounds(members.map(member => member.rid));
+    if (!foreign.some(box => overlaps(whole, box)) && !result.some(frame => overlaps(whole, frame))) {
+      result.push({ ...whole, rid: group.rid, label: resourceLabel(group), count: members.length });
+      continue;
+    }
     const remaining = new Set(members.map(member => member.rid));
     while (remaining.size) {
       const component = [remaining.values().next().value!];
@@ -98,6 +105,28 @@ export function clusterFrames(graph: GraphSnapshot, positions: Positions): Clust
     if (best) result.push({ ...best.box, rid: group.rid, label: resourceLabel(group), count: members.length });
   }
   return result;
+}
+
+// Lines between members of one frame stay inside it. A line above the frame
+// lifts the whole title band over it, so the title never sits on a line.
+export function encloseRelations(
+  frames: ClusterFrame[],
+  graph: GraphSnapshot,
+  routes: Record<string, { points: Point[] } | undefined>,
+): ClusterFrame[] {
+  const primary = new Map(graph.nodes.map(node => [node.rid, memberships(node, graph.groups)[0]?.rid]));
+  return frames.map(frame => {
+    const points = graph.edges
+      .filter(edge => primary.get(edge.sourceRid) === frame.rid && primary.get(edge.targetRid) === frame.rid)
+      .flatMap(edge => routes[edge.rid]?.points ?? []);
+    if (!points.length) return frame;
+    const left = Math.min(frame.x, ...points.map(point => point.x - framePadding)),
+      right = Math.max(frame.x + frame.width, ...points.map(point => point.x + framePadding)),
+      bottom = Math.max(frame.y + frame.height, ...points.map(point => point.y + framePadding)),
+      highest = Math.min(...points.map(point => point.y)),
+      top = highest < frame.y + framePadding ? highest - CLUSTER_TITLE : frame.y;
+    return { ...frame, x: left, y: top, width: right - left, height: bottom - top };
+  });
 }
 
 export function clusterTitles(frames: ClusterFrame[]): GraphBox[] {

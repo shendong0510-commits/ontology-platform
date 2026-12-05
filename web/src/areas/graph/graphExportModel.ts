@@ -1,6 +1,6 @@
 import { resourceLabel } from '@/lib/text/displayLabels';
 import type { ClusterNode, GroupNode, RelationEdge, TypeNode } from './GraphParts';
-import { clusterFrames, clusterTitles, type ClusterFrame } from './graphClusters';
+import { clusterFrames, clusterTitles, encloseRelations, type ClusterFrame } from './graphClusters';
 import { domainGraph } from './graphDomains';
 import {
   automaticPorts,
@@ -154,7 +154,7 @@ export function expandedScene(
       route: routed[resource.rid],
       draft: touched.has(resource.rid),
     })),
-    frames,
+    frames: encloseRelations(frames, domain.graph, routed),
     typeCount: nodes.length,
     linkCount: selected.edges.length,
   };

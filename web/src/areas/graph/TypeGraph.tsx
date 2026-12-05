@@ -61,7 +61,7 @@ import {
   type GraphSnapshot,
   type Positions,
 } from './graphModel';
-import { clusterFrames, clusterTitles } from './graphClusters';
+import { clusterFrames, clusterTitles, encloseRelations } from './graphClusters';
 import { domainGraph } from './graphDomains';
 import { createGraphElementCache } from './graphElements';
 import { createRelationRouter, moveRelation, relationLabelWidth } from './graphRouting';
@@ -453,29 +453,6 @@ function GraphWorkspace() {
     [frames, collapsed, graph.groups],
   );
   const titleBoxes = useMemo(() => clusterTitles(expandedFrames), [expandedFrames]);
-  const primaryGroups = new Set(visible.flatMap(resource => memberships(resource, graph.groups)[0]?.rid ?? []));
-  // Only the header button accepts pointer events. Keep it above transparent
-  // edge hit areas; the frame itself stays transparent to lines and clicks.
-  const clusters: CanvasNode[] = expandedFrames
-    .filter(frame => primaryGroups.has(frame.rid))
-    .map(frame => ({
-      id: 'cluster:' + frame.rid,
-      type: 'cluster',
-      position: { x: frame.x, y: frame.y },
-      style: { width: frame.width, height: frame.height },
-      draggable: false,
-      selectable: false,
-      connectable: false,
-      focusable: false,
-      zIndex: 1,
-      data: {
-        apiName: graph.groups.find(group => group.rid === frame.rid)!.apiName,
-        groupRid: frame.rid,
-        label: frame.label,
-        count: frame.count,
-        onToggle: toggleGroup,
-      },
-    }));
   const proxies: GroupNode[] = [...domain.proxies].map(([id, group]) => ({
     id,
     type: 'groupProxy',
@@ -500,6 +477,29 @@ function GraphWorkspace() {
     () => planRoutes(domain.graph, domain.positions, labelWidths, titleBoxes, layout.edgePorts),
     [planRoutes, domain, labelWidths, titleBoxes, layout.edgePorts],
   );
+  const primaryGroups = new Set(visible.flatMap(resource => memberships(resource, graph.groups)[0]?.rid ?? []));
+  // Only the header button accepts pointer events. Keep it above transparent
+  // edge hit areas; the frame itself stays transparent to lines and clicks.
+  const clusters: CanvasNode[] = encloseRelations(expandedFrames, domain.graph, routed)
+    .filter(frame => primaryGroups.has(frame.rid))
+    .map(frame => ({
+      id: 'cluster:' + frame.rid,
+      type: 'cluster',
+      position: { x: frame.x, y: frame.y },
+      style: { width: frame.width, height: frame.height },
+      draggable: false,
+      selectable: false,
+      connectable: false,
+      focusable: false,
+      zIndex: 1,
+      data: {
+        apiName: graph.groups.find(group => group.rid === frame.rid)!.apiName,
+        groupRid: frame.rid,
+        label: frame.label,
+        count: frame.count,
+        onToggle: toggleGroup,
+      },
+    }));
   const labelByRid = new Map(domain.graph.nodes.map(node => [node.rid, resourceLabel(node)]));
   const edges: RelationEdge[] = domain.graph.edges.map(resource => {
     const original = routed[resource.rid];
