@@ -11,6 +11,56 @@ import pytest
 ROOT = Path(__file__).resolve().parents[3]
 EVALUATION = ROOT / "examples/inbound-logistics-evaluation"
 BLIND = EVALUATION / "v2/blind"
+BLIND_2 = EVALUATION / "v2/blind-2"
+
+
+def test_second_blind_bank_is_separate_and_covers_ten_categories():
+    questions = json.loads((BLIND_2 / "questions.json").read_bytes())
+    plans = json.loads((BLIND_2 / "reference.json").read_bytes())
+    assert len(questions) == len(plans) == 10
+    assert {q["category"] for q in questions} == {
+        "到货和收货进度",
+        "延误及原因",
+        "数量差异",
+        "供应商表现",
+        "历史时点",
+        "模糊澄清",
+        "多轮追问",
+        "普通对话",
+        "补送承诺",
+        "质检处置",
+    }
+    previous = set()
+    for split in ("dev", "test", "v2/dev", "v2/test", "v2/follow-up", "v2/blind"):
+        for q in json.loads((EVALUATION / split / "questions.json").read_bytes()):
+            previous.update([q["question"], *q.get("followUps", [])])
+    for q in questions:
+        turns = [q["question"], *q.get("followUps", [])]
+        assert set(q) <= {"id", "split", "category", "question", "asOf", "timeZone", "followUps"}
+        assert q["split"] == "blind-2" and q["timeZone"] == "Asia/Shanghai"
+        assert len(turns) == len(plans[q["id"]]) and previous.isdisjoint(turns)
+    assert questions[0]["question"] == questions[1]["question"]
+    assert questions[0]["asOf"] < questions[1]["asOf"]
+
+
+def test_second_blind_oracle_uses_visible_receipts_and_original_documents(evaluation):
+    oracle, _, warehouse = evaluation
+    answers = oracle.build(BLIND_2, warehouse)
+    assert sum(map(len, answers.values())) == 11
+    before = answers["bolt-sync-before"][0]
+    after = answers["bolt-sync-after"][0]
+    assert before["receiptUnknown"] and before["rows"][0]["facts"]["receivedQuantity"] is None
+    assert after["rows"][0]["facts"] == {"receiptCount": 1, "receivedQuantity": "400", "unit": "件"}
+    assert answers["anchi-plant-week"][0]["metrics"] == {"arrived": 2, "onTime": 0}
+    first, follow = answers["controller-slip-follow"]
+    assert first["rows"][0]["key"] == follow["rows"][0]["key"] and follow["replay"]["followSubject"]
+    assert answers["tuesday-harness-choice"][0]["mode"] == "clarify"
+    assert answers["seat-return-reason"][0]["rows"][0]["facts"]["note"] == "骨架变形"
+    for turns in answers.values():
+        for turn in turns:
+            visible = {tuple(source) for source in turn["visibleSources"]}
+            for row in turn["rows"]:
+                assert {tuple(source) for source in row["sources"]} <= visible
 
 
 @pytest.fixture

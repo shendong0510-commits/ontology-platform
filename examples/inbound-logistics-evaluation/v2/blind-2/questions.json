@@ -1,0 +1,85 @@
+[
+  {
+    "id": "bolt-sync-before",
+    "split": "blind-2",
+    "category": "到货和收货进度",
+    "question": "二厂那批法兰螺栓，已经有收货单了吗？有的话，仓库收了多少件？",
+    "asOf": "2026-11-30T10:12:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "bolt-sync-after",
+    "split": "blind-2",
+    "category": "历史时点",
+    "question": "二厂那批法兰螺栓，已经有收货单了吗？有的话，仓库收了多少件？",
+    "asOf": "2026-11-30T10:13:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "controller-gate-deadline",
+    "split": "blind-2",
+    "category": "延误及原因",
+    "question": "一厂下午两点半要的车身控制器，是车到厂时就已经晚了吗？几点签到的，比截止时间差几分钟？",
+    "asOf": "2026-12-02T15:35:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "door-clip-count",
+    "split": "blind-2",
+    "category": "数量差异",
+    "question": "周一一厂收门板卡扣，仓库实点了多少件？短少和破损各记了几件？",
+    "asOf": "2026-11-30T14:10:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "anchi-plant-week",
+    "split": "blind-2",
+    "category": "供应商表现",
+    "question": "安驰这周送一厂的货，已经签到的有几票？其中几票赶上了要货截止时间？",
+    "asOf": "2026-12-01T16:30:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "tuesday-harness-choice",
+    "split": "blind-2",
+    "category": "模糊澄清",
+    "question": "我想核一下瑞联周二送一厂的线束，仓库是几点收的？",
+    "asOf": "2026-12-01T15:40:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "controller-slip-follow",
+    "split": "blind-2",
+    "category": "多轮追问",
+    "question": "周一一厂中午要的车身控制器，收货单上记的是几点收货？",
+    "asOf": "2026-11-30T15:20:00+08:00",
+    "timeZone": "Asia/Shanghai",
+    "followUps": [
+      "那张单上收了多少件？把收货单号也给我。"
+    ]
+  },
+  {
+    "id": "handover-thanks",
+    "split": "blind-2",
+    "category": "普通对话",
+    "question": "谢谢，我先去和仓库核对，今天就查到这儿。",
+    "asOf": "2026-12-03T17:10:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "seat-replacement-dispatch",
+    "split": "blind-2",
+    "category": "补送承诺",
+    "question": "安驰说要给二厂补座椅，承诺补几套？现在能查到补发运单了吗？",
+    "asOf": "2026-12-02T15:06:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "seat-return-reason",
+    "split": "blind-2",
+    "category": "质检处置",
+    "question": "二厂上午收的前座，质检决定退几套？退货原因在处置单上怎么写的？",
+    "asOf": "2026-12-02T14:18:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  }
+]

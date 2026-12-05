@@ -1,0 +1,126 @@
+{
+  "bolt-sync-before": [
+    {
+      "recipe": "receipt",
+      "plant": "二厂",
+      "material": "M8法兰螺栓",
+      "fields": [
+        "receiptCount",
+        "receivedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "bolt-sync-after": [
+    {
+      "recipe": "receipt",
+      "plant": "二厂",
+      "material": "M8法兰螺栓",
+      "fields": [
+        "receiptCount",
+        "receivedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "controller-gate-deadline": [
+    {
+      "recipe": "arrival",
+      "plant": "一厂",
+      "material": "车身控制器",
+      "due": "14:30",
+      "fields": [
+        "arrivalCheckIn",
+        "arrivalDeadline",
+        "arrivalDelayMinutes"
+      ]
+    }
+  ],
+  "door-clip-count": [
+    {
+      "recipe": "slips",
+      "plant": "一厂",
+      "material": "车门内饰卡扣",
+      "fields": [
+        "receivedQuantity",
+        "shortQuantity",
+        "damagedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "anchi-plant-week": [
+    {
+      "recipe": "supplier",
+      "supplier": "安驰",
+      "plant": "一厂",
+      "metrics": [
+        "arrived",
+        "onTime"
+      ]
+    }
+  ],
+  "tuesday-harness-choice": [
+    {
+      "recipe": "candidates",
+      "plant": "一厂",
+      "supplier": "瑞联",
+      "term": "线束",
+      "fields": [
+        "materialName"
+      ]
+    }
+  ],
+  "controller-slip-follow": [
+    {
+      "recipe": "slips",
+      "plant": "一厂",
+      "material": "车身控制器",
+      "fields": [
+        "receivedAt"
+      ]
+    },
+    {
+      "recipe": "slips",
+      "plant": "一厂",
+      "material": "车身控制器",
+      "fields": [
+        "receiptNo",
+        "receivedQuantity",
+        "unit"
+      ],
+      "followSubject": true
+    }
+  ],
+  "handover-thanks": [
+    {
+      "act": "thanks"
+    }
+  ],
+  "seat-replacement-dispatch": [
+    {
+      "recipe": "receiptFollowUp",
+      "plant": "二厂",
+      "material": "前排座椅总成",
+      "fields": [
+        "committedQuantity",
+        "commitmentUnit",
+        "shipmentStatus"
+      ]
+    }
+  ],
+  "seat-return-reason": [
+    {
+      "recipe": "disposition",
+      "plant": "二厂",
+      "material": "前排座椅总成",
+      "decision": "退货",
+      "fields": [
+        "decision",
+        "quantity",
+        "unit",
+        "note"
+      ]
+    }
+  ]
+}
