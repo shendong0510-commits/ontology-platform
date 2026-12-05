@@ -112,11 +112,15 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         assert archived["readContext"]["profileId"] == profile
         assert archived["reply"] == reply
         reads = {read["id"]: read for read in archived["reads"]}
+        waybill = next(read for read in reads.values() if read["tool"] == "get_object")
+        assert waybill["arguments"]["primaryKey"] == "WL-001" and waybill["total"] == 1
         assert len(reply["evidence"]) == 1
         for item in reply["evidence"]:
             call, row = item["ref"].split("/")
             assert reads[call]["tool"] == "search_objects"
             assert reads[call]["requestId"] == item["requestId"]
+            assert int(call[1:]) < int(waybill["id"][1:])
+            assert reads[call]["requestId"] != waybill["requestId"]
             assert 0 <= int(row) < reads[call]["total"] == 1
             assert item["object"]["primaryKey"] == "RC-L-001"
             assert [(src["system"], src["recordId"]) for src in item["sources"]] == [
