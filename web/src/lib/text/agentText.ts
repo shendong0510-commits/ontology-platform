@@ -175,6 +175,7 @@ export const agentText = {
     result: '结果',
     times: (n: number) => `${n} 次`,
     kind: { model: '模型请求', read: '预检索', submit: '提交答复' },
+    function: (name: string) => `函数 ${name}`,
     tool: {
       describe_ontology: '读取本体目录',
       find_objects: '查找对象',

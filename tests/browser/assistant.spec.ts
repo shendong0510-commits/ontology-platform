@@ -517,6 +517,24 @@ test('答复带建议行动时给出平台表单入口，提醒还要补齐的�
   await page.screenshot({ path: testInfo.outputPath('09-action-handoff.png') });
 });
 
+test('回答分开显示结论、定位说明和查询明细，三处的引用号都能打开凭证', async ({ page }) => {
+  await openAgent(page);
+  const reply = {
+    ...delayReply,
+    message: '最早晚点的环节是提货签到，晚 32 分钟 [c4/0]。',
+    basis: '按一厂车门线束的要货明细查 [c4/0]。',
+    details: '查询明细可查看现场作业记录 [c6]。',
+  };
+  await mockChat(page, [{ reply }]);
+  await input(page).fill(question1);
+  await input(page).press('Enter');
+  const answer = turn(page, 1);
+  await expect(answer.locator('.answer-text')).toHaveText('最早晚点的环节是提货签到，晚 32 分钟 c4/0。');
+  await expect(answer.locator('.answer-basis p')).toHaveText(['按一厂车门线束的要货明细查 c4/0。', '查询明细可查看现场作业记录 c6。']);
+  await answer.locator('.answer-basis').getByRole('button', { name: '查看第 1 轮凭证 c6' }).click();
+  await expect(panel(page).getByText('作业记录号 EV-20261202-01-2-01')).toBeVisible();
+});
+
 /** 一轮回放：预检索一次，两次模型请求之间同批并行查了 c2、c3，最后交卷通过。 */
 function traceSpan(
   spanId: string,
@@ -569,9 +587,9 @@ const traceFixture = {
     traceSpan('read', 'agent', 'execute_tool describe_ontology', 'platform', 700, 40, tool('describe_ontology', 'c1', 21)),
     traceSpan('chat1', 'agent', 'chat deepseek-flash', 'agent', 760, 740, chatSpan(4677, 56)),
     traceSpan('t2', 'agent', 'execute_tool search_objects', 'agent', 1510, 260, tool('search_objects', 'c2', 1)),
-    traceSpan('t3', 'agent', 'execute_tool get_object', 'agent', 1512, 268, tool('get_object', 'c3', 1)),
+    traceSpan('t3', 'agent', 'execute_tool fn_TraceInboundDelay', 'agent', 1512, 268, tool('fn_TraceInboundDelay', 'c3', 1)),
     traceSpan('p2', 't2', 'execute_tool search_objects', 'platform', 1570, 190, tool('search_objects', 'c2', 1)),
-    traceSpan('p3', 't3', 'execute_tool get_object', 'platform', 1610, 160, tool('get_object', 'c3', 1)),
+    traceSpan('p3', 't3', 'execute_tool fn_TraceInboundDelay', 'platform', 1610, 160, tool('fn_TraceInboundDelay', 'c3', 1)),
     traceSpan('chat2', 'agent', 'chat deepseek-flash', 'agent', 1790, 410, chatSpan(4930, 45)),
     traceSpan('submit', 'agent', 'execute_tool submit_answer', 'agent', 2210, 5, {
       ...tool('submit_answer'),
@@ -588,10 +606,10 @@ test('回答可以打开回放：按时间线看模型请求和工具调用，�
   const reply = {
     ...delayReply,
     receiptId: 'receipt-test-1',
-    message: '提货签到晚 32 分钟 [c2/0]，打卡记录 [c3/0]。',
+    message: '提货签到晚 32 分钟 [c3/0]，打卡记录 [c2/0]。',
     evidence: [
-      { ...delayReply.evidence[0], ref: 'c2/0' },
-      { ...delayReply.evidence[1], ref: 'c3/0' },
+      { ...delayReply.evidence[1], ref: 'c2/0' },
+      { ...delayReply.evidence[0], ref: 'c3/0' },
     ],
   };
   await mockChat(page, [{ reply }]);
@@ -609,7 +627,8 @@ test('回答可以打开回放：按时间线看模型请求和工具调用，�
     'c1预检索 · 读取本体目录',
     '模型请求 · deepseek-flash',
     'c2搜索对象',
-    'c3读取对象',
+    // 业务函数的工具名是 fn_TraceInboundDelay，显示成这次调用返回行的标题。
+    'c3追查要货明细晚点环节',
     '模型请求 · deepseek-flash',
     '提交答复 · 通过',
   ]);
@@ -624,7 +643,7 @@ test('回答可以打开回放：按时间线看模型请求和工具调用，�
   await c3.getByRole('button', { name: '查看凭证' }).click();
   await expect(panel(page).getByRole('heading', { name: '凭证 c3/0' })).toBeVisible();
   await panel(page).getByRole('button', { name: '在回放中查看这次查询' }).click();
-  await expect(panel(page).locator('.replay-row.is-target .replay-row-label')).toHaveText('c3读取对象');
+  await expect(panel(page).locator('.replay-row.is-target .replay-row-label')).toHaveText('c3追查要货明细晚点环节');
 });
 
 test('没有开启追踪时，回放说明原因', async ({ page }) => {

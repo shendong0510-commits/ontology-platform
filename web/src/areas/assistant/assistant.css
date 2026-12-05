@@ -208,6 +208,19 @@
 .answer-line {
   display: block;
 }
+/* 定位说明和查询明细：放在结论下面，弱一级。 */
+.answer-basis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  line-height: 20px;
+}
+.answer-basis p {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
 .cite-chip {
   display: inline-flex;
   align-items: center;

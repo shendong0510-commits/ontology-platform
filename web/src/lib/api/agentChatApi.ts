@@ -92,7 +92,12 @@ export interface AgentReply {
   /** 这轮回答的回执号，用来打开回放。老后端没有。 */
   receiptId?: string;
   outcome: AgentOutcome;
+  /** 结论。旧记录把定位说明和查询明细也写在这里。 */
   message: string;
+  /** 怎么定位对象、时段词按什么时间查。 */
+  basis?: string;
+  /** 本轮查过哪些明细，带引用号。 */
+  details?: string;
   /** 这次回答实际依据的业务时点。 */
   asOf: string;
   timeZone?: string;
@@ -200,6 +205,8 @@ export function readReply(value: unknown): AgentReply {
     receiptId: optionalText(data.receiptId),
     outcome: data.outcome as AgentOutcome,
     message: data.message,
+    basis: optionalText(data.basis),
+    details: optionalText(data.details),
     asOf: data.asOf,
     timeZone: optionalText(data.timeZone),
     evidence: Array.isArray(data.evidence) ? data.evidence.flatMap(readEvidence) : [],

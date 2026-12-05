@@ -7,7 +7,7 @@ import { loadAgentTrace } from '@/lib/api/agentTraceApi';
 import { useWorkspace } from '@/lib/state/context';
 import { agentText } from '@/lib/text/agentText';
 import type { Turn } from './conversation';
-import { buildReplay, citedFrom, type Replay, type ReplayRow } from './replayModel';
+import { buildReplay, callOf, citedFrom, type Replay, type ReplayRow } from './replayModel';
 
 const text = agentText.replay;
 
@@ -157,16 +157,21 @@ function Summary({ replay }: { replay: Replay }) {
   );
 }
 
-const toolName = (name: string) => text.tool[name] ?? name;
+/** 业务函数的工具名是 fn_<函数名>：优先用这次调用返回行的标题，即函数的显示名。 */
+function toolName(row: ReplayRow, evidence: AgentEvidence[]) {
+  if (!row.name.startsWith('fn_')) return text.tool[row.name] ?? row.name;
+  const title = row.callId ? evidence.find(item => callOf(item.ref) === row.callId)?.title : undefined;
+  return title ?? text.function(row.name.slice(3));
+}
 
-function label(row: ReplayRow) {
+function label(row: ReplayRow, evidence: AgentEvidence[]) {
   if (row.kind === 'model') return `${text.kind.model} · ${row.name}`;
-  if (row.kind === 'read') return `${text.kind.read} · ${toolName(row.name)}`;
+  if (row.kind === 'read') return `${text.kind.read} · ${toolName(row, evidence)}`;
   if (row.kind === 'submit') {
     const result = row.attributes['ontology.verification.result'];
     return typeof result === 'string' ? `${text.kind.submit} · ${text.outcome[result] ?? result}` : text.kind.submit;
   }
-  return row.kind === 'tool' ? toolName(row.name) : row.name;
+  return row.kind === 'tool' ? toolName(row, evidence) : row.name;
 }
 
 const share = (value: number, total: number) => `${total > 0 ? (value / total) * 100 : 0}%`;
@@ -202,7 +207,7 @@ function Row({
       <button type="button" className="replay-row-head" aria-expanded={open} onClick={onToggle}>
         <span className="replay-row-label">
           {row.callId && <code>{row.callId}</code>}
-          <span>{label(row)}</span>
+          <span>{label(row, evidence)}</span>
           {failed && <Icon className="replay-error" icon="error" size={12} />}
         </span>
         <span className="replay-row-time">{text.duration(row.duration)}</span>

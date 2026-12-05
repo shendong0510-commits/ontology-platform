@@ -1,6 +1,6 @@
 import { AnchorButton, Button, Icon, Spinner, type IconName } from '@blueprintjs/core';
 import { forwardRef, useEffect, useState } from 'react';
-import { failureKind, type AgentReply, type AgentStep } from '@/lib/api/agentChatApi';
+import { failureKind, type AgentEvidence, type AgentReply, type AgentStep } from '@/lib/api/agentChatApi';
 import { agentText as text } from '@/lib/text/agentText';
 import { errors } from '@/lib/text/uiText';
 import { evidenceFor, messageParts, showAt, zoneName } from './answerText';
@@ -125,6 +125,54 @@ const outcomeIcon: Record<AgentReply['outcome'], IconName> = {
   unverified: 'warning-sign',
 };
 
+/** 按空行分段、按换行分行，正文里的 [c4/0] 变成可点的凭证。 */
+function Cited({
+  value,
+  evidence,
+  number,
+  openKey,
+  onEvidence,
+}: {
+  value: string;
+  evidence: AgentEvidence[];
+  number: number;
+  openKey?: string;
+  onEvidence: TurnProps['onEvidence'];
+}) {
+  return value
+    .split(/\n{2,}/)
+    .filter(part => part.trim())
+    .map((paragraph, index) => (
+      <p key={index}>
+        {paragraph.split('\n').map((line, row) => (
+          <span key={row} className="answer-line">
+            {messageParts(line).map((part, at) =>
+              'text' in part ? (
+                <span key={at}>{part.text}</span>
+              ) : evidenceFor(evidence, part.refs).length ? (
+                <button
+                  key={at}
+                  type="button"
+                  className="cite-chip"
+                  aria-label={text.cite(number, part.refs.join('、'))}
+                  aria-expanded={openKey === part.refs.join(',')}
+                  aria-controls="assistant-evidence"
+                  onClick={event => onEvidence(part.refs, event.currentTarget)}
+                >
+                  {part.refs.join('、')}
+                </button>
+              ) : (
+                <span key={at} className="cite-chip is-missing" title={text.citeMissing(part.refs.join('、'))}>
+                  {part.refs.join('、')}
+                </span>
+              ),
+            )}
+          </span>
+        ))}
+      </p>
+    ));
+}
+
 function Answer({
   reply,
   number,
@@ -148,11 +196,11 @@ function Answer({
   onChoose: TurnProps['onChoose'];
 }) {
   const zone = reply.timeZone;
-  const paragraphs = reply.message.split(/\n{2,}/).filter(part => part.trim());
   const replaying = open?.view === 'replay';
   // 普通对话没有业务查询，不给回放入口。
   const replayable = !!reply.receiptId && reply.outcome !== 'conversation';
   const openKey = replaying ? undefined : open?.refs?.join(',');
+  const cite = { evidence: reply.evidence, number, openKey, onEvidence };
   // 模型名只取服务端返回的实际值；老回答没有这个字段就不显示。
   const used = reply.effectiveModel;
   const usedName = used ? (used.label ?? used.modelId) : undefined;
@@ -190,36 +238,14 @@ function Answer({
       )}
       {reply.outcome === 'unverified' && <p className="answer-note">{text.unverifiedNote}</p>}
       <div className="answer-text">
-        {paragraphs.map((paragraph, index) => (
-          <p key={index}>
-            {paragraph.split('\n').map((line, row) => (
-              <span key={row} className="answer-line">
-                {messageParts(line).map((part, at) =>
-                  'text' in part ? (
-                    <span key={at}>{part.text}</span>
-                  ) : evidenceFor(reply.evidence, part.refs).length ? (
-                    <button
-                      key={at}
-                      type="button"
-                      className="cite-chip"
-                      aria-label={text.cite(number, part.refs.join('、'))}
-                      aria-expanded={openKey === part.refs.join(',')}
-                      aria-controls="assistant-evidence"
-                      onClick={event => onEvidence(part.refs, event.currentTarget)}
-                    >
-                      {part.refs.join('、')}
-                    </button>
-                  ) : (
-                    <span key={at} className="cite-chip is-missing" title={text.citeMissing(part.refs.join('、'))}>
-                      {part.refs.join('、')}
-                    </span>
-                  ),
-                )}
-              </span>
-            ))}
-          </p>
-        ))}
+        <Cited value={reply.message} {...cite} />
       </div>
+      {(reply.basis || reply.details) && (
+        <div className="answer-basis">
+          {reply.basis && <Cited value={reply.basis} {...cite} />}
+          {reply.details && <Cited value={reply.details} {...cite} />}
+        </div>
+      )}
       {reply.outcome === 'clarification' && reply.candidates?.length ? (
         <div className="answer-candidates" role="group" aria-label={text.chooseCandidate}>
           <span>{text.chooseCandidate}</span>
