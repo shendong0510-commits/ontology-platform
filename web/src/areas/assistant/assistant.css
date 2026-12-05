@@ -221,6 +221,10 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+/* 引用号和紧跟的标点一起换行。 */
+.cite-tail {
+  white-space: nowrap;
+}
 .cite-chip {
   display: inline-flex;
   align-items: center;

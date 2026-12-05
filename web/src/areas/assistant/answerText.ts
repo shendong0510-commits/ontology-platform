@@ -1,10 +1,14 @@
 import type { AgentEvidence } from '@/lib/api/agentChatApi';
 import { agentText } from '@/lib/text/agentText';
 
-/** 正文按引用号切开：普通文字原样显示，[c4/0]、[c4]、[c4、c5] 变成可点的凭证。 */
-export type MessagePart = { text: string } | { refs: string[]; raw: string };
+/**
+ * 正文按引用号切开：普通文字原样显示，[c4/0]、[c4]、[c4、c5] 变成可点的凭证。
+ * 紧跟在引用号后的标点归到 tail，和引用号一起换行，句号不会单独落到下一行。
+ */
+export type MessagePart = { text: string } | { refs: string[]; raw: string; tail?: string };
 
 const citation = /\[(c\d+(?:\/\d+)?(?:\s*[、,，]\s*c\d+(?:\/\d+)?)*)\]/g;
+const closing = /^[。，、；：！？）」』,.;:!?)]+/;
 
 export function messageParts(line: string): MessagePart[] {
   const parts: MessagePart[] = [];
@@ -12,8 +16,10 @@ export function messageParts(line: string): MessagePart[] {
   for (const match of line.matchAll(citation)) {
     const at = match.index ?? 0;
     if (at > last) parts.push({ text: line.slice(last, at) });
-    parts.push({ refs: match[1].split(/\s*[、,，]\s*/), raw: match[0] });
-    last = at + match[0].length;
+    const end = at + match[0].length;
+    const tail = closing.exec(line.slice(end))?.[0];
+    parts.push({ refs: match[1].split(/\s*[、,，]\s*/), raw: match[0], ...(tail && { tail }) });
+    last = end + (tail?.length ?? 0);
   }
   if (last < line.length) parts.push({ text: line.slice(last) });
   return parts;

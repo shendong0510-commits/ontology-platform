@@ -146,12 +146,10 @@ function Cited({
       <p key={index}>
         {paragraph.split('\n').map((line, row) => (
           <span key={row} className="answer-line">
-            {messageParts(line).map((part, at) =>
-              'text' in part ? (
-                <span key={at}>{part.text}</span>
-              ) : evidenceFor(evidence, part.refs).length ? (
+            {messageParts(line).map((part, at) => {
+              if ('text' in part) return <span key={at}>{part.text}</span>;
+              const chip = evidenceFor(evidence, part.refs).length ? (
                 <button
-                  key={at}
                   type="button"
                   className="cite-chip"
                   aria-label={text.cite(number, part.refs.join('、'))}
@@ -162,11 +160,17 @@ function Cited({
                   {part.refs.join('、')}
                 </button>
               ) : (
-                <span key={at} className="cite-chip is-missing" title={text.citeMissing(part.refs.join('、'))}>
+                <span className="cite-chip is-missing" title={text.citeMissing(part.refs.join('、'))}>
                   {part.refs.join('、')}
                 </span>
-              ),
-            )}
+              );
+              return (
+                <span key={at} className="cite-tail">
+                  {chip}
+                  {part.tail}
+                </span>
+              );
+            })}
           </span>
         ))}
       </p>
