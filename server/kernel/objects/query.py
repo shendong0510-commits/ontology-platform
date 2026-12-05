@@ -33,12 +33,13 @@ class QueryService(AssetService):
         limit: int = 8,
         *,
         known_at: str | None = None,
+        primary_keys: list[str | int] | None = None,
     ) -> dict[str, Any]:
         def evaluate(
             db: sqlite3.Connection, principal: Principal
         ) -> tuple[ObjectReader, dict[str, Any]]:
             read = self._reader(db, principal, name, known_at=known_at)
-            return read, find_in_view(read, text, properties, limit)
+            return read, find_in_view(read, text, properties, limit, primary_keys)
 
         return self._run_instance_read(ctx, name, "objectsFind", evaluate)
 

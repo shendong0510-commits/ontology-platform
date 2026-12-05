@@ -234,6 +234,7 @@ def install(router: APIRouter) -> None:
                 data.get("properties"),
                 data.get("limit", 8),
                 known_at=data.get("knownAt"),
+                primary_keys=data.get("primaryKeys"),
             ),
         )
 

@@ -59,7 +59,7 @@ def arrival_day_mentioned(timestamp, query_day, message, zone):
     )
 
 
-def citations(trace):
+def citations(trace, title_property=None):
     calls = {c["id"]: c for c in trace["calls"]}
     selected = []
     valid = True
@@ -82,6 +82,13 @@ def citations(trace):
             row = rows[index]
             props = row.get("properties", row)
             fields = {k: props[k] for k in source.get("fields", props) if k in props}
+            if (
+                title_property
+                and call["tool"] == "find_objects"
+                and row.get("title") is not None
+                and ("fields" not in source or "title" in source["fields"])
+            ):
+                fields[title_property] = row["title"]
             refs = (
                 {(row.get("objectType"), str(row["primaryKey"]))} if "primaryKey" in row else set()
             )
@@ -116,7 +123,7 @@ def grade_turn(expected, trace, message, zone):
     draft = trace.get("submission") or {}
     mode = expected["mode"]
     matched_mode = draft.get("mode") == mode
-    valid, rows = citations(trace)
+    valid, rows = citations(trace, expected.get("titleProperty"))
     facts_ok = objects_ok = sources_ok = True
     if mode == "conversation":
         business = [
@@ -129,6 +136,12 @@ def grade_turn(expected, trace, message, zone):
             not rows,
             not business and valid and not draft.get("sources"),
         ]
+    if slips := expected.get("receiptSlips"):
+        alternate = dict(expected, rows=slips)
+        del alternate["receiptSlips"]
+        result = grade_turn(alternate, trace, message, zone)
+        if all(result) and mentioned(expected["receiptTotal"], message, zone):
+            return result
     expected_keys = {(r["type"], str(r["key"])) for r in expected["rows"]}
     selected_keys = {k for refs, _, _ in rows for k in refs}
     objects_ok = expected_keys <= selected_keys and not any(
@@ -174,8 +187,16 @@ def grade_turn(expected, trace, message, zone):
     for metric, count in expected.get("metrics", {}).items():
         facts_ok &= count_mentioned(metric, count, message)
     if expected.get("receiptUnknown"):
-        facts_ok &= bool(re.search(r"查不到|尚未同步|暂无|还无法确认|未查到|无收货|未见", message))
-        facts_ok &= not bool(re.search(r"(?:实收|收到了?)\s*(?:为|了)?\s*0\s*套", message))
+        unknown = (
+            r"查不到|尚未同步|暂无|还无法确认|未查到|无收货|未见|未签收|实收[^。；，\n]{0,12}未记录"
+        )
+        facts_ok &= bool(re.search(unknown, message))
+        facts_ok &= not bool(
+            re.search(
+                r"(?:实收(?:数量)?|收到了?)\s*(?:为|了)?\s*\d+(?:\.\d+)?\s*(?:套|件|个|箱|台)",
+                message,
+            )
+        )
     sources_ok &= valid and all(orig <= visible for _, _, orig in rows)
     return [bool(matched_mode and facts_ok), bool(objects_ok), bool(sources_ok)]
 

@@ -340,6 +340,7 @@ def invoke(
             args.get("properties"),
             args.get("limit", 8),
             known_at=args.get("knownAt"),
+            primary_keys=args.get("primaryKeys"),
         )
     if name == "search_objects":
         return service.instances(

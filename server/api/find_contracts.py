@@ -10,6 +10,7 @@ from .contracts import ReadContext
 
 
 class FindRequest(StrictModel):
+    primaryKeys: list[str | int] | None = Field(default=None, max_length=200)
     text: str = Field(min_length=1, max_length=200)
     properties: list[Annotated[str, Field(min_length=1, max_length=100)]] | None = None
     limit: int = Field(default=8, ge=1, le=20)

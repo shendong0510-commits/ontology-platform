@@ -209,7 +209,14 @@ class FunctionTool:
             name=self.name,
             title=self.definition["displayName"],
             description=self.definition["description"] or self.definition["displayName"],
-            input_schema=_object_schema(inputs, required),
+            input_schema={
+                **_object_schema(inputs, required),
+                **(
+                    {"x-exampleQuestions": questions}
+                    if (questions := self.definition.get("exampleQuestions"))
+                    else {}
+                ),
+            },
             output_schema=_object_schema(
                 {
                     "data": _object_schema(output, list(output)),

@@ -80,6 +80,7 @@ class ChatAction(StrictModel):
 
 
 class ChatContent(StrictModel):
+    usedFunctions: list[str] = Field(default_factory=list)
     action: ChatAction | None = None
     outcome: Literal["verified", "clarification", "unverified", "conversation"]
     asOf: str

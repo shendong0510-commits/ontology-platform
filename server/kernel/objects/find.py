@@ -49,7 +49,11 @@ def classify(needle: str, pieces: set[str], value: str, edit: bool) -> tuple[str
 
 
 def find_in_view(
-    read: ObjectReader, text: str, properties: list[str] | None, limit: int
+    read: ObjectReader,
+    text: str,
+    properties: list[str] | None,
+    limit: int,
+    primary_keys: list[str | int] | None = None,
 ) -> dict[str, Any]:
     needle = normalized(text)
     if not needle or not 1 <= len(text) <= 200 or type(limit) is not int or not 1 <= limit <= 20:
@@ -69,11 +73,16 @@ def find_in_view(
     publication = view.publication
     pieces = grams(needle, 3)
     key_field, title_field = obj["primaryKey"], obj["titleProperty"]
-    exhaustive = publication is not None or len(view.rows) <= SCAN_LIMIT
+    restricted = set(primary_keys) if primary_keys is not None else None
+    exhaustive = restricted is not None or publication is not None or len(view.rows) <= SCAN_LIMIT
     derived = read.derived.fields[read.name]
 
     def rows(search: list[str], edit: bool) -> Iterable[dict[str, Any]]:
-        if publication is None:
+        if restricted is not None:
+            for key in restricted:
+                if (row := read.row_for_key(view, key)) is not None:
+                    yield row
+        elif publication is None:
             yield from view.rows[:SCAN_LIMIT]
         elif any(field in derived for field in search):
             # Computed values depend on this token, related object edits and the cutoff.

@@ -2459,5 +2459,1305 @@
     "codeSha256": "9e4741010960cf4a499d52fb160c5c5b9684b633728416d34dbd75601812bd40",
     "digest": "10ad3e398db49e172dabc9b4369e28be42d210b097ff51622ac19773781c11b9",
     "pinnedVersion": "1.0.0"
+  },
+  {
+    "name": "SummarizeSupplierArrivals",
+    "module": "supplier_arrivals.py",
+    "shared": [
+      "inbound_records.py"
+    ],
+    "signatureVersion": "1.0.0",
+    "implementationVersion": "1.0.0",
+    "parameters": [
+      {
+        "apiName": "focus",
+        "displayName": "供应商",
+        "description": "供应商",
+        "dataType": {
+          "base": "objectRef",
+          "array": false,
+          "objectType": "Supplier"
+        },
+        "required": true
+      },
+      {
+        "apiName": "asOf",
+        "displayName": "截至时点",
+        "description": "仅包括该时点已经发生并已入库的业务记录。",
+        "dataType": {
+          "base": "timestamp",
+          "array": false
+        },
+        "required": true
+      },
+      {
+        "apiName": "startDate",
+        "displayName": "起始要货日期",
+        "description": "起始要货日期",
+        "dataType": {
+          "base": "date",
+          "array": false
+        },
+        "required": true
+      },
+      {
+        "apiName": "endDate",
+        "displayName": "结束要货日期",
+        "description": "结束要货日期",
+        "dataType": {
+          "base": "date",
+          "array": false
+        },
+        "required": true
+      },
+      {
+        "apiName": "plantCode",
+        "displayName": "可选目的工厂代码",
+        "description": "可选目的工厂代码",
+        "dataType": {
+          "base": "string",
+          "array": false
+        },
+        "required": false
+      }
+    ],
+    "returns": {
+      "base": "struct",
+      "array": true,
+      "fields": [
+        {
+          "apiName": "supplier",
+          "displayName": "供应商",
+          "description": "供应商",
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "Supplier"
+          },
+          "required": false
+        },
+        {
+          "apiName": "arrivedCount",
+          "displayName": "已签到票数",
+          "description": "已签到票数",
+          "dataType": {
+            "base": "integer",
+            "array": false
+          },
+          "required": true
+        },
+        {
+          "apiName": "onTimeCount",
+          "displayName": "准时票数",
+          "description": "准时票数",
+          "dataType": {
+            "base": "integer",
+            "array": false
+          },
+          "required": true
+        },
+        {
+          "apiName": "lateCount",
+          "displayName": "晚到票数",
+          "description": "晚到票数",
+          "dataType": {
+            "base": "integer",
+            "array": false
+          },
+          "required": true
+        },
+        {
+          "apiName": "summary",
+          "displayName": "签到票数统计",
+          "description": "签到票数统计",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": true
+        },
+        {
+          "apiName": "request",
+          "displayName": "要货明细",
+          "description": "要货明细",
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "InboundRequestLine"
+          },
+          "required": false
+        },
+        {
+          "apiName": "line",
+          "displayName": "运单明细",
+          "description": "运单明细",
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "WaybillLine"
+          },
+          "required": false
+        },
+        {
+          "apiName": "event",
+          "displayName": "首个到厂签到",
+          "description": "首个到厂签到",
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "StopEvent"
+          },
+          "required": false
+        },
+        {
+          "apiName": "requestLineId",
+          "displayName": "要货行号",
+          "description": "要货行号",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "deliveryStopId",
+          "displayName": "交货站次号",
+          "description": "交货站次号",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "stopId",
+          "displayName": "签到站次号",
+          "description": "签到站次号",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "occurredAt",
+          "displayName": "实际签到时间",
+          "description": "实际签到时间",
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "arrivalWindowEnd",
+          "displayName": "要货截止",
+          "description": "要货截止",
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "onTime",
+          "displayName": "是否准时",
+          "description": "是否准时",
+          "dataType": {
+            "base": "boolean",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "sourceRecords",
+          "displayName": "原始业务凭证",
+          "description": "原始业务凭证",
+          "dataType": {
+            "base": "string",
+            "array": true
+          },
+          "required": true
+        }
+      ]
+    },
+    "inputs": {
+      "supplier": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [],
+        "fields": [
+          "supplierName"
+        ],
+        "filters": [],
+        "maxRows": 1000
+      },
+      "requests": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "RequestLineSupplier",
+            "side": "requestLines",
+            "targetType": "InboundRequestLine"
+          }
+        ],
+        "fields": [
+          "plantCode",
+          "arrivalWindowEnd",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "lines": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "RequestLineSupplier",
+            "side": "requestLines",
+            "targetType": "InboundRequestLine"
+          },
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          }
+        ],
+        "fields": [
+          "requestLineId",
+          "deliveryStopId",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "events": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "RequestLineSupplier",
+            "side": "requestLines",
+            "targetType": "InboundRequestLine"
+          },
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          },
+          {
+            "linkType": "WaybillLineDeliveryStop",
+            "side": "deliveryStop",
+            "targetType": "TripStop"
+          },
+          {
+            "linkType": "StopEventStop",
+            "side": "events",
+            "targetType": "StopEvent"
+          }
+        ],
+        "fields": [
+          "stopId",
+          "eventKind",
+          "occurredAt",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          },
+          {
+            "property": "occurredAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "startDate": {
+        "op": "parameter",
+        "name": "startDate"
+      },
+      "endDate": {
+        "op": "parameter",
+        "name": "endDate"
+      },
+      "plantCode": {
+        "op": "parameter",
+        "name": "plantCode"
+      }
+    },
+    "codeSha256": "e5b8a9514e1db85b93ea8330880dab3268a7fbf4a2033cbe5e1a1aa9eac0be7b",
+    "digest": "a64db827682b365bd80fd6e4453077c52ceac8f972ead3ad028c6cd68b742c5b",
+    "pinnedVersion": "1.0.0"
+  },
+  {
+    "name": "ExplainShipmentDelay",
+    "module": "delay_reports.py",
+    "shared": [
+      "inbound_records.py",
+      "trace_delay.py"
+    ],
+    "signatureVersion": "1.0.0",
+    "implementationVersion": "1.0.0",
+    "parameters": [
+      {
+        "apiName": "focus",
+        "displayName": "要货明细",
+        "description": "要货明细",
+        "dataType": {
+          "base": "objectRef",
+          "array": false,
+          "objectType": "InboundRequestLine"
+        },
+        "required": true
+      },
+      {
+        "apiName": "asOf",
+        "displayName": "截至时点",
+        "description": "仅包括该时点已经发生并已入库的业务记录。",
+        "dataType": {
+          "base": "timestamp",
+          "array": false
+        },
+        "required": true
+      }
+    ],
+    "returns": {
+      "base": "struct",
+      "array": true,
+      "fields": [
+        {
+          "apiName": "line",
+          "displayName": "运单明细",
+          "description": "运单明细；按本次函数调用的对象范围和业务时点核对。",
+          "required": true,
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "WaybillLine"
+          }
+        },
+        {
+          "apiName": "request",
+          "displayName": "要货明细",
+          "description": "要货明细；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "InboundRequestLine"
+          }
+        },
+        {
+          "apiName": "pickupStop",
+          "displayName": "提货站次",
+          "description": "提货站次；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "TripStop"
+          }
+        },
+        {
+          "apiName": "deliveryStop",
+          "displayName": "交货站次",
+          "description": "交货站次；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "TripStop"
+          }
+        },
+        {
+          "apiName": "pickupDeadline",
+          "displayName": "提货预约截止",
+          "description": "提货预约截止；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          }
+        },
+        {
+          "apiName": "pickupCheckIn",
+          "displayName": "提货签到",
+          "description": "提货签到；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          }
+        },
+        {
+          "apiName": "pickupDelayMinutes",
+          "displayName": "提货签到相对预约截止的分钟差",
+          "description": "提货签到相对预约截止的分钟差；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "integer",
+            "array": false
+          }
+        },
+        {
+          "apiName": "plannedDeparture",
+          "displayName": "首站计划发车时间",
+          "description": "首站计划发车时间；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          }
+        },
+        {
+          "apiName": "departedAt",
+          "displayName": "实际发车时间",
+          "description": "实际发车时间；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          }
+        },
+        {
+          "apiName": "departureDelayMinutes",
+          "displayName": "首站发车相对计划的分钟差",
+          "description": "首站发车相对计划的分钟差；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "integer",
+            "array": false
+          }
+        },
+        {
+          "apiName": "arrivalDeadline",
+          "displayName": "要货到厂截止",
+          "description": "要货到厂截止；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          }
+        },
+        {
+          "apiName": "arrivalCheckIn",
+          "displayName": "实际到厂签到",
+          "description": "实际到厂签到；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          }
+        },
+        {
+          "apiName": "arrivalDelayMinutes",
+          "displayName": "到厂签到相对要货截止的分钟差",
+          "description": "到厂签到相对要货截止的分钟差；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "integer",
+            "array": false
+          }
+        },
+        {
+          "apiName": "transitMinutes",
+          "displayName": "发车至到厂实际用时分钟",
+          "description": "发车至到厂实际用时分钟；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "integer",
+            "array": false
+          }
+        },
+        {
+          "apiName": "earliestObservedStage",
+          "displayName": "最早有记录的晚点环节",
+          "description": "最早有记录的晚点环节；按本次函数调用的对象范围和业务时点核对。",
+          "required": true,
+          "dataType": {
+            "base": "string",
+            "array": false
+          }
+        },
+        {
+          "apiName": "contact",
+          "displayName": "优先核实方",
+          "description": "优先核实方；按本次函数调用的对象范围和业务时点核对。",
+          "required": false,
+          "dataType": {
+            "base": "string",
+            "array": false
+          }
+        },
+        {
+          "apiName": "missingRecords",
+          "displayName": "缺失的业务记录",
+          "description": "缺失的业务记录；按本次函数调用的对象范围和业务时点核对。",
+          "required": true,
+          "dataType": {
+            "base": "string",
+            "array": true
+          }
+        },
+        {
+          "apiName": "sourceRecords",
+          "displayName": "来源系统及原始记录号",
+          "description": "来源系统及原始记录号；按本次函数调用的对象范围和业务时点核对。",
+          "required": true,
+          "dataType": {
+            "base": "string",
+            "array": true
+          }
+        },
+        {
+          "apiName": "exception",
+          "displayName": "运输异常单",
+          "description": "运输异常单",
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "TransportException"
+          },
+          "required": false
+        },
+        {
+          "apiName": "reportedAt",
+          "displayName": "上报时刻",
+          "description": "上报时刻",
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "reportedBy",
+          "displayName": "上报人",
+          "description": "上报人",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "exceptionType",
+          "displayName": "异常类别",
+          "description": "异常类别",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "description",
+          "displayName": "上报原文",
+          "description": "上报原文",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "reportStatus",
+          "displayName": "异常上报状态",
+          "description": "异常上报状态",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": true
+        }
+      ]
+    },
+    "inputs": {
+      "request": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [],
+        "fields": [
+          "arrivalWindowEnd",
+          "supplierId",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "lines": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          }
+        ],
+        "fields": [
+          "unit",
+          "loadedQuantity",
+          "requestLineId",
+          "tripId",
+          "pickupStopId",
+          "deliveryStopId",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "pickup": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          },
+          {
+            "linkType": "WaybillLinePickupStop",
+            "side": "pickupStop",
+            "targetType": "TripStop"
+          }
+        ],
+        "fields": [
+          "stopSequence",
+          "stopKind",
+          "appointmentEnd",
+          "tripId",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "delivery": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          },
+          {
+            "linkType": "WaybillLineDeliveryStop",
+            "side": "deliveryStop",
+            "targetType": "TripStop"
+          }
+        ],
+        "fields": [
+          "stopSequence",
+          "stopKind",
+          "appointmentEnd",
+          "tripId",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "pickupEvents": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          },
+          {
+            "linkType": "WaybillLinePickupStop",
+            "side": "pickupStop",
+            "targetType": "TripStop"
+          },
+          {
+            "linkType": "StopEventStop",
+            "side": "events",
+            "targetType": "StopEvent"
+          }
+        ],
+        "fields": [
+          "stopId",
+          "eventKind",
+          "occurredAt",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          },
+          {
+            "property": "occurredAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "deliveryEvents": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          },
+          {
+            "linkType": "WaybillLineDeliveryStop",
+            "side": "deliveryStop",
+            "targetType": "TripStop"
+          },
+          {
+            "linkType": "StopEventStop",
+            "side": "events",
+            "targetType": "StopEvent"
+          }
+        ],
+        "fields": [
+          "stopId",
+          "eventKind",
+          "occurredAt",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          },
+          {
+            "property": "occurredAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "trips": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          },
+          {
+            "linkType": "WaybillLineTrip",
+            "side": "trip",
+            "targetType": "TransportTrip"
+          }
+        ],
+        "fields": [
+          "plannedDepartureAt",
+          "operatingCarrierId",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "suppliers": {
+        "op": "rows",
+        "start": {
+          "objectType": "Supplier"
+        },
+        "path": [],
+        "fields": [
+          "supplierName"
+        ],
+        "filters": [],
+        "maxRows": 1000
+      },
+      "carriers": {
+        "op": "rows",
+        "start": {
+          "objectType": "Carrier"
+        },
+        "path": [],
+        "fields": [
+          "carrierName"
+        ],
+        "filters": [],
+        "maxRows": 1000
+      },
+      "reports": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          },
+          {
+            "linkType": "WaybillLineTrip",
+            "side": "trip",
+            "targetType": "TransportTrip"
+          },
+          {
+            "linkType": "ExceptionTrip",
+            "side": "exceptions",
+            "targetType": "TransportException"
+          }
+        ],
+        "fields": [
+          "tripId",
+          "reportedAt",
+          "reportedBy",
+          "exceptionType",
+          "description",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          },
+          {
+            "property": "reportedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      }
+    },
+    "codeSha256": "4e6619eb22b22246ca047fb0b7c13e0f6421c1607e47b697a4ddae280e4bfb3b",
+    "digest": "66541e3f230248a27b0626607a318f0a575f44b10af74dab821efa770105d09e",
+    "pinnedVersion": "1.0.0"
+  },
+  {
+    "name": "FindRequestReceipts",
+    "module": "request_receipts.py",
+    "shared": [
+      "inbound_records.py"
+    ],
+    "signatureVersion": "1.0.0",
+    "implementationVersion": "1.0.0",
+    "parameters": [
+      {
+        "apiName": "focus",
+        "displayName": "目的工厂",
+        "description": "目的工厂",
+        "dataType": {
+          "base": "objectRef",
+          "array": false,
+          "objectType": "Plant"
+        },
+        "required": true
+      },
+      {
+        "apiName": "asOf",
+        "displayName": "截至时点",
+        "description": "仅包括该时点已经发生并已入库的业务记录。",
+        "dataType": {
+          "base": "timestamp",
+          "array": false
+        },
+        "required": true
+      },
+      {
+        "apiName": "materialId",
+        "displayName": "已定位的物料编码",
+        "description": "已定位的物料编码",
+        "dataType": {
+          "base": "string",
+          "array": false
+        },
+        "required": true
+      },
+      {
+        "apiName": "serviceDate",
+        "displayName": "要货日",
+        "description": "要货日",
+        "dataType": {
+          "base": "date",
+          "array": false
+        },
+        "required": true
+      }
+    ],
+    "returns": {
+      "base": "struct",
+      "array": true,
+      "fields": [
+        {
+          "apiName": "request",
+          "displayName": "要货明细",
+          "description": "要货明细",
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "InboundRequestLine"
+          },
+          "required": false
+        },
+        {
+          "apiName": "line",
+          "displayName": "运单明细",
+          "description": "运单明细",
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "WaybillLine"
+          },
+          "required": false
+        },
+        {
+          "apiName": "receipt",
+          "displayName": "收货明细",
+          "description": "收货明细",
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "GoodsReceiptLine"
+          },
+          "required": false
+        },
+        {
+          "apiName": "arrivalWindowEnd",
+          "displayName": "要货截止",
+          "description": "要货截止",
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "receiptNo",
+          "displayName": "收货单号",
+          "description": "收货单号",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "receivedAt",
+          "displayName": "收货时间",
+          "description": "收货时间",
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "receivedQuantity",
+          "displayName": "实收数量",
+          "description": "实收数量",
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "unit",
+          "displayName": "单位",
+          "description": "单位",
+          "dataType": {
+            "base": "string",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "shortQuantity",
+          "displayName": "短少数量",
+          "description": "短少数量",
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "damagedQuantity",
+          "displayName": "破损数量",
+          "description": "破损数量",
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          },
+          "required": false
+        },
+        {
+          "apiName": "sourceRecords",
+          "displayName": "原始业务凭证",
+          "description": "原始业务凭证",
+          "dataType": {
+            "base": "string",
+            "array": true
+          },
+          "required": true
+        }
+      ]
+    },
+    "inputs": {
+      "requests": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "RequestLineDestinationPlant",
+            "side": "requestLines",
+            "targetType": "InboundRequestLine"
+          }
+        ],
+        "fields": [
+          "materialId",
+          "arrivalWindowEnd",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "lines": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "RequestLineDestinationPlant",
+            "side": "requestLines",
+            "targetType": "InboundRequestLine"
+          },
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          }
+        ],
+        "fields": [
+          "requestLineId",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "receipts": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "RequestLineDestinationPlant",
+            "side": "requestLines",
+            "targetType": "InboundRequestLine"
+          },
+          {
+            "linkType": "WaybillLineRequestLine",
+            "side": "waybillLines",
+            "targetType": "WaybillLine"
+          },
+          {
+            "linkType": "ReceiptLineWaybillLine",
+            "side": "receiptLines",
+            "targetType": "GoodsReceiptLine"
+          }
+        ],
+        "fields": [
+          "waybillLineId",
+          "receiptNo",
+          "receivedAt",
+          "receivedQuantity",
+          "unit",
+          "damagedQuantity",
+          "shortQuantity",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          },
+          {
+            "property": "receivedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "serviceDate": {
+        "op": "parameter",
+        "name": "serviceDate"
+      },
+      "materialId": {
+        "op": "parameter",
+        "name": "materialId"
+      }
+    },
+    "codeSha256": "76ad3a43e702c527ce1c4c362738d292ff38236a5dc9949fbf6c20fc5e41d558",
+    "digest": "3c64f1c73183ff241a394a417dbf552b63e1d6a64154b3d8034c50ef7ea2aab0",
+    "pinnedVersion": "1.0.0"
   }
 ]

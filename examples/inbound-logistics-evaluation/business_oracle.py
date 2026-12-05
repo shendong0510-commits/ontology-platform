@@ -194,7 +194,7 @@ def candidates(db, plan, day):
     )
     if len(rows) < 2:
         raise ValueError("Expected multiple materials in the selected orders")
-    return raw(
+    result = raw(
         "Material",
         [
             gold(
@@ -208,6 +208,8 @@ def candidates(db, plan, day):
         ],
         "clarify",
     )
+    result["titleProperty"] = "materialName"
+    return result
 
 
 def receipts(db, q, recipe, fields):
@@ -250,6 +252,13 @@ def receipts(db, q, recipe, fields):
     sources = [[q["line_system"], q["line_record"]], *map(proof, slips)]
     row = gold("WaybillLine", q["waybill_line_id"], facts, fields, sources)
     result = function("ReconcileWaybillReceipts", "Waybill", q["waybill_id"], [row], fields)
+    if slips and set(fields) <= {"receivedQuantity", "unit"} and "receivedQuantity" in fields:
+        # A complete set of original WMS receipts is an independent proof of the total.
+        result["receiptSlips"] = [
+            gold("GoodsReceiptLine", slip["receipt_line_id"], slip, fields, [proof(slip)])
+            for slip in slips
+        ]
+        result["receiptTotal"] = scalar(received)
     if not slips and "receivedQuantity" in fields:
         result["receiptUnknown"] = True
         result["replay"]["unknownWhen"] = {

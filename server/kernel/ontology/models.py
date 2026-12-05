@@ -140,6 +140,9 @@ class FunctionRelease(StrictModel):
 
 
 class FunctionSignature(Resource, FunctionRelease):
+    exampleQuestions: list[Annotated[str, Field(min_length=1, max_length=300)]] = Field(
+        default_factory=list, max_length=5, exclude_if=lambda value: not value
+    )
     kind: Literal["functionSignature"]
     releases: list[FunctionRelease] = Field(
         default_factory=list, max_length=100, exclude_if=lambda value: not value

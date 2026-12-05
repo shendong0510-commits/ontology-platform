@@ -57,6 +57,105 @@ def check_receipt_follow_up(service, operator, consumer, scope):
     assert after["shipmentStatus"] == "尚未发运" and len(after["sourceRecords"]) == 4
 
 
+def check_verified_questions(service, ctx, warehouse):
+    stamp = "2026-12-02T14:00:00+08:00"
+
+    def run(name, kind, key, **params):
+        return service.run_function(
+            ctx,
+            name,
+            {
+                "implementationVersion": "1.0.0",
+                "parameters": {
+                    "focus": {"objectType": kind, "primaryKey": key},
+                    "asOf": stamp,
+                    **params,
+                },
+            },
+        )["result"]
+
+    with duckdb.connect(str(warehouse), read_only=True) as db:
+        db.execute("SET TimeZone='Asia/Shanghai'")
+        signed = db.sql(
+            """
+            SELECT l.waybill_line_id, q.plant_code, min(e.occurred_at) <=
+            q.arrival_window_end AS timely
+            FROM inbound.dwd_inbound_request_line q JOIN inbound.dwd_waybill_line l
+            USING(request_line_id)
+            JOIN inbound.dwd_stop_event e ON e.stop_id=l.delivery_stop_id AND e.event_kind='签到'
+            WHERE q.supplier_id='SUP-A' AND q.arrival_window_end::DATE BETWEEN
+            '2026-11-30' AND '2026-12-02'
+            AND greatest(q.ingested_at,l.ingested_at,e.ingested_at,e.occurred_at)<=?::TIMESTAMPTZ
+            GROUP BY ALL
+        """,
+            params=[stamp],
+        ).fetchall()
+        for plant in (None, "PLANT-A"):
+            expected = [(key, timely) for key, code, timely in signed if not plant or plant == code]
+            data = run(
+                "SummarizeSupplierArrivals",
+                "Supplier",
+                "SUP-A",
+                startDate="2026-11-30",
+                endDate="2026-12-02",
+                **({"plantCode": plant} if plant else {}),
+            )
+            assert expected and {(r["line"]["primaryKey"], r["onTime"]) for r in data} == set(
+                expected
+            )
+            assert all(
+                r["arrivedCount"] == len(expected)
+                and r["onTimeCount"] == sum(v for _, v in expected)
+                and len(r["sourceRecords"]) == 3
+                for r in data
+            )
+        empty = run(
+            "SummarizeSupplierArrivals",
+            "Supplier",
+            "SUP-A",
+            startDate="2020-01-01",
+            endDate="2020-01-01",
+        )
+        assert empty[0]["arrivedCount"] == 0 and empty[0]["event"] is None
+        slip_rows = db.sql(
+            """
+            SELECT r.receipt_no,r.received_quantity,r.source_record_id FROM
+            inbound.dwd_goods_receipt_line r
+            JOIN inbound.dwd_waybill_line l USING(waybill_line_id)
+            JOIN inbound.dwd_inbound_request_line q USING(request_line_id)
+            WHERE q.plant_code='PLANT-A' AND q.material_id='MAT-A' AND
+            q.arrival_window_end::DATE='2026-12-02'
+            AND greatest(q.ingested_at,l.ingested_at,r.ingested_at,r.received_at)<=?::TIMESTAMPTZ
+        """,
+            params=[stamp],
+        ).fetchall()
+        slips = run(
+            "FindRequestReceipts", "Plant", "PLANT-A", serviceDate="2026-12-02", materialId="MAT-A"
+        )
+        assert slip_rows and {
+            (no, float(qty), "WMS | " + source) for no, qty, source in slip_rows
+        } == {(r["receiptNo"], float(r["receivedQuantity"]), r["sourceRecords"][-1]) for r in slips}
+        report = db.sql(
+            """
+            SELECT l.request_line_id,e.exception_id,e.reported_by,e.description,e.source_record_id
+            FROM inbound.dwd_transport_exception e JOIN inbound.dwd_waybill_line l USING(trip_id)
+            WHERE greatest(e.ingested_at,e.reported_at,l.ingested_at)<=?::TIMESTAMPTZ
+            ORDER BY e.exception_id LIMIT 1
+        """,
+            params=[stamp],
+        ).fetchone()
+        assert report
+        reasons = run("ExplainShipmentDelay", "InboundRequestLine", report[0])
+        assert any(
+            r["exception"]
+            and r["exception"]["primaryKey"] == report[1]
+            and r["reportedBy"] == report[2]
+            and r["description"] == report[3]
+            and r["sourceRecords"][-1].endswith(" | " + report[4])
+            for r in reasons
+        )
+
+
 def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path, monkeypatch):
     monkeypatch.delenv("ONTOLOGY_AGENT_SCOPE", raising=False)
     clean = tmp_path / "public"
@@ -91,6 +190,7 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
                 assert example_questions(service, AuthContext(reader.secret)) == []
                 if directory == clean:
                     check_receipt_follow_up(service, ctx, AuthContext(reader.secret), scope)
+                    check_verified_questions(service, ctx, directory / "warehouse.duckdb")
                 service.revoke_token(ctx, reader.id)
                 assets = service.assets(ctx)
                 assert len(assets) == 21
