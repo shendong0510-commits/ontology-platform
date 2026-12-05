@@ -101,6 +101,8 @@ export interface AgentReply {
   steps?: AgentStep[];
   /** 老后端和旧会话没有这个字段，页面照原样显示。 */
   effectiveModel?: AgentEffectiveModel;
+  /** 接着问旧对话时，本体版本或消费范围变了，这一轮没有沿用之前的凭证。 */
+  contextReset?: boolean;
   action?: AgentAction;
 }
 
@@ -204,6 +206,7 @@ export function readReply(value: unknown): AgentReply {
     candidates,
     steps,
     effectiveModel,
+    ...(data.contextReset === true && { contextReset: true }),
     action: readAction(data.action),
   };
 }

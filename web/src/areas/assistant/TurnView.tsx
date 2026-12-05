@@ -38,7 +38,15 @@ export const TurnView = forwardRef<HTMLElement, TurnProps>(function TurnView(
     <article ref={ref} className="assistant-turn" aria-label={`第 ${number} 轮`} data-turn={number}>
       <div className="turn-question">
         <p className="question-text">{turn.question}</p>
-        <small>{turn.asOf ? `${text.askedAt(showAt(turn.asOf))}（${text.beijing}）` : text.askedNow}</small>
+        <small>
+          {turn.askedAt
+            ? text.history.askedAt(showAt(turn.askedAt).slice(0, 16))
+            : turn.asOf
+              ? `${text.askedAt(showAt(turn.asOf))}（${text.beijing}）`
+              : turn.inherited
+                ? text.askedInherited
+                : text.askedNow}
+        </small>
       </div>
       <div className="turn-answer">
         {turn.state === 'pending' ? (
@@ -172,6 +180,12 @@ function Answer({
         <p className="answer-note is-model">
           <Icon icon="warning-sign" size={12} />
           {text.model.mismatch(asked.label, usedName)}
+        </p>
+      )}
+      {reply.contextReset && (
+        <p className="answer-note">
+          <Icon icon="refresh" size={12} />
+          {text.history.contextReset}
         </p>
       )}
       {reply.outcome === 'unverified' && <p className="answer-note">{text.unverifiedNote}</p>}
