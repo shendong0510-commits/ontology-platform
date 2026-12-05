@@ -1,3 +1,4 @@
+import json
 import subprocess
 import sys
 from datetime import datetime
@@ -202,9 +203,10 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
             service = OntologyService(manager.open("inbound-demo"))
             ctx = AuthContext(service.open_local_session("test-example")["operator"].secret)
             try:
-                assert [q["label"] for q in example_questions(service, ctx)] == [
-                    "查收货进度",
-                    "查到厂时间",
+                configured = json.loads((EXAMPLE / "agent-examples.json").read_text("utf-8"))
+                assert configured
+                assert example_questions(service, ctx) == [
+                    {"label": q["label"], "question": q["question"]} for q in configured
                 ]
                 scope = service.scopes(ctx)[0]
                 guidance = scope["description"]
