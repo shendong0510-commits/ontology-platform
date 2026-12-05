@@ -215,7 +215,8 @@ test('图上拖线记住指定端口，同端口的平行关系各有路径', as
     await expect
       .poll(async () => (await renderedPorts(path, model.branch, model.book)).map(end => end.port))
       .toEqual(['b', 'b']);
-    for (const end of await renderedPorts(path, model.branch, model.book)) expect(end.error).toBeLessThan(1);
+    // Lines sharing a port fan out along that side, at most three lanes from its handle.
+    for (const end of await renderedPorts(path, model.branch, model.book)) expect(end.error).toBeLessThanOrEqual(37);
   }
   const separated = await created.evaluate((el, otherRid) => {
     const a = el as SVGPathElement;

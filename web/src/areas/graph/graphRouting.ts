@@ -66,6 +66,11 @@ const clearance = 16;
 const bendReach = 80;
 const distance = (a: Point, b: Point) => Math.hypot(a.x - b.x, a.y - b.y);
 const ports: Port[] = ['l', 'r', 't', 'b'];
+const facingPorts = (source: Port, target: Port) =>
+  (source === 'r' && target === 'l') ||
+  (source === 'l' && target === 'r') ||
+  (source === 'b' && target === 't') ||
+  (source === 't' && target === 'b');
 const overlaps = (a: Box, b: Box) =>
   a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
 const boxAt = (p: Point, width: number): Box => ({ x: p.x - width / 2, y: p.y - 12, width, height: 24 });
@@ -411,7 +416,7 @@ export function routeRelations(
   const used = new Map<string, number>();
   const count = (rid: string, side: Port) => used.get(rid + side) ?? 0;
   const reserve = (rid: string, side: Port) => used.set(rid + side, count(rid, side) + 1);
-  // Only the waypoint outside the card changes lanes. Every line starts at the handle itself.
+  // Lines that share a card side fan out into separate lanes along that side.
   const lane = (rid: string, side: Port, toward: Point) => {
     const n = count(rid, side);
     const point = positions[rid];
@@ -513,11 +518,23 @@ export function routeRelations(
         const corridor = path.slice(1, -1);
         corridor[0] = port(source, sourceHandle, clearance + Math.abs(out), out);
         corridor[corridor.length - 1] = port(target, targetHandle, clearance + Math.abs(into), into);
-        const shifted = [
-          port(source, sourceHandle),
-          ...orthogonal(corridor, boxes, sourceHandle, targetHandle),
-          port(target, targetHandle),
-        ];
+        // Each line meets its card square to the side, in its own lane, so a
+        // shared side never starts with a slanted stub.
+        let first = port(source, sourceHandle, 0, out),
+          last = port(target, targetHandle, 0, into);
+        const across = sourceHandle === 'l' || sourceHandle === 'r' ? 'y' : 'x';
+        const facing = facingPorts(sourceHandle, targetHandle);
+        if (facing && corridor.length === 2 && Math.abs(first[across] - last[across]) <= 36) {
+          // Nearly level neighbours share one lane, so their line stays straight.
+          const low = across === 'y' ? target.y : target.x,
+            high = low + (across === 'y' ? CARD_HEIGHT : CARD_WIDTH);
+          const level = first[across] >= low + 12 && first[across] <= high - 12 ? first[across] : last[across];
+          first = { ...first, [across]: level };
+          last = { ...last, [across]: level };
+          corridor[0] = { ...corridor[0], [across]: level };
+          corridor[1] = { ...corridor[1], [across]: level };
+        }
+        const shifted = [first, ...orthogonal(corridor, boxes, sourceHandle, targetHandle), last];
         // A card can sit directly beside a chosen port. Use its centre lane if
         // there is too little clearance for the usual fan.
         path =
