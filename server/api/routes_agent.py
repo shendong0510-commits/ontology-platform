@@ -7,6 +7,7 @@ from typing import Annotated, Any
 
 from anyio import CancelScope
 from fastapi import APIRouter, Depends, Request
+from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, StreamingResponse
 
 from server.agent.contracts import ChatRequest
@@ -21,6 +22,8 @@ from server.agent.model_settings import (
     test_credentials,
 )
 from server.agent.sessions import Conversations
+from server.agent.trace_store import TraceReplay, replay
+from server.agent.tracing import chat_trace
 from server.agent.worker_stream import ProgressHandler
 from server.kernel import AuthContext, DomainError, OntologyService
 
@@ -33,6 +36,27 @@ EventQueue = asyncio.Queue[tuple[str, dict[str, Any]]]
 
 def install(router: APIRouter) -> None:
     conversations = Conversations()
+
+    @register(
+        router,
+        "GET",
+        "/agent/receipts/{receiptId}/trace",
+        "agent_receipt_trace",
+        "authenticated",
+        read_only=True,
+    )
+    async def receipt_trace(request: Request, profileId: str, receiptId: str) -> JSONResponse:
+        """按开始时间返回本轮提问人可见的追踪。"""
+        queries(request, set())
+        ctx = AuthContext(credential(request), request.state.request_id)
+
+        def load() -> TraceReplay:
+            service = OntologyService(
+                request.app.state.profile_manager.open(profileId), initialize_schema=False
+            )
+            return replay(profileId, service.whoami(ctx)["token_id"], receiptId)
+
+        return JSONResponse((await run_in_threadpool(load)).model_dump())
 
     @register(router, "GET", "/agent/models", "agent_models", "instances:read", read_only=True)
     async def models(request: Request, profileId: str) -> JSONResponse:
@@ -119,16 +143,17 @@ def install(router: APIRouter) -> None:
         )
         ctx = AuthContext(credential(request), request.state.request_id)
 
-        return await conversations.turn(
-            svc,
-            ctx,
-            data,
-            request.headers["idempotency-key"].strip(),
-            origin,
-            request.is_disconnected,
-            on_progress,
-            on_started,
-        )
+        with chat_trace(profileId, ctx.request_id, on_progress is not None, request.headers):
+            return await conversations.turn(
+                svc,
+                ctx,
+                data,
+                request.headers["idempotency-key"].strip(),
+                origin,
+                request.is_disconnected,
+                on_progress,
+                on_started,
+            )
 
     @register(
         router,

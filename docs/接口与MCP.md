@@ -93,6 +93,12 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 ### 业务问答
 
+回放一条回答时，用答复的 `receiptId` 调用
+`GET /api/v1/profiles/{profileId}/agent/receipts/{receiptId}/trace`。
+原提问凭据可读。成功响应的顶层是 `traceId`、`receiptId` 和按开始时间排列的 `spans`。
+未启用本地追踪返回 `404 TRACE_UNAVAILABLE`。凭证不存在、属于其他身份或档案时返回
+`404 TRACE_NOT_FOUND`。字段与配置见[追踪一轮问答](架构.md#追踪一轮问答)。
+
 档案内的「Ontology Agent」通过 `POST /agent/chat` 提问，完整路径是 `/api/v1/profiles/{profileId}/agent/chat`。将独立仓库 `ontology-agent` 与平台放在同一父目录，用 Node.js 24 在 Agent 仓库运行 `npm ci`。平台也支持原有的相邻目录 `pi_agent/`。其他位置用 `ONTOLOGY_AGENT_ENTRY` 指定入口文件的绝对路径。 [子进程启动](../server/agent/worker.py)
 
 管理员在「接入 Agent → 问答模型」选择 DeepSeek 官方或 OpenAI 兼容网关，填入服务地址与 API Key，测试工具调用后保存。配置按档案生效。尚未保存过设置的档案可使用服务进程的 `DEEPSEEK_API_KEY` 和 `ONTOLOGY_AGENT_MODEL`，默认请求 `deepseek-flash`。兼容网关需支持 Chat Completions、流式响应和函数调用。

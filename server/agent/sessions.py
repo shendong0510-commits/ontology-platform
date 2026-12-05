@@ -19,6 +19,7 @@ from .access import ChatAccess, chat_access, consumer_access
 from .contracts import ChatReply
 from .model_settings import select_model
 from .receipts import archive_receipt, check_citations
+from .tracing import worker_span
 from .worker import run_worker
 from .worker_protocol import WorkerRequest
 from .worker_stream import ProgressHandler
@@ -158,16 +159,17 @@ class Conversations:
             payload = request.model_dump(exclude_unset=True)
             # 子进程会通过 MCP 回到同一档案。等待它时持有写事务会阻塞它自己的查询。
             with consumer_access(service, ctx, access) as (token, fingerprint):
-                result = await run_worker(
-                    origin,
-                    profile,
-                    token,
-                    payload,
-                    disconnected,
-                    selection=selection,
-                    on_progress=on_progress,
-                    on_started=on_started,
-                )
+                with worker_span(profile, access.owner, token, access.version, fingerprint):
+                    result = await run_worker(
+                        origin,
+                        profile,
+                        token,
+                        payload,
+                        disconnected,
+                        selection=selection,
+                        on_progress=on_progress,
+                        on_started=on_started,
+                    )
                 if (
                     result.get("version") != access.version
                     or result.get("scopeFingerprint") != fingerprint

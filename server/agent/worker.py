@@ -14,6 +14,7 @@ from pydantic import ValidationError
 from server.kernel import DomainError
 
 from .model_settings import Selection
+from .tracing import worker_environment
 from .worker_protocol import WORKER_OUTPUT, WorkerFailure, WorkerResult
 from .worker_stream import ProgressHandler, read_stream
 
@@ -51,6 +52,9 @@ async def run_worker(
         "ONTOLOGY_AGENT_MODEL": selection.spec,
     }
     environment.pop("ONTOLOGY_AGENT_ABLATE", None)
+    for name in ("TRACEPARENT", "ONTOLOGY_TRACE_AGENT_FILE", "ONTOLOGY_TRACE_RECEIPT_ID"):
+        environment.pop(name, None)
+    environment.update(worker_environment())
     # 服务进程可能同时配置了两种提供方。子进程只需要本轮选中提供方的问答凭据。
     for name in ("DEEPSEEK_API_KEY", "ONTOLOGY_AGENT_GATEWAY_KEY", "ONTOLOGY_AGENT_GATEWAY_URL"):
         environment.pop(name, None)

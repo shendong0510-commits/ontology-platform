@@ -4,7 +4,7 @@ import json
 import sqlite3
 import time
 from collections.abc import AsyncIterator
-from contextlib import AsyncExitStack, asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager, nullcontext
 from typing import Any
 
 import anyio
@@ -20,6 +20,7 @@ from starlette.concurrency import run_in_threadpool
 from starlette.responses import Response
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from server.agent.tracing import mcp_result, mcp_span
 from server.api.error_recovery import error_payload
 from server.api.security import error_response
 from server.api.support import credential
@@ -301,12 +302,27 @@ def make_server(manager: ProfileManager, surface: str) -> Server[None]:
                 raise refusal
             return {**result, "requestId": ctx.request_id}
 
-        try:
-            value = await run_in_threadpool(perform)
-            is_error = False
-        except DomainError as exc:
-            value = error_payload(exc, ctx.request_id, tool_writes=bool(spec and spec.writes_work))
-            is_error = True
+        with (
+            mcp_span(
+                params.name,
+                context.request.headers,
+                service.store.profile_id,
+                ctx.token,
+                ctx.request_id,
+            )
+            if surface == "consume"
+            else nullcontext(None) as span
+        ):
+            try:
+                value = await run_in_threadpool(perform)
+                is_error = False
+            except DomainError as exc:
+                value = error_payload(
+                    exc, ctx.request_id, tool_writes=bool(spec and spec.writes_work)
+                )
+                is_error = True
+            if span is not None:
+                mcp_result(span, value)
         value = normalize(value, metadata_aliases=False, preserve_text=True)
         return types.CallToolResult(
             content=[

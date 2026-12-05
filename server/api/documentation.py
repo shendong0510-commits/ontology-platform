@@ -577,6 +577,7 @@ QUERY_FIELDS: dict[str, tuple[str, ...]] = {
 
 def enrich_openapi(result: dict[str, Any]) -> None:
     from server.agent.contracts import ChatReply, ExampleQuestion
+    from server.agent.trace_store import TraceReplay
 
     data_contracts = response_data()
     data_contracts["agent_chat"] = ChatReply.model_json_schema()
@@ -880,6 +881,17 @@ def enrich_openapi(result: dict[str, Any]) -> None:
                 )
             if identifier == "read_model_status":
                 operation["x-error-codes"]["409"].append("READ_MODEL_NOT_CONFIGURED")
+            if identifier == "agent_receipt_trace":
+                schema = TraceReplay.model_json_schema(ref_template="#/components/schemas/{model}")
+                result.setdefault("components", {}).setdefault("schemas", {}).update(
+                    schema.pop("$defs", {})
+                )
+                operation["responses"]["200"] = {
+                    "description": "本轮提问人的追踪，spans 按开始时间排列",
+                    "content": {"application/json": {"schema": schema}},
+                }
+                operation["x-error-codes"]["404"].extend(["TRACE_NOT_FOUND", "TRACE_UNAVAILABLE"])
+                operation["x-error-codes"]["503"].append("TRACE_CONFIG_INVALID")
             if identifier == "agent_chat_stream":
                 operation["responses"]["200"] = {
                     "description": (

@@ -43,6 +43,10 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
     model = "fake/" + str(FIXTURES / "receipt.mjs")
     monkeypatch.setenv("ONTOLOGY_AGENT_MODEL", model)
     monkeypatch.setenv("ONTOLOGY_AGENT_RUNS_DIR", str(tmp_path / "receipts"))
+    trace_dir = tmp_path / "traces"
+    monkeypatch.setenv("ONTOLOGY_TRACE_DIR", str(trace_dir))
+    monkeypatch.delenv("OTEL_EXPORTER_OTLP_ENDPOINT", raising=False)
+    monkeypatch.setenv("DEEPSEEK_API_KEY", "TRACE_KEY_MUST_STAY_PRIVATE")
     monkeypatch.delenv("ONTOLOGY_AGENT_SCOPE", raising=False)
     if drop_fingerprint:
         # Corrupt the real worker's JSON at the process boundary. All reads and model
@@ -112,6 +116,10 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         assert archived["readContext"]["profileId"] == profile
         assert archived["reply"] == reply
         reads = {read["id"]: read for read in archived["reads"]}
+        trace_path = f"/api/v1/profiles/{profile}/agent/receipts/"
+        plain = host.req("GET", trace_path + reply["receiptId"] + "/trace", token=operator.secret)
+        assert plain.status_code == 200
+        assert any(s["name"] == "POST /agent/chat" for s in plain.json()["spans"])
         waybill = next(read for read in reads.values() if read["tool"] == "get_object")
         assert waybill["arguments"]["primaryKey"] == "WL-001" and waybill["total"] == 1
         assert len(reply["evidence"]) == 1
@@ -133,7 +141,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
             headers={"Idempotency-Key": str(uuid4())},
             timeout=45,
             json={
-                "question": "运单行 WL-001 有哪些签收记录？",
+                "question": "运单行 WL-001 有哪些签收记录？ TRACE_PRIVATE_QUESTION",
                 "asOf": "2026-12-02T11:00:00+08:00",
             },
         )
@@ -150,6 +158,58 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         assert values[:-1] == final["steps"] and receipt["reply"] == final
         assert [item["object"] for item in final["evidence"]] == [reply["evidence"][0]["object"]]
         assert final["outcome"] == "verified" and "55" in final["message"]
+        receipt_id = final["receiptId"]
+        address = trace_path + receipt_id + "/trace"
+        traced = host.req("GET", address, token=operator.secret)
+        assert traced.status_code == 200
+        document = traced.json()
+        assert set(document) == {"receiptId", "traceId", "spans"}
+        assert document["receiptId"] == receipt_id
+        spans = document["spans"]
+        assert {s["traceId"] for s in spans} == {document["traceId"]}
+        assert [s["startTimeMs"] for s in spans] == sorted(s["startTimeMs"] for s in spans)
+        assert all(isinstance(s["durationMs"], int) and s["durationMs"] >= 0 for s in spans)
+        (root,) = (s for s in spans if s["parentSpanId"] is None)
+        assert (root["name"], root["source"], root["kind"]) == (
+            "POST /agent/chat/stream",
+            "platform",
+            "SERVER",
+        )
+        (worker,) = (s for s in spans if s["parentSpanId"] == root["spanId"])
+        (agent,) = (s for s in spans if s["parentSpanId"] == worker["spanId"])
+        assert worker["name"] == agent["name"] == "invoke_agent ontology-agent"
+        assert (worker["source"], agent["source"]) == ("platform", "agent")
+        children = [s for s in spans if s["parentSpanId"] == agent["spanId"]]
+        assert len([s for s in children if s["name"] == "chat faux-1"]) == 2
+        (checks,) = (s for s in children if s["name"] == "execute_tool submit_answer")
+        assert checks["attributes"]["ontology.verification.result"] == "accepted"
+        for read in receipt["reads"]:
+            (tool,) = (
+                s
+                for s in children
+                if s["source"] == "agent" and s["attributes"].get("ontology.callId") == read["id"]
+            )
+            (remote,) = (s for s in spans if s["parentSpanId"] == tool["spanId"])
+            assert remote["source"] == "platform" and remote["kind"] == "SERVER"
+            assert remote["attributes"]["ontology.requestId"] == read["requestId"]
+            assert remote["attributes"]["ontology.callId"] == read["id"]
+            assert remote["attributes"]["ontology.rowCount"] == 1
+            assert remote["attributes"]["ontology.ontologyVersion"] == 2
+        stored = (trace_dir / (receipt_id + ".jsonl")).read_text("utf-8")
+        voucher = final["evidence"][0]["sources"][0]["recordId"]
+        for marker in (
+            "TRACE_PRIVATE_QUESTION",
+            "TRACE_KEY_MUST_STAY_PRIVATE",
+            voucher,
+            "RC-L-001",
+            operator.secret,
+        ):
+            assert marker not in stored and marker not in traced.text
+        other = service.open_local_session("another-trace-reader")["operator"]
+        try:
+            error(host.req("GET", address, token=other.secret), 404, "TRACE_NOT_FOUND")
+        finally:
+            service.close_local_session(AuthContext(other.secret))
         # The second receipt happened at 11:26, but the warehouse learned of it at 11:28.
         for minute, expected in (("27", ["RC-L-001"]), ("28", ["RC-L-001", "RC-L-002"])):
             next_reply = success(
