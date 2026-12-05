@@ -171,7 +171,7 @@ def build(bank, warehouse):
     with duckdb.connect(str(warehouse.resolve(strict=True)), read_only=True) as db:
         business = bank.parent.name == "v2"
         if business:
-            business_oracle.prepare(db, follow_up=bank.name == "follow-up")
+            business_oracle.prepare(db, follow_up=bank.name in {"follow-up", "blind"})
         answer_turn = business_oracle.answer if business else answer
         references = json.loads((bank / "reference.json").read_text("utf-8"))
         for q in json.loads((bank / "questions.json").read_text("utf-8")):

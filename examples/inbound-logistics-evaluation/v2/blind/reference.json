@@ -1,0 +1,178 @@
+{
+  "bolt-receipt": [
+    {
+      "recipe": "slips",
+      "plant": "二厂",
+      "material": "M8法兰螺栓",
+      "fields": [
+        "receivedAt",
+        "receiptNo"
+      ]
+    }
+  ],
+  "module-readiness": [
+    {
+      "recipe": "ready",
+      "plant": "二厂",
+      "material": "车身控制器",
+      "fields": [
+        "confirmedQuantity",
+        "gapQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "seat-gate-delay": [
+    {
+      "recipe": "arrival",
+      "plant": "一厂",
+      "material": "前排座椅总成",
+      "fields": [
+        "arrivalCheckIn",
+        "arrivalDeadline",
+        "arrivalDelayMinutes"
+      ]
+    }
+  ],
+  "module-road-risk": [
+    {
+      "recipe": "transit",
+      "plant": "二厂",
+      "material": "车身控制器",
+      "fields": [
+        "eta",
+        "delayMinutes"
+      ]
+    }
+  ],
+  "instrument-clip-variance": [
+    {
+      "recipe": "slips",
+      "plant": "二厂",
+      "material": "仪表台固定卡扣",
+      "fields": [
+        "receivedQuantity",
+        "shortQuantity",
+        "damagedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "seats-plant-week": [
+    {
+      "recipe": "supplier",
+      "supplier": "安驰",
+      "plant": "一厂",
+      "metrics": [
+        "arrived",
+        "late"
+      ]
+    }
+  ],
+  "electronics-signed-week": [
+    {
+      "recipe": "supplier",
+      "supplier": "东屿",
+      "metrics": [
+        "arrived",
+        "onTime"
+      ]
+    }
+  ],
+  "unloading-before-sync": [
+    {
+      "recipe": "latestDeliveryEvent",
+      "plant": "二厂",
+      "material": "车身控制器",
+      "fields": [
+        "eventKind",
+        "occurredAt"
+      ]
+    }
+  ],
+  "unloading-at-sync": [
+    {
+      "recipe": "latestDeliveryEvent",
+      "plant": "二厂",
+      "material": "车身控制器",
+      "fields": [
+        "eventKind",
+        "occurredAt"
+      ]
+    }
+  ],
+  "fastener-delivery-choice": [
+    {
+      "recipe": "candidates",
+      "supplier": "恒固",
+      "fields": [
+        "materialName"
+      ]
+    },
+    {
+      "recipe": "slips",
+      "plant": "一厂",
+      "material": "车门内饰卡扣",
+      "fields": [
+        "receivedQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "two-logbooks": [
+    {
+      "recipe": "slips",
+      "plant": "一厂",
+      "material": "车门线束总成",
+      "fields": [
+        "receivedAt"
+      ]
+    },
+    {
+      "recipe": "arrival",
+      "plant": "一厂",
+      "material": "车门线束总成",
+      "fields": [
+        "arrivalCheckIn"
+      ],
+      "followSubject": true
+    }
+  ],
+  "shift-introduction": [
+    {
+      "act": "greeting"
+    },
+    {
+      "act": "capabilities"
+    },
+    {
+      "act": "thanks"
+    }
+  ],
+  "replacement-authorization": [
+    {
+      "recipe": "receiptFollowUp",
+      "plant": "二厂",
+      "material": "前排座椅总成",
+      "fields": [
+        "returnQuantity",
+        "unit",
+        "commitmentCount"
+      ]
+    }
+  ],
+  "quality-release-note": [
+    {
+      "recipe": "disposition",
+      "plant": "二厂",
+      "material": "前排座椅总成",
+      "decision": "让步接收",
+      "fields": [
+        "decision",
+        "note",
+        "quantity",
+        "unit"
+      ]
+    }
+  ]
+}

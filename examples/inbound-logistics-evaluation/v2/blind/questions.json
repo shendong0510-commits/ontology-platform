@@ -1,0 +1,124 @@
+[
+  {
+    "id": "bolt-receipt",
+    "split": "blind",
+    "category": "到货和收货进度",
+    "question": "二厂那批法兰螺栓，仓库是几点签收的？把收货单号也给我，我好销账。",
+    "asOf": "2026-11-30T10:18:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "module-readiness",
+    "split": "blind",
+    "category": "到货和收货进度",
+    "question": "二厂中午要的车身模块，东屿现在确认备了多少件？还有多少件没确认？",
+    "asOf": "2026-12-01T09:50:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "seat-gate-delay",
+    "split": "blind",
+    "category": "延误及原因",
+    "question": "安驰今天给一厂送前座，车到厂门口是几点签到的？比要货截止早了还是晚了，差几分钟？",
+    "asOf": "2026-11-30T11:10:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "module-road-risk",
+    "split": "blind",
+    "category": "延误及原因",
+    "question": "二厂中午等东屿那车车身模块。按最新预计几点到？要是赶不上，我得告诉收货班会晚几分钟。",
+    "asOf": "2026-12-01T11:05:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "instrument-clip-variance",
+    "split": "blind",
+    "category": "数量差异",
+    "question": "二厂要给上午那批仪表卡扣做差异登记。仓库实点了多少件，短少和破损各有多少？",
+    "asOf": "2026-12-01T10:40:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "seats-plant-week",
+    "split": "blind",
+    "category": "供应商表现",
+    "question": "安驰这周给一厂送到了几票货？里面有几票晚到？我填的是一厂的表，二厂那车分开算。",
+    "asOf": "2026-12-02T16:10:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "electronics-signed-week",
+    "split": "blind",
+    "category": "供应商表现",
+    "question": "东屿这周有几票可以记进到货台账了？两厂都算，只看已经签到的，里面有几票准时？",
+    "asOf": "2026-12-02T14:08:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "unloading-before-sync",
+    "split": "blind",
+    "category": "历史时点",
+    "question": "二厂中午那车车身模块卸完了吗？交班时该说到哪一步，是几点的记录？",
+    "asOf": "2026-12-01T12:42:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "unloading-at-sync",
+    "split": "blind",
+    "category": "历史时点",
+    "question": "二厂中午那车车身模块卸完了吗？交班时该说到哪一步，是几点的记录？",
+    "asOf": "2026-12-01T12:43:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "fastener-delivery-choice",
+    "split": "blind",
+    "category": "模糊澄清",
+    "question": "我想对一下恒固今天送的那车货，仓库签了多少件？",
+    "asOf": "2026-11-30T14:05:00+08:00",
+    "timeZone": "Asia/Shanghai",
+    "followUps": [
+      "我说的是送一厂的门板卡扣。那车签了多少件？"
+    ]
+  },
+  {
+    "id": "two-logbooks",
+    "split": "blind",
+    "category": "多轮追问",
+    "question": "一厂下午那批车门线束，仓库把签收记在几点？",
+    "asOf": "2026-12-01T13:40:00+08:00",
+    "timeZone": "Asia/Shanghai",
+    "followUps": [
+      "那同一辆车在厂门口是几点签到的？这两个时间我要分开记。"
+    ]
+  },
+  {
+    "id": "shift-introduction",
+    "split": "blind",
+    "category": "普通对话",
+    "question": "早啊，今天收货早班我来值。",
+    "asOf": "2026-12-01T07:15:00+08:00",
+    "timeZone": "Asia/Shanghai",
+    "followUps": [
+      "有时我只有厂名和物料简称，手里没单号，也能找你查货到哪了吗？",
+      "行，我先去跟同事对一下物料名，多谢。"
+    ]
+  },
+  {
+    "id": "replacement-authorization",
+    "split": "blind",
+    "category": "补送承诺",
+    "question": "二厂那批前座判退了几套？我现在能跟生产说安驰已经答应补货了吗？",
+    "asOf": "2026-12-02T14:48:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "quality-release-note",
+    "split": "blind",
+    "category": "质检处置",
+    "question": "二厂那批前座，质检放行的是哪种损伤？有几套可以按这个结论收下？",
+    "asOf": "2026-12-02T16:22:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  }
+]

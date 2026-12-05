@@ -110,11 +110,18 @@ def supplier(db, plan, day):
                e.source_system AS event_system, e.source_record_id AS event_record
         FROM orders q JOIN stop_event e ON e.stop_id=q.delivery_stop_id AND e.event_kind='签到'
         WHERE q.supplier_name LIKE ? AND CAST(q.arrival_window_end AS DATE) BETWEEN ? AND ?
+          AND (? IS NULL OR q.plant_name=?)
         QUALIFY row_number() OVER (PARTITION BY q.waybill_line_id
                                    ORDER BY e.occurred_at, e.event_id)=1
         ORDER BY q.waybill_line_id
     """,
-        [plan["supplier"] + "%", day - timedelta(days=day.weekday()), day],
+        [
+            plan["supplier"] + "%",
+            day - timedelta(days=day.weekday()),
+            day,
+            plan.get("plant"),
+            plan.get("plant"),
+        ],
     )
     if not pairs:
         raise ValueError("No deliveries in the supplier's week")
@@ -180,9 +187,10 @@ def candidates(db, plan, day):
         """
         SELECT DISTINCT material_id, material_name FROM orders
         WHERE CAST(arrival_window_end AS DATE)=? AND contains(material_name, ?)
-          AND (? IS NULL OR plant_name=?) ORDER BY material_id
+          AND (? IS NULL OR plant_name=?) AND starts_with(supplier_name, ?)
+        ORDER BY material_id
     """,
-        [day, plan["term"], plan.get("plant"), plan.get("plant")],
+        [day, plan.get("term", ""), plan.get("plant"), plan.get("plant"), plan.get("supplier", "")],
     )
     if len(rows) < 2:
         raise ValueError("Expected multiple materials in the selected orders")
@@ -339,8 +347,54 @@ def yard(db, plan, day):
     return function("ListYardWaiting", "Plant", plant, result, plan["fields"])
 
 
+def delivery_checkpoint(db, q, recipe, fields):
+    if recipe == "latestDeliveryEvent":
+        events = records(
+            db,
+            """SELECT *, event_kind AS eventKind, occurred_at AS occurredAt
+               FROM stop_event WHERE stop_id=?
+               ORDER BY occurred_at DESC, event_id DESC LIMIT 1""",
+            [q["delivery_stop_id"]],
+        )
+        return raw(
+            "StopEvent", [gold("StopEvent", e["event_id"], e, fields, [proof(e)]) for e in events]
+        )
+    (check_in,) = records(
+        db,
+        """SELECT * FROM stop_event WHERE stop_id=? AND event_kind='签到'
+           ORDER BY occurred_at, event_id LIMIT 1""",
+        [q["delivery_stop_id"]],
+    )
+    actual, deadline = check_in["occurred_at"], q["arrival_window_end"]
+    facts = {
+        "arrivalCheckIn": actual,
+        "arrivalDeadline": deadline,
+        "arrivalDelayMinutes": int((actual - deadline).total_seconds() // 60),
+    }
+    sources = [proof(q), [q["line_system"], q["line_record"]], proof(check_in)]
+    row = gold("WaybillLine", q["waybill_line_id"], facts, fields, sources)
+    return function("TraceInboundDelay", "InboundRequestLine", q["request_line_id"], [row], fields)
+
+
 def shipment(db, plan, q, day):
     recipe, fields = plan["recipe"], plan["fields"]
+    if recipe in {"latestDeliveryEvent", "arrival"}:
+        return delivery_checkpoint(db, q, recipe, fields)
+    if recipe == "disposition":
+        decisions = records(
+            db,
+            """SELECT d.* FROM quality_disposition d
+               JOIN goods_receipt_line r USING (receipt_line_id)
+               WHERE r.waybill_line_id=? AND d.decision=? ORDER BY d.disposition_id""",
+            [q["waybill_line_id"], plan["decision"]],
+        )
+        return raw(
+            "QualityDisposition",
+            [
+                gold("QualityDisposition", d["disposition_id"], d, fields, [proof(d)])
+                for d in decisions
+            ],
+        )
     if recipe == "receiptFollowUp":
         return receipt_follow_up(db, q, fields, day)
     if recipe in {"receipt", "slips"}:

@@ -1,6 +1,8 @@
 """Check that the independent scorer distinguishes equal quantities on different receipts."""
 
 import importlib
+import json
+import re
 from pathlib import Path
 
 import duckdb
@@ -8,6 +10,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[3]
 EVALUATION = ROOT / "examples/inbound-logistics-evaluation"
+BLIND = EVALUATION / "v2/blind"
 
 
 @pytest.fixture
@@ -98,3 +101,86 @@ def test_follow_up_deadline_includes_the_arrival_day(evaluation):
     assert grader.arrival_day_mentioned(deadline, day, "12月3日 10:30 前到厂", zone)
     assert grader.arrival_day_mentioned(deadline, day, "明早 10:30", zone)
     assert not grader.arrival_day_mentioned(deadline, day, "12月2日 10:30 前到厂", zone)
+
+
+def test_blind_questions_are_separate_from_the_reference_plans_and_other_banks():
+    questions = json.loads((BLIND / "questions.json").read_text("utf-8"))
+    plans = json.loads((BLIND / "reference.json").read_text("utf-8"))
+    assert 14 <= len(questions) <= 16
+    assert len(questions) == len(plans) and {q["id"] for q in questions} == plans.keys()
+    assert {q["category"] for q in questions} >= {
+        "到货和收货进度",
+        "延误及原因",
+        "数量差异",
+        "供应商表现",
+        "历史时点",
+        "模糊澄清",
+        "多轮追问",
+        "普通对话",
+        "补送承诺",
+        "质检处置",
+    }
+    issued_id = re.compile(r"\b[A-Z]{2,}(?:\d{6,}|-[A-Z0-9])", re.ASCII)
+    other_prompts = set()
+    for split in ("dev", "test", "v2/dev", "v2/test", "v2/follow-up"):
+        for previous in json.loads((EVALUATION / split / "questions.json").read_text("utf-8")):
+            other_prompts.update([previous["question"], *previous.get("followUps", [])])
+            assert previous["id"] not in plans
+    numbered = 0
+    for q in questions:
+        assert set(q) <= {"id", "split", "category", "question", "asOf", "timeZone", "followUps"}
+        assert q["split"] == "blind" and q["timeZone"] == "Asia/Shanghai"
+        turns = [q["question"], *q.get("followUps", [])]
+        assert len(turns) == len(plans[q["id"]]) and other_prompts.isdisjoint(turns)
+        numbered += any(issued_id.search(text) for text in turns)
+    assert numbered * 5 <= len(questions)
+    historical = [q for q in questions if q["category"] == "历史时点"]
+    assert historical[0]["question"] == historical[1]["question"]
+    assert historical[0]["asOf"] < historical[1]["asOf"]
+
+
+def test_blind_oracle_respects_sync_scope_and_follow_up_subject(evaluation):
+    oracle, _, warehouse = evaluation
+    answers = oracle.build(BLIND, warehouse)
+    before, after = (answers[q][0] for q in ("unloading-before-sync", "unloading-at-sync"))
+    assert before["rows"][0]["facts"] == {
+        "eventKind": "开始卸货",
+        "occurredAt": "2026-12-01T12:30:00+08:00",
+    }
+    event = after["rows"][0]
+    assert event["facts"] == {"eventKind": "卸货完成", "occurredAt": "2026-12-01T12:42:00+08:00"}
+    source = tuple(event["sources"][0])
+    assert source not in before["visibleSources"] and source in after["visibleSources"]
+    assert answers["seats-plant-week"][0]["metrics"] == {"arrived": 3, "late": 3}
+    assert answers["electronics-signed-week"][0]["metrics"] == {"arrived": 3, "onTime": 2}
+    choice, resolved = answers["fastener-delivery-choice"]
+    assert choice["mode"] == "clarify"
+    assert {r["facts"]["materialName"] for r in choice["rows"]} == {"M8法兰螺栓", "车门内饰卡扣"}
+    assert resolved["rows"][0]["facts"] == {"receivedQuantity": "160", "unit": "件"}
+    signing, arrival = answers["two-logbooks"]
+    assert (
+        arrival["replay"]["followSubject"]
+        and arrival["replay"]["subject"] == signing["replay"]["subject"]
+    )
+    assert signing["rows"][0]["facts"]["receivedAt"] == "2026-12-01T13:22:00+08:00"
+    assert arrival["rows"][0]["facts"]["arrivalCheckIn"] == "2026-12-01T13:00:00+08:00"
+
+
+def test_blind_oracle_distinguishes_qms_decision_from_supplier_commitment(evaluation):
+    oracle, _, warehouse = evaluation
+    with duckdb.connect(str(warehouse)) as db:
+        db.execute(
+            "UPDATE inbound.dwd_quality_disposition SET note='复检可装配' WHERE decision='让步接收'"
+        )
+    answers = oracle.build(BLIND, warehouse)
+    rejected = answers["replacement-authorization"][0]["rows"][0]
+    assert rejected["facts"] == {"returnQuantity": "1", "unit": "套", "commitmentCount": 0}
+    assert {system for system, _ in rejected["sources"]} == {"WMS", "QMS"}
+    (release,) = answers["quality-release-note"][0]["rows"]
+    assert release["facts"] == {
+        "decision": "让步接收",
+        "note": "复检可装配",
+        "quantity": "1",
+        "unit": "套",
+    }
+    assert release["sources"] == [["QMS", "QD/20261202/001"]]
