@@ -208,6 +208,21 @@ def read_rows(alias: str, node: Node, evaluation: Evaluation) -> Document:
         }
         for r in ordered
     ]
+    # The time used by an authorized filter may be absent from the worker's projection.
+    # Keep it on the platform and attach it only if the result cites that source record.
+    roles = {
+        p["semanticRole"]: name
+        for name, p in plan.properties.items()
+        if p.get("semanticRole") and name in projected | used
+    }
+    if roles.get("sourceSystem") in projected and roles.get("sourceRecordId") in projected:
+        for row in ordered:
+            system, record_id = row[roles["sourceSystem"]], row[roles["sourceRecordId"]]
+            if system and record_id:
+                times = relations.source_times.setdefault(f"{system} | {record_id}", {})
+                for role, key in (("occurredAt", "occurredAt"), ("knowledgeTime", "ingestedAt")):
+                    if role in roles and (stamp := row[roles[role]]) is not None:
+                        times[key] = wire(stamp)
     check_deadline(evaluation.deadline)
     relations.evidence.append(
         {

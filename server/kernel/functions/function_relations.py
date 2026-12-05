@@ -136,6 +136,7 @@ class FunctionRelationReads:
     deadline: float
     budget: FunctionBudget
     evidence: list[Document] = field(default_factory=list)
+    source_times: dict[str, Document] = field(default_factory=dict)
 
     def aggregate(self, plan: RelationPlan, filter_value: Any = None) -> Any:
         from .function_expression import check_deadline

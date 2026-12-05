@@ -91,7 +91,11 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 消费端可记录 `requestId`、`readContext`、函数实现版本及引用行。来源系统和原始记录号由对象或业务函数提供。核对一条业务结论时，沿引用找到当次返回行，再按原始记录号回到来源系统。
 
+业务函数的结果列含 `sourceRecords`（来源系统和原始记录号的字符串数组）时，`data.rowSources[i]` 给出第 `i` 条结果引用的原始凭证。每张凭证含 `system`、`recordId`。函数本次读取的授权字段有对应时间时，还会带上 `occurredAt`（业务发生时间）和 `ingestedAt`（同步时间）。专用 MCP 工具经过筛选、分页或选列后，凭证仍与本页各行一一对应。
+
 ### 业务问答
+
+普通问答的 `data`、流式问答的最终 `reply` 事件和会话历史的 `turns[].reply` 使用相同的答复结构。`message` 放结论或回复正文，`basis` 放对象定位和业务时段说明，`details` 放查询明细提示。后两项是可选字符串，旧记录直接展示原有的 `message`。三处文本都可含凭证引用，如 `[c3/0]` 指查询的一行，`[c3]` 指整次查询。
 
 下表省略路径前缀 `/api/v1/profiles/{profileId}/agent`。每人只可读取、删除自己在本档案内的对话。
 

@@ -1,5 +1,6 @@
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import duckdb
@@ -10,6 +11,23 @@ from server.kernel.functions.trusted_discovery import discover, use_content
 
 ROOT = Path(__file__).resolve().parents[3]
 EXAMPLE = ROOT / "examples" / "inbound-logistics"
+
+
+def check_sources(output):
+    for row, sources in zip(output["result"], output["rowSources"], strict=True):
+        assert [f"{s['system']} | {s['recordId']}" for s in sources] == row["sourceRecords"]
+        assert all(s.get("ingestedAt") for s in sources)
+        for source in sources:
+            if source["system"] in {"WMS", "QMS", "SRM", "TMS_APP"}:
+                assert source.get("occurredAt")
+            if source["recordId"] == "GR/20261202/0002/01":
+                assert datetime.fromisoformat(source["occurredAt"]) == datetime.fromisoformat(
+                    "2026-12-02T11:26:00+08:00"
+                )
+                assert datetime.fromisoformat(source["ingestedAt"]) == datetime.fromisoformat(
+                    "2026-12-02T11:28:00+08:00"
+                )
+    return output["result"]
 
 
 def check_receipt_follow_up(service, operator, consumer, scope):
@@ -35,7 +53,7 @@ def check_receipt_follow_up(service, operator, consumer, scope):
     assert not related(promise, commitment["primaryKey"], "replenishmentWaybillLine", "16:00")
 
     def review(utc_clock):
-        return service.run_function(
+        output = service.run_function(
             operator,
             "ReviewReceiptFollowUp",
             {
@@ -45,7 +63,8 @@ def check_receipt_follow_up(service, operator, consumer, scope):
                     "asOf": "2026-12-02T" + utc_clock + ":00Z",
                 },
             },
-        )["result"][0]
+        )
+        return check_sources(output)[0]
 
     before = review("06:11")
     assert (float(before["usableQuantity"]), float(before["pendingQualityQuantity"])) == (38, 2)
@@ -61,7 +80,7 @@ def check_verified_questions(service, ctx, warehouse):
     stamp = "2026-12-02T06:00:00Z"
 
     def run(name, kind, key, **params):
-        return service.run_function(
+        output = service.run_function(
             ctx,
             name,
             {
@@ -72,7 +91,8 @@ def check_verified_questions(service, ctx, warehouse):
                     **params,
                 },
             },
-        )["result"]
+        )
+        return check_sources(output)
 
     with duckdb.connect(str(warehouse), read_only=True) as db:
         db.execute("SET TimeZone='Asia/Shanghai'")
@@ -142,6 +162,10 @@ def check_verified_questions(service, ctx, warehouse):
     assert slip_rows and {(no, float(qty), "WMS | " + source) for no, qty, source in slip_rows} == {
         (r["receiptNo"], float(r["receivedQuantity"]), r["sourceRecords"][-1]) for r in slips
     }
+    reconciled = run("ReconcileWaybillReceipts", "Waybill", "WB-001")
+    second_slip = "WMS | GR/20261202/0002/01"
+    assert any(second_slip in row["sourceRecords"] for row in slips)
+    assert any(second_slip in row["sourceRecords"] for row in reconciled)
     assert report
     reasons = run("ExplainShipmentDelay", "InboundRequestLine", report[0])
     assert any(
@@ -201,7 +225,7 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
                     "ReplenishmentCommitment",
                     "QualityDisposition",
                 }
-                rows = service.run_function(
+                output = service.run_function(
                     ctx,
                     "TraceInboundDelay",
                     {
@@ -214,7 +238,8 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
                             "asOf": "2026-12-02T06:00:00Z",
                         },
                     },
-                )["result"]
+                )
+                rows = check_sources(output)
                 assert rows[0]["earliestObservedStage"] == "提货签到"
                 assert rows[0]["pickupDelayMinutes"] == 32
                 assert "TMS_APP | APP/20261202/0001/P-IN" in rows[0]["sourceRecords"]
@@ -228,9 +253,10 @@ def test_fresh_inbound_workspaces_have_independent_assets_and_receipts(tmp_path,
                         parameters = {"focus": focus, "asOf": "2026-12-02T06:00:00Z"}
                         if name == "ListReadinessGaps":
                             parameters["serviceDate"] = "2026-12-02"
-                        result = service.run_function(
+                        output = service.run_function(
                             ctx, name, {"implementationVersion": "1.0.0", "parameters": parameters}
-                        )["result"]
+                        )
+                        result = check_sources(output)
                         assert [float(item[field]) for item in result] == [expected]
                 assert len(service.layout(ctx, "typeGraph")["positions"]) == 21
             finally:

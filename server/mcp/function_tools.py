@@ -205,6 +205,13 @@ class FunctionTool:
             )
         else:
             output["result"] = row if fields else _type_schema(self.returns)
+        source_type = fields.get("sourceRecords", {}).get("dataType", {})
+        if source_type.get("base") == "string" and source_type["array"]:
+            source = _object_schema(
+                {k: {"type": "string"} for k in ("system", "recordId", "occurredAt", "ingestedAt")},
+                ["system", "recordId"],
+            )
+            output["rowSources"] = {"type": "array", "items": {"type": "array", "items": source}}
         return types.Tool(
             name=self.name,
             title=self.definition["displayName"],
@@ -340,10 +347,10 @@ class FunctionToolPage:
                     details=[{"path": "/where/" + name}],
                 ) from exc
 
-    def select(self, rows: list[Document]) -> list[Document]:
+    def selected_indices(self, rows: list[Document]) -> list[int]:
         return [
-            row
-            for row in rows
+            i
+            for i, row in enumerate(rows)
             if all(
                 _match_value(row[name], self.fields[name]["dataType"]) in choices
                 for name, choices in self.filters.items()
@@ -452,25 +459,30 @@ def run_function_tool(
             projected["result"] = (
                 _decorate_row(reader, result, tool.fields, titles) if tool.fields else result
             )
+            if "rowSources" in value:
+                projected["rowSources"] = value["rowSources"]
         else:
             rows = (
                 result if tool.returns["base"] == "struct" else [{"value": item} for item in result]
             )
-            filtered = page.select(rows)
+            filtered = page.selected_indices(rows)
+            indices = filtered[offset : offset + page.size]
             projected.update(
                 rows=[
                     _decorate_row(
                         reader,
-                        {key: row[key] for key in page.columns},
+                        {key: rows[i][key] for key in page.columns},
                         page.fields,
                         titles,
                     )
-                    for row in filtered[offset : offset + page.size]
+                    for i in indices
                 ],
                 total=len(filtered),
                 counts=page.counts(rows),
                 nextCursor=reader.next_cursor(scope, digest, offset + page.size, len(filtered)),
             )
+            if "rowSources" in value:
+                projected["rowSources"] = [value["rowSources"][i] for i in indices]
         return projected
 
     return service.run_function(

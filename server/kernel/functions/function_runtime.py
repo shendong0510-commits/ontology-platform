@@ -177,8 +177,26 @@ def _result(
         checked(result, shape(returns))
     check_deadline(evaluation.deadline)
     assert evaluation.relations is not None
+    sources = {}
+    if any(
+        f["apiName"] == "sourceRecords"
+        and f["dataType"]["base"] == "string"
+        and f["dataType"]["array"]
+        for f in returns.get("fields", [])
+    ):
+        row_sources = []
+        for row in result if returns["array"] else [result]:
+            vouchers = []
+            for ref in row["sourceRecords"] or []:
+                system, _, record_id = ref.partition(" | ")
+                if system and record_id:
+                    times = evaluation.relations.source_times.get(ref, {})
+                    vouchers.append({"system": system, "recordId": record_id, **times})
+            row_sources.append(vouchers)
+        sources["rowSources"] = row_sources
     return {
         "result": result,
+        **sources,
         "returns": returns,
         "inputs": evaluation.inputs,
         "relationReads": evaluation.relations.evidence,

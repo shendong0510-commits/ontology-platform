@@ -105,6 +105,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         reply = success(response)
         assert reply["outcome"] == "verified"
         assert "55" in reply["message"]
+        assert "查询明细" not in reply["message"] and "查询明细" in reply["details"]
         archived = json.loads(
             (tmp_path / "receipts" / f"web-{reply['receiptId']}.json").read_text("utf-8")
         )
@@ -158,6 +159,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         assert "TRACE_PRIVATE_QUESTION" not in host.log_file.read_text("utf-8")
         assert [item["object"] for item in final["evidence"]] == [reply["evidence"][0]["object"]]
         assert final["outcome"] == "verified" and "55" in final["message"]
+        assert final["details"] == reply["details"]
         receipt_id = final["receiptId"]
         address = trace_path + receipt_id + "/trace"
         traced = host.req("GET", address, token=operator.secret)

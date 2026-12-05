@@ -91,8 +91,18 @@ class RowsRead(StrictModel):
     readVersion: dict[str, Any]
 
 
+class FunctionSource(StrictModel):
+    system: str
+    recordId: str
+    occurredAt: str | None = None
+    ingestedAt: str | None = None
+
+
 class FunctionRunResult(StrictModel):
     result: Any
+    rowSources: list[list[FunctionSource]] | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
     returns: FunctionReturn
     inputs: FunctionInputs
     relationReads: list[RelationRead | RowsRead]

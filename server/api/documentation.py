@@ -898,6 +898,7 @@ def enrich_openapi(result: dict[str, Any]) -> None:
                 operation["responses"]["200"] = {
                     "description": (
                         "通过会话、权限与模型检查后发送查询进度。"
+                        "reply 事件与普通问答共用 ChatReply，含 message 和可选的 basis、details。"
                         "最终 error 事件含普通接口对应的 HTTP status。"
                     ),
                     "content": {"text/event-stream": {"schema": {"type": "string"}}},

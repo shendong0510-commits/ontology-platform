@@ -19,6 +19,19 @@ def test_local_health_schema_docs_and_static_deep_link(
         assert "https://" not in docs and "http://" not in docs
         paths = schema.json()["paths"]
         prefix = "/api/v1/profiles/{profileId}"
+        chat = paths[prefix + "/agent/chat"]["post"]["responses"]["200"]
+        data = chat["content"]["application/json"]["schema"]["properties"]["data"]
+        assert {"message", "basis", "details"} <= data["properties"].keys()
+        assert "message" in data["required"] and not {"basis", "details"}.intersection(
+            data["required"]
+        )
+        history = paths[prefix + "/agent/conversations/{conversationId}"]["get"]["responses"]["200"]
+        detail = history["content"]["application/json"]["schema"]["properties"]["data"]
+        components = schema.json()["components"]["schemas"]
+        assert detail["properties"]["turns"]["items"]["$ref"] == "#/components/schemas/HistoryTurn"
+        reply = components["HistoryTurn"]["properties"]["reply"]
+        assert {"$ref": "#/components/schemas/ChatReply"} in reply["anyOf"]
+        assert components["ChatReply"]["properties"] == data["properties"]
         execution = paths[prefix + "/action-proposals/{identity}/execute"]["post"]
         assert execution["x-permission"] == "actions:execute"
         assert client.get("/p/workspace/catalog").status_code == 200

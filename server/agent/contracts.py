@@ -85,7 +85,9 @@ class ChatContent(StrictModel):
     outcome: Literal["verified", "clarification", "unverified", "conversation"]
     asOf: str
     timeZone: str
-    message: str = Field(min_length=1)
+    message: str = Field(min_length=1, description="答复正文。已核实答复在结论中引用查询凭证。")
+    basis: str | None = Field(default=None, description="对象定位和业务时段说明，保留凭证引用。")
+    details: str | None = Field(default=None, description="查询明细入口说明，保留查询引用。")
     evidence: list[ChatEvidence]
     candidates: list[ChatCandidate] | None = None
     steps: list[ChatStep] | None = None

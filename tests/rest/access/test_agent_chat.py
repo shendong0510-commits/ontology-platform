@@ -430,12 +430,25 @@ async def test_verified_reply_requires_a_matching_receipt_and_actual_model(
 ):
     _, _, _, _, fake, send, client = chat_profile
     async with client:
-        for change in ("reference", "model", "conversation_with_evidence"):
+        for change in (
+            "message",
+            "basis",
+            "details",
+            "uncited_conclusion",
+            "uncited_basis",
+            "uncited_details",
+            "model",
+            "conversation_with_evidence",
+        ):
 
             async def invalid(*args, variant=change, **kwargs):
                 result = await fake(*args, **kwargs)
-                if variant == "reference":
-                    result["reply"]["message"] = "异常引用 [c3/9]。"
+                if variant in {"message", "basis", "details"}:
+                    result["reply"][variant] = "异常引用 [c3/9]。"
+                elif variant == "uncited_conclusion":
+                    result["reply"].update(message="有一笔。", details="查询明细 [c3]。")
+                elif variant.startswith("uncited_"):
+                    result["reply"][variant.removeprefix("uncited_")] = "请看测试单。"
                 elif variant == "conversation_with_evidence":
                     result["reply"]["outcome"] = "conversation"
                 else:
@@ -483,7 +496,9 @@ async def test_stream_delivers_steps_busy_and_cross_endpoint_replay(chat_profile
         on_progress(step)
         reached.set()
         await release.wait()
-        return await fake(*args, **kwargs)
+        result = await fake(*args, **kwargs)
+        result["reply"].update(basis="按测试单查 [c3/0]。", details="查询明细可查看测试回执 [c3]。")
+        return result
 
     async def stream():
         response = await client.post(url, headers=headers, json=body)
@@ -505,6 +520,12 @@ async def test_stream_delivers_steps_busy_and_cross_endpoint_replay(chat_profile
         progress, (event, reply) = await pending
         assert progress == ("progress", step.model_dump())
         assert event == "reply" and reply["receiptId"]
+        assert reply["basis"] == "按测试单查 [c3/0]。" and "[c3]" in reply["details"]
+        detail_url = (
+            f"/api/v1/profiles/{profile.name}/agent/conversations/{reply['conversationId']}"
+        )
+        saved = (await client.get(detail_url, headers=headers)).json()["data"]["turns"][0]
+        assert saved["reply"] == reply
         assert await stream() == [("reply", reply)]
         assert (await send(body, "stream")).json()["data"] == reply
         assert len(calls) == 1

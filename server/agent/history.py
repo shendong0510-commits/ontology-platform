@@ -16,7 +16,8 @@ from .receipts import without_citations
 
 
 def text_pair(turn: dict[str, Any]) -> dict[str, str]:
-    message = (turn["reply"] or {}).get("message", "")
+    reply = turn["reply"] or {}
+    message = "\n".join(value for key in ("message", "basis") if (value := reply.get(key)))
     return {"问题": turn["question"][:600], "答复": without_citations(message)[:600]}
 
 

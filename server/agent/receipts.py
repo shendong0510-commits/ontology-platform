@@ -25,16 +25,21 @@ def check_citations(reply: ChatReply) -> None:
         or reply.candidates
         or reply.steps
         or reply.action
+        or reply.basis
+        or reply.details
         or _CITATIONS.search(reply.message)
     ):
         raise DomainError("AGENT_BAD_RESPONSE", "普通对话不能附带业务查询或凭证", 502)
     if reply.outcome != "verified":
         return
+    sections = [text for text in (reply.message, reply.basis, reply.details) if text is not None]
     refs = {item.ref for item in reply.evidence}
     calls = {ref.partition("/")[0] for ref in refs}
-    cited = {ref for group in _CITATIONS.findall(reply.message) for ref in group.split("、")}
+    cited = {
+        ref for text in sections for group in _CITATIONS.findall(text) for ref in group.split("、")
+    }
     if (
-        not cited
+        any(not _CITATIONS.search(text) for text in sections)
         or len(refs) != len(reply.evidence)
         or not cited <= refs | calls
         or any(not re.fullmatch(_REF, ref) for ref in refs)

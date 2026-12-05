@@ -27,6 +27,7 @@ async def test_history_lifecycle(chat_profile, live, monkeypatch):
     own = auth(profile.operator)
     async with client:
         first = (await send(original, "first")).json()["data"]
+        assert "basis" not in first and "details" not in first
         identity = first["conversationId"]
         detail = base + "/conversations/" + identity
         older = (await send({"question": "第二段会话"})).json()["data"]
