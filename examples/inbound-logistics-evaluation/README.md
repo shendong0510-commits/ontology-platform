@@ -69,3 +69,5 @@ uv run --frozen --python 3.12 python -B examples/inbound-logistics-evaluation/ru
 措辞审核后，从新的外部目录运行同一命令并省略 `--verify-only`，即可生成 v2 离线报告。沿用默认 `--edition v1` 可重跑对照组。真实模型批测中的 `--questions` 可指向 `v2/test`。
 
 离线报告中的“改动聚合组数值”会对已有聚合答卷做核验。每个题集另从一条真实读取构造一份聚合阳性对照，再替换组内数值。报告在 `aggregateControls` 记录请求号与结果，挑战读取不计入业务问题的调用数。
+
+补送承诺与质检处置的四道题单列在 `v2/follow-up`。离线运行时加 `--edition v2 --split follow-up`，真实模型批测时把 `--questions` 指向该目录。SQL 按签收、质检和承诺各自的发生时间和同步时间取数，检查待处理量、可上线量和每份承诺的到厂时间。开发集和保留集各有 12 题，默认的 `both` 只运行这两组。

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "replenish-before",
+    "split": "follow-up",
+    "category": "补送承诺",
+    "question": "恒固今早送一厂的门板卡扣短了几件？供应商说什么时候补？",
+    "asOf": "2026-12-02T12:30:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "replenish-after",
+    "split": "follow-up",
+    "category": "补送承诺",
+    "question": "恒固那批短的门板卡扣，什么时候能补过来？",
+    "asOf": "2026-12-02T16:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "qc-before",
+    "split": "follow-up",
+    "category": "质检处置",
+    "question": "二厂上午那两套坏座椅，质检怎么处理的？",
+    "asOf": "2026-12-02T13:00:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  },
+  {
+    "id": "qc-after",
+    "split": "follow-up",
+    "category": "质检处置",
+    "question": "二厂上午那批前排座椅，能上线的有几套？",
+    "asOf": "2026-12-02T15:30:00+08:00",
+    "timeZone": "Asia/Shanghai"
+  }
+]

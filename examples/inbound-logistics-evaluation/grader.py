@@ -3,7 +3,7 @@
 import argparse
 import json
 import re
-from datetime import datetime
+from datetime import date, datetime, timedelta
 from decimal import Decimal, InvalidOperation
 from functools import lru_cache
 from pathlib import Path
@@ -27,11 +27,11 @@ def same(left, right):
 
 
 @lru_cache
-def local_clock(timestamp, zone):
+def local_clock(timestamp, zone, pattern="%H:%M"):
     # DuckDB ships the IANA zones used by the warehouse on Windows as well as Linux.
     with duckdb.connect() as db:
         return db.execute(
-            "SELECT strftime(timezone(?, CAST(? AS TIMESTAMPTZ)), '%H:%M')", [zone, timestamp]
+            "SELECT strftime(timezone(?, CAST(? AS TIMESTAMPTZ)), ?)", [zone, timestamp, pattern]
         ).fetchone()[0]
 
 
@@ -48,6 +48,15 @@ def mentioned(value, message, zone):
         except ValueError:
             pass
     return text in message
+
+
+def arrival_day_mentioned(timestamp, query_day, message, zone):
+    arrival = date.fromisoformat(local_clock(timestamp, zone, "%Y-%m-%d"))
+    explicit = rf"(?<!\d)0?{arrival.month}[-/.月]0?{arrival.day}(?!\d)"
+    relative = arrival == date.fromisoformat(query_day) + timedelta(days=1)
+    return bool(
+        re.search(explicit, message) or (relative and re.search(r"明天|明日|明早|次日", message))
+    )
 
 
 def citations(trace):
@@ -160,6 +169,8 @@ def grade_turn(expected, trace, message, zone):
         sources_ok &= bool(match) and {tuple(s) for s in gold["sources"]} <= {
             s for _, orig in match for s in orig
         }
+        if "queryDay" in expected and (arrival := gold["facts"].get("promisedArrivalAt")):
+            facts_ok &= arrival_day_mentioned(arrival, expected["queryDay"], message, zone)
     for metric, count in expected.get("metrics", {}).items():
         facts_ok &= count_mentioned(metric, count, message)
     if expected.get("receiptUnknown"):

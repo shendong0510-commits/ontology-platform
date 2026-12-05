@@ -21,9 +21,10 @@ from server.local.workspace import prepare_workspace  # noqa: E402
 
 
 def build_warehouse(destination: Path, source: Path | None, tables: set[str]) -> None:
+    example_sql = (EXAMPLE / "warehouse.sql").read_text("utf-8")
     with duckdb.connect(str(destination)) as db:
         if source is None:
-            db.execute((EXAMPLE / "warehouse.sql").read_text("utf-8"))
+            db.execute(example_sql)
             return
 
         # Materialize one read-only snapshot. Views, connection settings and unrelated tables
@@ -32,11 +33,32 @@ def build_warehouse(destination: Path, source: Path | None, tables: set[str]) ->
         db.execute(f"ATTACH '{literal}' AS supplied (READ_ONLY)")
         db.execute("BEGIN TRANSACTION")
         db.execute("CREATE SCHEMA inbound")
+        supplied = {
+            name
+            for (name,) in db.execute(
+                "SELECT table_name FROM information_schema.tables "
+                "WHERE table_catalog='supplied' AND table_schema='inbound'"
+            ).fetchall()
+        }
+        missing = {"dwd_quality_disposition", "dwd_replenishment_commitment"} - supplied
+        if missing:
+            # Use the public schema for tables introduced after this snapshot, without its rows.
+            with duckdb.connect() as template:
+                template.execute(example_sql)
+                for (ddl,) in template.execute(
+                    "SELECT sql FROM duckdb_tables() "
+                    "WHERE schema_name='inbound' AND table_name IN ?",
+                    [list(missing)],
+                ).fetchall():
+                    db.execute(ddl)
         for table in sorted(tables):
             schema, name = table.split(".")
             if schema != "inbound" or not name.isidentifier():
                 raise ValueError(f"示例中出现了无效的表名 {table}")
-            db.execute(f'CREATE TABLE inbound."{name}" AS SELECT * FROM supplied.inbound."{name}"')
+            if name not in missing:
+                db.execute(
+                    f'CREATE TABLE inbound."{name}" AS SELECT * FROM supplied.inbound."{name}"'
+                )
         # Older copies of the example predate the optional material alias.
         db.execute("ALTER TABLE inbound.dim_material ADD COLUMN IF NOT EXISTS common_name VARCHAR")
         db.execute("COMMIT")
@@ -133,7 +155,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="在仓库外创建独立的入厂物流示例。")
     parser.add_argument("workspace", type=Path, help="尚未创建的外部目录")
     parser.add_argument("--profile", default="inbound-demo", help="新档案名称")
-    parser.add_argument("--warehouse", type=Path, help="可选的本机模拟数仓，按本体挂接复制 19 张业务表")
+    parser.add_argument("--warehouse", type=Path, help="可选的本机模拟数仓，按本体挂接复制业务表")
     args = parser.parse_args()
     try:
         create_workspace(args.workspace, args.profile, args.warehouse)

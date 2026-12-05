@@ -1,0 +1,53 @@
+{
+  "replenish-before": [
+    {
+      "recipe": "receiptFollowUp",
+      "plant": "一厂",
+      "material": "车门内饰卡扣",
+      "fields": [
+        "shortQuantity",
+        "unit",
+        "commitmentCount"
+      ]
+    }
+  ],
+  "replenish-after": [
+    {
+      "recipe": "receiptFollowUp",
+      "plant": "一厂",
+      "material": "车门内饰卡扣",
+      "fields": [
+        "committedQuantity",
+        "commitmentUnit",
+        "promisedArrivalAt",
+        "shipmentStatus"
+      ]
+    }
+  ],
+  "qc-before": [
+    {
+      "recipe": "receiptFollowUp",
+      "plant": "二厂",
+      "material": "前排座椅总成",
+      "fields": [
+        "dispositionCount",
+        "pendingQualityQuantity",
+        "unit"
+      ]
+    }
+  ],
+  "qc-after": [
+    {
+      "recipe": "receiptFollowUp",
+      "plant": "二厂",
+      "material": "前排座椅总成",
+      "fields": [
+        "usableQuantity",
+        "concessionQuantity",
+        "returnQuantity",
+        "committedQuantity",
+        "promisedArrivalAt"
+      ]
+    }
+  ]
+}

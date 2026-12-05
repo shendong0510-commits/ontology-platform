@@ -81,3 +81,20 @@ def test_business_bank_keeps_late_receipt_unknown_until_sync(evaluation):
     }
     assert grader.count_mentioned("late", 0, "已到 6 票，准时 6 票，晚到 0 票。")
     assert not grader.count_mentioned("late", 0, "已到 6 票，准时 0 票，晚到 6 票。")
+
+
+def test_follow_up_deadline_includes_the_arrival_day(evaluation):
+    oracle, grader, warehouse = evaluation
+    answers = oracle.build(EVALUATION / "v2/follow-up", warehouse)
+    before = answers["replenish-before"][0]["rows"][0]
+    assert before["facts"] == {"shortQuantity": "4", "unit": "件", "commitmentCount": 0}
+    after = answers["qc-after"][0]
+    facts = after["rows"][0]["facts"]
+    assert facts["usableQuantity"] == "39"
+    assert (
+        facts["concessionQuantity"] == facts["returnQuantity"] == facts["committedQuantity"] == "1"
+    )
+    deadline, day, zone = facts["promisedArrivalAt"], after["queryDay"], "Asia/Shanghai"
+    assert grader.arrival_day_mentioned(deadline, day, "12月3日 10:30 前到厂", zone)
+    assert grader.arrival_day_mentioned(deadline, day, "明早 10:30", zone)
+    assert not grader.arrival_day_mentioned(deadline, day, "12月2日 10:30 前到厂", zone)

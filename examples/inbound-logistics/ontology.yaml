@@ -2548,6 +2548,426 @@
       "semanticRole": "knowledgeTime"
     "protected": false
     "titleProperty": "exceptionId"
+  - "rid": "ri.ontology.objectType.b5362db0-43e0-520a-801d-f54d9a7e3e2a"
+    "kind": "objectType"
+    "apiName": "ReplenishmentCommitment"
+    "displayName": "补送承诺"
+    "description": "供应商在 SRM 对一条签收差异承诺的补送数量和到厂时间。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases":
+    - "补货承诺"
+    - "供应商补送"
+    "capabilities": {}
+    "icon": "inbox"
+    "implements":
+    - "interfaceType": "InboundEvidence"
+      "propertyMapping":
+        "sourceSystem": "sourceSystem"
+        "sourceRecordId": "sourceRecordId"
+        "ingestedAt": "ingestedAt"
+    "primaryKey": "commitmentId"
+    "properties":
+    - "rid": "ri.ontology.property.08a6d64e-e477-5702-98b4-084dd60433fd"
+      "kind": "property"
+      "apiName": "commitmentId"
+      "displayName": "承诺号"
+      "description": "唯一标识一份供应商承诺。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.cd9ac6cb-8e08-5f64-a140-3b60fd6da295"
+      "kind": "property"
+      "apiName": "reason"
+      "displayName": "补送原因"
+      "description": "短少或破损退货。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.10c1ab6c-b83f-59e6-a04b-d8c5c583c222"
+      "kind": "property"
+      "apiName": "committedQuantity"
+      "displayName": "承诺补送量"
+      "description": "本份承诺补送的数量。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases":
+      - "实收"
+      - "收了多少"
+      "dataType":
+        "array": false
+        "base": "decimal"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType":
+        "apiName": "InboundQuantity"
+        "version": "1.0.0"
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.df352cff-a16e-5cbc-a09a-7d4e2bd718c9"
+      "kind": "property"
+      "apiName": "unit"
+      "displayName": "单位"
+      "description": "当前明细数量使用的业务单位。只有单位一致的数量才直接相加。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": "TransactionUnit"
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.4f405fad-5510-576e-bb47-129294162c74"
+      "kind": "property"
+      "apiName": "committedAt"
+      "displayName": "承诺时间"
+      "description": "供应商作出承诺的时间。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "timestamp"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "occurredAt"
+    - "rid": "ri.ontology.property.aaeb335b-341f-5449-b1a8-b7d3ffa03230"
+      "kind": "property"
+      "apiName": "promisedArrivalAt"
+      "displayName": "承诺到厂时间"
+      "description": "供应商答应补送到厂的截止时间。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "timestamp"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "plannedAt"
+    - "rid": "ri.ontology.property.def55cbf-61ac-5e57-8d8c-af7f4f2359dc"
+      "kind": "property"
+      "apiName": "receiptLineId"
+      "displayName": "差异签收明细号"
+      "description": "此次补送针对的原签收明细。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.1c3541f3-2766-5c53-83ee-93ca5aca7420"
+      "kind": "property"
+      "apiName": "replenishmentWaybillLineId"
+      "displayName": "补送运单明细号"
+      "description": "补送发运后关联的运单明细，尚未发运时为空。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": false
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.d9506800-46e8-5179-8183-19432c6d4f40"
+      "kind": "property"
+      "apiName": "sourceSystem"
+      "displayName": "来源系统"
+      "description": "提供这条业务记录的系统代码。与原始记录号配合定位单据或回执。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": "EvidenceSourceSystem"
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "sourceSystem"
+    - "rid": "ri.ontology.property.d9e4d7a1-79f6-53cc-926f-09ebd508d5e3"
+      "kind": "property"
+      "apiName": "sourceRecordId"
+      "displayName": "原始记录号"
+      "description": "来源系统内的原始记录号，用于回查原始单据或打卡凭证。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": "EvidenceRecordId"
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "sourceRecordId"
+    - "rid": "ri.ontology.property.8067a3af-e3bc-5ab6-9953-a515c8caffad"
+      "kind": "property"
+      "apiName": "ingestedAt"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "timestamp"
+      "protected": false
+      "required": true
+      "sharedPropertyType": "EvidenceIngestedAt"
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "knowledgeTime"
+    "protected": false
+    "titleProperty": "commitmentId"
+  - "rid": "ri.ontology.objectType.7d963a04-1243-51eb-bab3-196b5af11528"
+    "kind": "objectType"
+    "apiName": "QualityDisposition"
+    "displayName": "质检处置"
+    "description": "QMS 对一条签收明细中部分破损件作出的处置结论。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases":
+    - "质检结论"
+    - "破损处置"
+    "capabilities": {}
+    "icon": "inbox"
+    "implements":
+    - "interfaceType": "InboundEvidence"
+      "propertyMapping":
+        "sourceSystem": "sourceSystem"
+        "sourceRecordId": "sourceRecordId"
+        "ingestedAt": "ingestedAt"
+    "primaryKey": "dispositionId"
+    "properties":
+    - "rid": "ri.ontology.property.da32a7bb-cd82-5d5c-84d4-ab3dcf6441f6"
+      "kind": "property"
+      "apiName": "dispositionId"
+      "displayName": "处置号"
+      "description": "唯一标识一条质检处置记录。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.e304b77d-7c5f-592c-a727-8cd0162a2eac"
+      "kind": "property"
+      "apiName": "decision"
+      "displayName": "处置结论"
+      "description": "让步接收、退货、返修或报废。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.4ebd7e07-0465-51b2-8dd9-42c038f6b3d0"
+      "kind": "property"
+      "apiName": "quantity"
+      "displayName": "处置数量"
+      "description": "本条结论涉及的破损数量。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases":
+      - "实收"
+      - "收了多少"
+      "dataType":
+        "array": false
+        "base": "decimal"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType":
+        "apiName": "InboundQuantity"
+        "version": "1.0.0"
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.e6f6383e-12d0-5e3a-994d-94f284a6ce08"
+      "kind": "property"
+      "apiName": "unit"
+      "displayName": "单位"
+      "description": "当前明细数量使用的业务单位。只有单位一致的数量才直接相加。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": "TransactionUnit"
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.4fff35de-a23b-5c0c-8576-3c02c9e5aa03"
+      "kind": "property"
+      "apiName": "decidedAt"
+      "displayName": "结论时间"
+      "description": "质检作出处置决定的时间。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "timestamp"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "occurredAt"
+    - "rid": "ri.ontology.property.e951d2fd-ad82-595f-8143-21499892a0e1"
+      "kind": "property"
+      "apiName": "note"
+      "displayName": "质检说明"
+      "description": "描述损伤和处置依据。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": false
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.55842e13-772f-55cc-9e54-8b93a95dcc79"
+      "kind": "property"
+      "apiName": "receiptLineId"
+      "displayName": "签收明细号"
+      "description": "所处置破损件的原签收明细。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": null
+      "valueType": null
+      "visibility": "normal"
+    - "rid": "ri.ontology.property.3f78b135-a92f-507d-a146-72f4c4416062"
+      "kind": "property"
+      "apiName": "sourceSystem"
+      "displayName": "来源系统"
+      "description": "提供这条业务记录的系统代码。与原始记录号配合定位单据或回执。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": "EvidenceSourceSystem"
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "sourceSystem"
+    - "rid": "ri.ontology.property.bc939dd2-8a80-5e3d-94c9-70ed5262ca4a"
+      "kind": "property"
+      "apiName": "sourceRecordId"
+      "displayName": "原始记录号"
+      "description": "来源系统内的原始记录号，用于回查原始单据或打卡凭证。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "string"
+      "protected": false
+      "required": true
+      "sharedPropertyType": "EvidenceRecordId"
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "sourceRecordId"
+    - "rid": "ri.ontology.property.e24155fe-8ca1-5e33-9277-d09a3401f84d"
+      "kind": "property"
+      "apiName": "ingestedAt"
+      "displayName": "同步时间"
+      "description": "这条记录同步进本体平台的时间，不是货物入库时间。按历史时点查询时，仅包括此前已同步的记录。"
+      "owner": "example-team"
+      "status": "experimental"
+      "version": 1
+      "aliases": []
+      "dataType":
+        "array": false
+        "base": "timestamp"
+      "protected": false
+      "required": true
+      "sharedPropertyType": "EvidenceIngestedAt"
+      "valueType": null
+      "visibility": "normal"
+      "semanticRole": "knowledgeTime"
+    "protected": false
+    "titleProperty": "dispositionId"
   "linkTypes":
   - "rid": "ri.ontology.linkType.c7d4e551-764e-5202-986c-1135ddc265a0"
     "kind": "linkType"
@@ -3009,6 +3429,66 @@
       "apiName": "warehouses"
       "displayName": "工厂的收货仓库"
       "cardinality": "MANY"
+  - "rid": "ri.ontology.linkType.ab6d968b-2beb-5f4f-98dc-a62dbd364b14"
+    "kind": "linkType"
+    "apiName": "CommitmentReceiptLine"
+    "displayName": "承诺对应签收明细"
+    "description": "一条签收明细可有多份补送承诺。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases": []
+    "protected": false
+    "source": "ReplenishmentCommitment"
+    "sourceToTarget":
+      "apiName": "receiptLine"
+      "displayName": "承诺对应签收明细"
+      "cardinality": "ONE"
+    "target": "GoodsReceiptLine"
+    "targetToSource":
+      "apiName": "commitments"
+      "displayName": "补送承诺"
+      "cardinality": "MANY"
+  - "rid": "ri.ontology.linkType.f205c69d-0061-508c-9f7d-38b983d14932"
+    "kind": "linkType"
+    "apiName": "CommitmentWaybillLine"
+    "displayName": "补送发运明细"
+    "description": "尚未发运时没有关联运单明细。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases": []
+    "protected": false
+    "source": "ReplenishmentCommitment"
+    "sourceToTarget":
+      "apiName": "replenishmentWaybillLine"
+      "displayName": "补送发运明细"
+      "cardinality": "ONE"
+    "target": "WaybillLine"
+    "targetToSource":
+      "apiName": "fulfilledCommitments"
+      "displayName": "对应的补送承诺"
+      "cardinality": "MANY"
+  - "rid": "ri.ontology.linkType.3c151a29-90d1-5019-8df1-09b1e6544e64"
+    "kind": "linkType"
+    "apiName": "DispositionReceiptLine"
+    "displayName": "处置对应签收明细"
+    "description": "一条签收明细的破损件可以拆成多条质检处置。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases": []
+    "protected": false
+    "source": "QualityDisposition"
+    "sourceToTarget":
+      "apiName": "receiptLine"
+      "displayName": "处置对应签收明细"
+      "cardinality": "ONE"
+    "target": "GoodsReceiptLine"
+    "targetToSource":
+      "apiName": "dispositions"
+      "displayName": "质检处置"
+      "cardinality": "MANY"
   "typeGroups":
   - "rid": "ri.ontology.typeGroup.220be3a0-cc53-5e04-aa8d-47f9439ef2c3"
     "kind": "typeGroup"
@@ -3041,6 +3521,8 @@
     - "Warehouse"
     - "GoodsReceiptLine"
     - "TransportException"
+    - "ReplenishmentCommitment"
+    - "QualityDisposition"
     "protected": false
   "actionTypes":
   - "rid": "ri.ontology.actionType.c0998bc4-1f23-5dd8-9b0a-991b4b037f70"
@@ -4925,6 +5407,250 @@
             "targetType": "TransportTrip"
           "start":
             "parameter": "focus"
+  - "rid": "ri.ontology.functionSignature.2235e988-b2e8-5580-9ce1-3d8569b47438"
+    "kind": "functionSignature"
+    "apiName": "ReviewReceiptFollowUp"
+    "displayName": "核对签收后的质检与补送"
+    "description": "按签收明细和查询时点核对短少、可上线数、破损待处理数、让步接收与退货量，以及每份补送承诺的数量、到厂时间和发运情况。每份可见承诺一行，签收和质检数量按明细计算，各行共用，不累计。尚无承诺时返回签收与质检结果。"
+    "owner": "example-team"
+    "status": "experimental"
+    "version": 1
+    "aliases": []
+    "implementationState": "trusted"
+    "implementationVersion": "1.0.0"
+    "parameters":
+    - "apiName": "focus"
+      "displayName": "签收明细"
+      "description": "选择要核对差异的签收明细。"
+      "dataType":
+        "base": "objectRef"
+        "array": false
+        "objectType": "GoodsReceiptLine"
+      "required": true
+    - "apiName": "asOf"
+      "displayName": "截至时点"
+      "description": "仅包括该时点已经发生并已入库的业务记录。"
+      "dataType":
+        "base": "timestamp"
+        "array": false
+      "required": true
+    "protected": false
+    "returns":
+      "base": "struct"
+      "array": true
+      "fields":
+      - "apiName": "receiptLine"
+        "displayName": "所查签收明细"
+        "description": "所查签收明细。"
+        "required": true
+        "dataType":
+          "base": "objectRef"
+          "array": false
+          "objectType": "GoodsReceiptLine"
+      - "apiName": "unit"
+        "displayName": "签收计量单位"
+        "description": "签收计量单位。"
+        "required": true
+        "dataType":
+          "base": "string"
+          "array": false
+      - "apiName": "receivedQuantity"
+        "displayName": "实收量，含破损"
+        "description": "实收量，含破损。"
+        "required": false
+        "dataType":
+          "base": "decimal"
+          "array": false
+      - "apiName": "shortQuantity"
+        "displayName": "短少量"
+        "description": "短少量。"
+        "required": false
+        "dataType":
+          "base": "decimal"
+          "array": false
+      - "apiName": "damagedQuantity"
+        "displayName": "破损量"
+        "description": "破损量。"
+        "required": false
+        "dataType":
+          "base": "decimal"
+          "array": false
+      - "apiName": "usableQuantity"
+        "displayName": "可上线数量"
+        "description": "可上线数量。"
+        "required": false
+        "dataType":
+          "base": "decimal"
+          "array": false
+      - "apiName": "pendingQualityQuantity"
+        "displayName": "待处理破损量"
+        "description": "待处理破损量。"
+        "required": false
+        "dataType":
+          "base": "decimal"
+          "array": false
+      - "apiName": "concessionQuantity"
+        "displayName": "让步接收量"
+        "description": "让步接收量。"
+        "required": false
+        "dataType":
+          "base": "decimal"
+          "array": false
+      - "apiName": "returnQuantity"
+        "displayName": "退货量"
+        "description": "退货量。"
+        "required": false
+        "dataType":
+          "base": "decimal"
+          "array": false
+      - "apiName": "dispositionCount"
+        "displayName": "可见质检处置条数"
+        "description": "可见质检处置条数。"
+        "required": true
+        "dataType":
+          "base": "integer"
+          "array": false
+      - "apiName": "qualityStatus"
+        "displayName": "质检处置进度"
+        "description": "质检处置进度。"
+        "required": true
+        "dataType":
+          "base": "string"
+          "array": false
+      - "apiName": "commitmentCount"
+        "displayName": "可见补送承诺份数"
+        "description": "可见补送承诺份数。"
+        "required": true
+        "dataType":
+          "base": "integer"
+          "array": false
+      - "apiName": "commitment"
+        "displayName": "本份补送承诺"
+        "description": "本份补送承诺。"
+        "required": false
+        "dataType":
+          "base": "objectRef"
+          "array": false
+          "objectType": "ReplenishmentCommitment"
+      - "apiName": "committedQuantity"
+        "displayName": "本份承诺补送量"
+        "description": "本份承诺补送量。"
+        "required": false
+        "dataType":
+          "base": "decimal"
+          "array": false
+      - "apiName": "commitmentUnit"
+        "displayName": "补送计量单位"
+        "description": "补送计量单位。"
+        "required": false
+        "dataType":
+          "base": "string"
+          "array": false
+      - "apiName": "promisedArrivalAt"
+        "displayName": "本份承诺到厂时间"
+        "description": "本份承诺到厂时间。"
+        "required": false
+        "dataType":
+          "base": "timestamp"
+          "array": false
+      - "apiName": "shipmentStatus"
+        "displayName": "本份承诺的发运情况"
+        "description": "本份承诺的发运情况。"
+        "required": false
+        "dataType":
+          "base": "string"
+          "array": false
+      - "apiName": "sourceRecords"
+        "displayName": "来源系统及原始记录号"
+        "description": "来源系统及原始记录号。"
+        "required": true
+        "dataType":
+          "base": "string"
+          "array": true
+    "signatureVersion": "1.0.0"
+    "trustedImplementation":
+      "digest": "10ad3e398db49e172dabc9b4369e28be42d210b097ff51622ac19773781c11b9"
+      "id": "inbound-example.ReviewReceiptFollowUp"
+      "inputs":
+        "receipt":
+          "op": "rows"
+          "start":
+            "parameter": "focus"
+          "path": []
+          "fields":
+          - "unit"
+          - "receivedQuantity"
+          - "shortQuantity"
+          - "damagedQuantity"
+          - "sourceSystem"
+          - "sourceRecordId"
+          "filters":
+          - "property": "ingestedAt"
+            "op": "lte"
+            "value":
+              "op": "parameter"
+              "name": "asOf"
+          - "property": "receivedAt"
+            "op": "lte"
+            "value":
+              "op": "parameter"
+              "name": "asOf"
+          "maxRows": 1000
+        "dispositions":
+          "op": "rows"
+          "start":
+            "parameter": "focus"
+          "path":
+          - "linkType": "DispositionReceiptLine"
+            "side": "dispositions"
+            "targetType": "QualityDisposition"
+          "fields":
+          - "decidedAt"
+          - "decision"
+          - "quantity"
+          - "unit"
+          - "sourceSystem"
+          - "sourceRecordId"
+          "filters":
+          - "property": "ingestedAt"
+            "op": "lte"
+            "value":
+              "op": "parameter"
+              "name": "asOf"
+          - "property": "decidedAt"
+            "op": "lte"
+            "value":
+              "op": "parameter"
+              "name": "asOf"
+          "maxRows": 1000
+        "commitments":
+          "op": "rows"
+          "start":
+            "parameter": "focus"
+          "path":
+          - "linkType": "CommitmentReceiptLine"
+            "side": "commitments"
+            "targetType": "ReplenishmentCommitment"
+          "fields":
+          - "committedAt"
+          - "committedQuantity"
+          - "unit"
+          - "promisedArrivalAt"
+          - "replenishmentWaybillLineId"
+          - "sourceSystem"
+          - "sourceRecordId"
+          "filters":
+          - "property": "ingestedAt"
+            "op": "lte"
+            "value":
+              "op": "parameter"
+              "name": "asOf"
+          - "property": "committedAt"
+            "op": "lte"
+            "value":
+              "op": "parameter"
+              "name": "asOf"
+          "maxRows": 1000
 "contracts":
   "valueTypes": []
   "functionSignatures": []
@@ -6139,12 +6865,163 @@
   "target": "WarehousePlant"
   "targetColumn": null
   "title": null
+- "rid": "ri.ontology.binding.dea07d6c-11b0-5e59-b458-0adb9430365c"
+  "kind": "binding"
+  "apiName": "BindReplenishmentCommitment"
+  "displayName": "补送承诺 · 数据挂接"
+  "description": "供应商在 SRM 对一条签收差异承诺的补送数量和到厂时间。"
+  "owner": "example-team"
+  "status": "experimental"
+  "version": 1
+  "aliases": []
+  "assetId": "inbound.dwd_replenishment_commitment"
+  "bindingKind": "object"
+  "enabled": true
+  "expectedSchemaVersion": 1
+  "foreignKey": null
+  "mode": null
+  "primaryKey":
+    "column": "commitment_id"
+    "property": "commitmentId"
+  "propertyMappings":
+    "commitmentId": "commitment_id"
+    "reason": "reason"
+    "committedQuantity": "committed_quantity"
+    "unit": "unit"
+    "committedAt": "committed_at"
+    "promisedArrivalAt": "promised_arrival_at"
+    "receiptLineId": "receipt_line_id"
+    "replenishmentWaybillLineId": "replenishment_waybill_line_id"
+    "sourceSystem": "source_system"
+    "sourceRecordId": "source_record_id"
+    "ingestedAt": "ingested_at"
+  "protected": false
+  "readMode": "virtual"
+  "sourceColumn": null
+  "target": "ReplenishmentCommitment"
+  "targetColumn": null
+  "title":
+    "column": "commitment_id"
+    "property": "commitmentId"
+- "rid": "ri.ontology.binding.083353ab-ec20-5239-a049-dfd5feca3d50"
+  "kind": "binding"
+  "apiName": "BindQualityDisposition"
+  "displayName": "质检处置 · 数据挂接"
+  "description": "QMS 对一条签收明细中部分破损件作出的处置结论。"
+  "owner": "example-team"
+  "status": "experimental"
+  "version": 1
+  "aliases": []
+  "assetId": "inbound.dwd_quality_disposition"
+  "bindingKind": "object"
+  "enabled": true
+  "expectedSchemaVersion": 1
+  "foreignKey": null
+  "mode": null
+  "primaryKey":
+    "column": "disposition_id"
+    "property": "dispositionId"
+  "propertyMappings":
+    "dispositionId": "disposition_id"
+    "decision": "decision"
+    "quantity": "quantity"
+    "unit": "unit"
+    "decidedAt": "decided_at"
+    "note": "note"
+    "receiptLineId": "receipt_line_id"
+    "sourceSystem": "source_system"
+    "sourceRecordId": "source_record_id"
+    "ingestedAt": "ingested_at"
+  "protected": false
+  "readMode": "virtual"
+  "sourceColumn": null
+  "target": "QualityDisposition"
+  "targetColumn": null
+  "title":
+    "column": "disposition_id"
+    "property": "dispositionId"
+- "rid": "ri.ontology.binding.d032dc43-7add-53f5-8067-f194b0cc5809"
+  "kind": "binding"
+  "apiName": "BindCommitmentReceiptLine"
+  "displayName": "承诺对应签收明细 · 数据挂接"
+  "description": "一条签收明细可有多份补送承诺。"
+  "owner": "example-team"
+  "status": "experimental"
+  "version": 1
+  "aliases": []
+  "assetId": null
+  "bindingKind": "link"
+  "enabled": true
+  "expectedSchemaVersion": null
+  "foreignKey":
+    "objectType": "ReplenishmentCommitment"
+    "property": "receiptLineId"
+  "mode": "foreignKey"
+  "primaryKey": null
+  "propertyMappings": null
+  "protected": false
+  "readMode": "virtual"
+  "sourceColumn": null
+  "target": "CommitmentReceiptLine"
+  "targetColumn": null
+  "title": null
+- "rid": "ri.ontology.binding.27901b69-c56b-55fc-8024-02375806e4c1"
+  "kind": "binding"
+  "apiName": "BindCommitmentWaybillLine"
+  "displayName": "补送发运明细 · 数据挂接"
+  "description": "尚未发运时没有关联运单明细。"
+  "owner": "example-team"
+  "status": "experimental"
+  "version": 1
+  "aliases": []
+  "assetId": null
+  "bindingKind": "link"
+  "enabled": true
+  "expectedSchemaVersion": null
+  "foreignKey":
+    "objectType": "ReplenishmentCommitment"
+    "property": "replenishmentWaybillLineId"
+  "mode": "foreignKey"
+  "primaryKey": null
+  "propertyMappings": null
+  "protected": false
+  "readMode": "virtual"
+  "sourceColumn": null
+  "target": "CommitmentWaybillLine"
+  "targetColumn": null
+  "title": null
+- "rid": "ri.ontology.binding.8471c07a-66b8-5b3f-8ec0-bf5e316f4b32"
+  "kind": "binding"
+  "apiName": "BindDispositionReceiptLine"
+  "displayName": "处置对应签收明细 · 数据挂接"
+  "description": "一条签收明细的破损件可以拆成多条质检处置。"
+  "owner": "example-team"
+  "status": "experimental"
+  "version": 1
+  "aliases": []
+  "assetId": null
+  "bindingKind": "link"
+  "enabled": true
+  "expectedSchemaVersion": null
+  "foreignKey":
+    "objectType": "QualityDisposition"
+    "property": "receiptLineId"
+  "mode": "foreignKey"
+  "primaryKey": null
+  "propertyMappings": null
+  "protected": false
+  "readMode": "virtual"
+  "sourceColumn": null
+  "target": "DispositionReceiptLine"
+  "targetColumn": null
+  "title": null
 "scopes":
 - "rid": "ri.ontology.scope.23cfb9fe-285f-5061-875b-20b65610a57e"
   "kind": "scope"
   "apiName": "InboundOperationsRead"
   "displayName": "入厂物流运营查询"
-  "description": "用于物料计划、承运和收货运营的只读分析。UTC+8。要货按物料行、运输按运单行、现场按站次、签收按签收明细。实际签到、预计到达、进门和签收分别核对。定位批次时一次填齐已知的名称、地点和约定时间。日内时段（Asia/Shanghai）：上午/早上/一早/今早=00:00-12:00；下午=12:00-24:00。时段含起不含止，按所问的业务时间字段筛选。时段字段：要的/要货=InboundRequestLine.arrivalWindowEnd；实收的/签收的/收到的=GoodsReceiptLine.receivedAt。形容所要批次时按要货窗口截止时间归段；问何时实际收货时按签收明细的收货时间。查到唯一批次直接回答并写明时段，只有多批仍无法区分时才询问。用“早上九点左右”等说法比较批次时，须在同一业务时间字段上设置起止条件。缺口或异常清单可能省略正常项，回到该时段的原始明细核对，不能拿另一班次的同名记录填补。先用本体函数复算，列出业务凭证和未齐的证据。"
+  "description": "用于物料计划、承运和收货运营的只读分析。UTC+8。要货按物料行、运输按运单行、现场按站次、签收按签收明细。实际签到、预计到达、进门和签收分别核对。定位批次时一次填齐已知的名称、地点和约定时间。日内时段（Asia/Shanghai）：上午/早上/一早/今早=00:00-12:00；下午=12:00-24:00。时段含起不含止，按所问的业务时间字段筛选。时段字段：要的/要货=InboundRequestLine.arrivalWindowEnd；实收的/签收的/收到的=GoodsReceiptLine.receivedAt。形容所要批次时按要货窗口截止时间归段；问何时实际收货时按签收明细的收货时间。查到唯一批次直接回答并写明时段，只有多批仍无法区分时才询问。用“早上九点左右”等说法比较批次时，须在同一业务时间字段上设置起止条件。缺口或异常清单可能省略正常项，回到该时段的原始明细核对，不能拿另一班次的同名记录填补。先用本体函数复算，列出业务凭证和未齐的证据。\
+    \ 破损件计入实收。可上线数量等于实收减破损再加让步接收。质检未出结论的破损件列为待处理。用签收明细核对质检和补送，补送时间取供应商承诺到厂时间。未关联补送运单明细时说明“尚未发运”。查询时点尚无可见承诺或处置时，说明“截至该时点没有记录”。"
   "owner": "example-team"
   "status": "experimental"
   "version": 1
@@ -6156,6 +7033,7 @@
   - "TraceInboundDelay"
   - "ListYardWaiting"
   - "ReconcileWaybillReceipts"
+  - "ReviewReceiptFollowUp"
   "interfaceTypes":
   - "InboundEvidence"
   "linkTypes":
@@ -6182,6 +7060,9 @@
   - "RequestLineMaterial"
   - "ExceptionTrip"
   - "WarehousePlant"
+  - "CommitmentReceiptLine"
+  - "CommitmentWaybillLine"
+  - "DispositionReceiptLine"
   "objectTypes":
   - "Plant"
   - "Material"
@@ -6202,6 +7083,8 @@
   - "GoodsReceiptLine"
   - "Supplier"
   - "TransportException"
+  - "ReplenishmentCommitment"
+  - "QualityDisposition"
   "operations":
   - "metadata:read"
   - "instances:read"
@@ -6345,6 +7228,29 @@
     - "description"
     - "reportedBy"
     - "tripId"
+    - "sourceSystem"
+    - "sourceRecordId"
+    - "ingestedAt"
+    "ReplenishmentCommitment":
+    - "commitmentId"
+    - "reason"
+    - "committedQuantity"
+    - "unit"
+    - "committedAt"
+    - "promisedArrivalAt"
+    - "receiptLineId"
+    - "replenishmentWaybillLineId"
+    - "sourceSystem"
+    - "sourceRecordId"
+    - "ingestedAt"
+    "QualityDisposition":
+    - "dispositionId"
+    - "decision"
+    - "quantity"
+    - "unit"
+    - "decidedAt"
+    - "note"
+    - "receiptLineId"
     - "sourceSystem"
     - "sourceRecordId"
     - "ingestedAt"

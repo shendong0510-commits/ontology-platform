@@ -4,7 +4,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 
 
-def prepare(db):
+def prepare(db, *, follow_up=False):
     db.execute("SET TimeZone='Asia/Shanghai'")
     db.execute("CREATE TEMP TABLE review_clock(cutoff TIMESTAMPTZ)")
     times = {
@@ -18,6 +18,8 @@ def prepare(db):
         "dispatch_record": None,
         "trip_stop": None,
     }
+    if follow_up:
+        times.update(replenishment_commitment="committed_at", quality_disposition="decided_at")
     for table, occurred in times.items():
         condition = f" AND {occurred} <= cutoff" if occurred else ""
         db.execute(
@@ -250,6 +252,63 @@ def receipts(db, q, recipe, fields):
     return result
 
 
+def receipt_follow_up(db, q, fields, day):
+    (slip,) = records(
+        db, "SELECT * FROM goods_receipt_line WHERE waybill_line_id=?", [q["waybill_line_id"]]
+    )
+    key = slip["receipt_line_id"]
+    decisions = records(
+        db,
+        "SELECT * FROM quality_disposition WHERE receipt_line_id=? ORDER BY disposition_id",
+        [key],
+    )
+    commitments = records(
+        db,
+        "SELECT * FROM replenishment_commitment WHERE receipt_line_id=? ORDER BY commitment_id",
+        [key],
+    )
+    accepted = sum(r["quantity"] for r in decisions if r["decision"] == "让步接收")
+    returned = sum(r["quantity"] for r in decisions if r["decision"] == "退货")
+    pending = slip["damaged_quantity"] - sum(r["quantity"] for r in decisions)
+    facts = {
+        "shortQuantity": slip["short_quantity"],
+        "unit": slip["unit"],
+        "pendingQualityQuantity": pending,
+        "dispositionCount": len(decisions),
+        "concessionQuantity": accepted,
+        "returnQuantity": returned,
+        "usableQuantity": slip["received_quantity"] - slip["damaged_quantity"] + accepted,
+        "commitmentCount": len(commitments),
+    }
+    sources = [proof(slip), *map(proof, decisions)]
+    rows = []
+    for c in commitments:
+        values = {
+            **facts,
+            "committedQuantity": c["committed_quantity"],
+            "commitmentUnit": c["unit"],
+            "promisedArrivalAt": c["promised_arrival_at"],
+            "shipmentStatus": "已发运" if c["replenishment_waybill_line_id"] else "尚未发运",
+        }
+        rows.append(
+            gold(
+                "ReplenishmentCommitment", c["commitment_id"], values, fields, [*sources, proof(c)]
+            )
+        )
+    if not rows:
+        rows.append(gold("GoodsReceiptLine", key, facts, fields, sources))
+    result = function("ReviewReceiptFollowUp", "GoodsReceiptLine", key, rows, fields)
+    if "promisedArrivalAt" in fields:
+        result["queryDay"] = day.isoformat()
+    if not commitments and "commitmentCount" in fields:
+        result["replay"]["unknownWhen"] = {
+            "count": "commitmentCount",
+            "amount": "committedQuantity",
+            "message": "截至该时点没有补送承诺。",
+        }
+    return result
+
+
 def yard(db, plan, day):
     rows = records(
         db,
@@ -282,6 +341,8 @@ def yard(db, plan, day):
 
 def shipment(db, plan, q, day):
     recipe, fields = plan["recipe"], plan["fields"]
+    if recipe == "receiptFollowUp":
+        return receipt_follow_up(db, q, fields, day)
     if recipe in {"receipt", "slips"}:
         return receipts(db, q, recipe, fields)
     if recipe == "exception":

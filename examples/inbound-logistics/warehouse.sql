@@ -631,3 +631,36 @@ INSERT INTO inbound.dwd_goods_receipt_line VALUES
 INSERT INTO inbound.dwd_transport_exception VALUES
     ('EX-20261202-007', '2026-12-02 10:48:00+08:00', '交通拥堵', '高架匝道拥堵，调度通知一厂调整接车顺序。', '何峰', 'TRIP-20261202-007', 'TMS', 'EXC/20261202/0007/01', '2026-12-02 10:50:00+08:00'),
     ('EX-20261202-008', '2026-12-02 10:58:00+08:00', '备货延迟', '仪表线束复核未完成，司机等齐货后提货。', '许澜', 'TRIP-20261202-008', 'TMS', 'EXC/20261202/0008/01', '2026-12-02 11:00:00+08:00');
+
+CREATE TABLE inbound.dwd_replenishment_commitment (
+    commitment_id VARCHAR PRIMARY KEY,
+    reason VARCHAR NOT NULL,
+    committed_quantity DECIMAL(18,3) NOT NULL,
+    unit VARCHAR NOT NULL,
+    committed_at TIMESTAMPTZ NOT NULL,
+    promised_arrival_at TIMESTAMPTZ NOT NULL,
+    receipt_line_id VARCHAR NOT NULL,
+    replenishment_waybill_line_id VARCHAR,
+    source_system VARCHAR NOT NULL,
+    source_record_id VARCHAR NOT NULL,
+    ingested_at TIMESTAMPTZ NOT NULL
+);
+INSERT INTO inbound.dwd_replenishment_commitment VALUES
+    ('CM-20261202-001', '短少', 4, '件', '2026-12-02 13:20:00+08', '2026-12-03 09:00:00+08', 'RC-L-20261202-005', NULL, 'SRM', 'CM/20261202/001', '2026-12-02 13:22:00+08'),
+    ('CM-20261202-002', '破损退货', 1, '套', '2026-12-02 15:00:00+08', '2026-12-03 10:30:00+08', 'RC-L-20261202-006', NULL, 'SRM', 'CM/20261202/002', '2026-12-02 15:02:00+08');
+
+CREATE TABLE inbound.dwd_quality_disposition (
+    disposition_id VARCHAR PRIMARY KEY,
+    decision VARCHAR NOT NULL,
+    quantity DECIMAL(18,3) NOT NULL,
+    unit VARCHAR NOT NULL,
+    decided_at TIMESTAMPTZ NOT NULL,
+    note VARCHAR,
+    receipt_line_id VARCHAR NOT NULL,
+    source_system VARCHAR NOT NULL,
+    source_record_id VARCHAR NOT NULL,
+    ingested_at TIMESTAMPTZ NOT NULL
+);
+INSERT INTO inbound.dwd_quality_disposition VALUES
+    ('QD-20261202-001', '让步接收', 1, '套', '2026-12-02 14:10:00+08', '轻微划痕，不影响装配', 'RC-L-20261202-006', 'QMS', 'QD/20261202/001', '2026-12-02 14:12:00+08'),
+    ('QD-20261202-002', '退货', 1, '套', '2026-12-02 14:10:00+08', '骨架变形', 'RC-L-20261202-006', 'QMS', 'QD/20261202/002', '2026-12-02 14:12:00+08');

@@ -74,5 +74,13 @@
   "TransportException": {
     "x": 152.0,
     "y": 210.0
+  },
+  "QualityDisposition": {
+    "x": -592.0,
+    "y": -248.0
+  },
+  "ReplenishmentCommitment": {
+    "x": -96.0,
+    "y": 40.0
   }
 }

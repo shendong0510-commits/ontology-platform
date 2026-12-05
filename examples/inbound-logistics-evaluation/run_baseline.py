@@ -100,10 +100,12 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("output", type=Path)
     parser.add_argument("--agent", type=Path, required=True)
-    parser.add_argument("--split", choices=["dev", "test", "both"], default="both")
+    parser.add_argument("--split", choices=["dev", "test", "both", "follow-up"], default="both")
     parser.add_argument("--edition", choices=["v1", "v2"], default="v1")
     parser.add_argument("--verify-only", action="store_true")
     options = parser.parse_args()
+    if options.split == "follow-up" and options.edition != "v2":
+        parser.error("the follow-up bank requires --edition v2")
     run(
         options.output,
         options.agent,
