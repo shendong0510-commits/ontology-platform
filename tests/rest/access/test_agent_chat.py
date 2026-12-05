@@ -116,7 +116,7 @@ async def test_chat_pins_time_reuses_memory_and_rechecks_identity(chat_profile):
             operations=set(scope["operations"]),
             scope_rid=scope["rid"],
         )
-        assert (await send(follow, token=grant.secret)).status_code == 409
+        assert (await send(follow, token=grant.secret)).status_code == 404
         assert (await send(first_body, token=grant.secret)).status_code == 200
         assert calls[-1][0] == grant.id
         with service.store.read() as db:
@@ -528,7 +528,7 @@ async def test_stream_preflight_returns_the_same_http_errors_as_chat(chat_profil
         monkeypatch.setenv("ONTOLOGY_AGENT_SCOPE", "no-published-scope")
         await rejected(403, "AGENT_SCOPE_REQUIRED")
         monkeypatch.delenv("ONTOLOGY_AGENT_SCOPE")
-        await rejected(409, "AGENT_CONVERSATION_GONE", conversationId="conv-expired")
+        await rejected(404, "AGENT_CONVERSATION_GONE", conversationId="conv-expired")
         await rejected(409, "AGENT_MODEL_UNAVAILABLE", modelRef="m-disabled")
         monkeypatch.setenv("ONTOLOGY_AGENT_MODEL", "deepseek/deepseek-flash")
         monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)

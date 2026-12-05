@@ -1,6 +1,8 @@
 """进程内的短期对话。业务证据只能在原用户、档案、版本和消费范围内重用。"""
 
+import asyncio
 import hashlib
+import json
 import re
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
@@ -13,10 +15,12 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from server.kernel import AuthContext, DomainError, OntologyService
+from server.kernel.storage.clock import timestamp
 from server.kernel.storage.normalization import canonical_json
 
 from .access import ChatAccess, chat_access, consumer_access
 from .contracts import ChatReply
+from .history import History, missing, text_pair
 from .model_settings import select_model
 from .receipts import archive_receipt, check_citations
 from .tracing import worker_span
@@ -47,10 +51,31 @@ class Conversation:
     access: ChatAccess
     as_of: str
     zone: str
-    model_ref: str
+    model_ref: str | None
     memory: dict[str, Any] | None = None
     busy: bool = False
     touched: float = field(default_factory=monotonic)
+    revision: int = 0
+    recent_text: list[dict[str, str]] = field(default_factory=list)
+
+    def state(self) -> dict[str, Any]:
+        return {
+            "access": access_signature(self.access),
+            "asOf": self.as_of,
+            "zone": self.zone,
+            "modelRef": self.model_ref,
+            "memory": self.memory,
+        }
+
+
+def access_signature(access: ChatAccess) -> list[Any]:
+    return [
+        access.version,
+        access.scope,
+        access.consumer,
+        sorted(access.operations),
+        sorted(access.functions),
+    ]
 
 
 @dataclass
@@ -58,6 +83,7 @@ class Replay:
     digest: str
     conversation: str
     reply: dict[str, Any] | None = None
+    signature: list[Any] | None = None
 
 
 class Conversations:
@@ -93,14 +119,28 @@ class Conversations:
         context = {"profileId": profile, "ontologyVersion": access.version}
         owner_key = (profile, access.owner, key)
         digest = hashlib.sha256(canonical_json(data).encode()).hexdigest()
+        key_hash = hashlib.sha256(key.encode()).hexdigest()
         if not data["question"].strip() or not 1 <= len(key) <= 200:
             raise DomainError("SCHEMA_INVALID", "问题或幂等键无效")
         explicit_time = canonical_time(data["asOf"]) if "asOf" in data else None
+        history = History(service.store)
         replay = self.requests.get(owner_key)
+        # On disk a successful request and its memory share a commit, even after restart.
+        if history.days and (replay is None or replay.reply is not None):
+            saved = history.cached(access.owner, key_hash)
+            replay = None
+            if saved:
+                doc = json.loads(saved["document"])
+                replay = Replay(
+                    saved["digest"],
+                    doc["reply"]["conversationId"],
+                    doc["reply"],
+                    json.loads(saved["access_json"]),
+                )
         if replay:
             if replay.digest != digest:
                 raise DomainError("IDEMPOTENCY_CONFLICT", "此幂等键已用于其他问句", 409)
-            if self.sessions[replay.conversation].access != access:
+            if replay.signature != access_signature(access):
                 raise DomainError("AGENT_CONTEXT_CHANGED", "本体版本或范围已变化，请新建对话", 409)
             if replay.reply is None:
                 raise DomainError("AGENT_BUSY", "本次问答仍在进行", 409)
@@ -110,43 +150,82 @@ class Conversations:
         supplied = data.get("conversationId")
         identity = supplied or "conv-" + uuid4().hex
         session = self.sessions.get(identity) if supplied is not None else None
+        reset_text = None
+        previous_state = None
         if supplied is not None:
-            if not session or session.profile != profile or session.access.owner != access.owner:
-                raise DomainError("AGENT_CONVERSATION_GONE", "请新建对话后继续", 409)
-            if session.access != access:
-                raise DomainError("AGENT_CONTEXT_CHANGED", "本体版本或范围已变化，请新建对话", 409)
-            if session.busy:
+            if session and (session.profile != profile or session.access.owner != access.owner):
+                raise missing()
+            if session and session.busy:
                 raise DomainError("AGENT_BUSY", "请等待本会话的上一问完成", 409)
-        model_ref = data.get("modelRef") or (session.model_ref if session else None)
-        selection = select_model(service, model_ref)
-        options = selection.reasoning
-        effort = data.get("reasoningEffort")
-        if effort is not None and (not options or effort not in options.levels):
-            raise DomainError("AGENT_REASONING_UNSUPPORTED", "所选模型不支持这个推理等级", 422)
-        if effort is None and options:
-            effort = options.defaultLevel
-        if session is None:
-            if len(self.sessions) >= MAX_SESSIONS:
-                oldest = min(
-                    (k for k, v in self.sessions.items() if not v.busy),
-                    key=lambda k: self.sessions[k].touched,
+            stored = history.snapshot(access.owner, identity)
+            if stored:
+                previous_state = json.loads(stored["state_json"])
+                same = previous_state["access"] == access_signature(access)
+                if not same:
+                    reset_text = history.text(access.owner, identity)
+                session = Conversation(
+                    profile,
+                    access,
+                    previous_state["asOf"],
+                    previous_state["zone"],
+                    previous_state["modelRef"],
+                    previous_state["memory"] if same else None,
+                    revision=stored["turn_count"],
                 )
-                del self.sessions[oldest]
-                self._prune()
+            elif not session or (history.days and session.revision):
+                raise missing()
+            elif session.access != access:
+                reset_text = json.dumps(session.recent_text, ensure_ascii=False)
+                session = Conversation(
+                    profile,
+                    access,
+                    session.as_of,
+                    session.zone,
+                    session.model_ref,
+                    recent_text=session.recent_text,
+                )
+        if session is None:
             now = service.clock().astimezone(UTC).isoformat(timespec="milliseconds")
             session = Conversation(
                 profile,
                 access,
                 explicit_time or canonical_time(now),
                 data.get("timeZone", "Asia/Shanghai"),
-                selection.ref,
+                None,
             )
-            self.sessions[identity] = session
+        if identity not in self.sessions and len(self.sessions) >= MAX_SESSIONS:
+            oldest = min(
+                (k for k, v in self.sessions.items() if not v.busy),
+                key=lambda k: self.sessions[k].touched,
+            )
+            del self.sessions[oldest]
+            self._prune()
+        self.sessions[identity] = session
         session.busy = True
-        item = self.requests[owner_key] = Replay(digest, identity)
+        item = self.requests[owner_key] = Replay(
+            digest, identity, signature=access_signature(access)
+        )
+        started = monotonic()
+        as_of = explicit_time or session.as_of
+        zone = data.get("timeZone", session.zone)
+        turn: dict[str, Any] = {
+            "question": data["question"],
+            "asOf": as_of,
+            "timeZone": zone,
+            "startedAt": timestamp(service.clock),
+            "receiptId": ctx.request_id,
+            "requestId": ctx.request_id,
+            "reply": None,
+            "error": None,
+        }
         try:
-            as_of = explicit_time or session.as_of
-            zone = data.get("timeZone", session.zone)
+            selection = select_model(service, data.get("modelRef") or session.model_ref)
+            options = selection.reasoning
+            effort = data.get("reasoningEffort")
+            if effort is not None and (not options or effort not in options.levels):
+                raise DomainError("AGENT_REASONING_UNSUPPORTED", "所选模型不支持这个推理等级", 422)
+            if effort is None and options:
+                effort = options.defaultLevel
             request = WorkerRequest(
                 question=data["question"],
                 asOf=as_of,
@@ -154,12 +233,16 @@ class Conversations:
                 memory=session.memory if as_of == session.as_of else None,
                 **({"reasoningEffort": effort} if effort is not None else {}),
             )
+            if reset_text:
+                request.conversationText = reset_text
             if on_progress is not None:
                 request.protocol = 2
             payload = request.model_dump(exclude_unset=True)
             # 子进程会通过 MCP 回到同一档案。等待它时持有写事务会阻塞它自己的查询。
             with consumer_access(service, ctx, access) as (token, fingerprint):
-                with worker_span(profile, access.owner, token, access.version, fingerprint):
+                with worker_span(
+                    profile, "actor:" + access.owner, token, access.version, fingerprint
+                ):
                     result = await run_worker(
                         origin,
                         profile,
@@ -199,6 +282,7 @@ class Conversations:
                         **raw,
                         "conversationId": identity,
                         "receiptId": ctx.request_id,
+                        **({"contextReset": True} if reset_text else {}),
                         "effectiveModel": {
                             **selection.effective(reported),
                             "reasoningEffort": effort,
@@ -220,12 +304,50 @@ class Conversations:
                 document,
                 result.get("reads", []),
             )
-            # A failed switch must leave follow-ups on the last working model.
-            session.model_ref = selection.ref
-            session.memory = result.get("memory")
+        except (Exception, asyncio.CancelledError) as exc:
+            if isinstance(exc, DomainError):
+                error = exc
+            elif isinstance(exc, asyncio.CancelledError):
+                error = DomainError("AGENT_CANCELLED", "本次问答已停止", 409)
+            else:
+                error = DomainError("INTERNAL_ERROR", "服务内部错误", 500)
+            turn.update(
+                status="stopped" if error.code == "AGENT_CANCELLED" else "failed",
+                error={"code": error.code, "message": error.message, "status": error.status},
+                durationMs=round((monotonic() - started) * 1000),
+            )
+            history.save(
+                access.owner,
+                identity,
+                session.revision,
+                turn,
+                previous_state or session.state(),
+                None,
+                digest,
+            )
+            if history.days:
+                session.revision += 1
+            raise
+        else:
+            state = {
+                **session.state(),
+                "modelRef": selection.ref,
+                "asOf": as_of,
+                "zone": zone,
+                "memory": result.get("memory"),
+            }
+            turn.update(
+                status="answered", reply=document, durationMs=round((monotonic() - started) * 1000)
+            )
+            history.save(access.owner, identity, session.revision, turn, state, key_hash, digest)
+            if history.days:
+                session.revision += 1
+            else:
+                session.recent_text = (session.recent_text + [text_pair(turn)])[-8:]
+            session.model_ref, session.memory = selection.ref, state["memory"]
             session.as_of, session.zone = as_of, zone
             item.reply = document
-            return item.reply, context
+            return document, context
         finally:
             session.busy = False
             session.touched = monotonic()

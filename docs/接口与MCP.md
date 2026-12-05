@@ -93,9 +93,19 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 ### 业务问答
 
+下表省略路径前缀 `/api/v1/profiles/{profileId}/agent`。每人只可读取、删除自己在本档案内的对话。
+
+| 请求 | 返回的 `data` |
+| --- | --- |
+| `GET /conversations?pageSize=50&cursor=…` | `items` 按最近更新排序，另有 `total`、`pageSize`、`nextCursor`。列表项含 `conversationId`、`title`、`createdAt`、`updatedAt`、`turnCount`。首次请求省略 cursor。 |
+| `GET /conversations/{conversationId}` | 列表项及按时间正序的 `turns`。每轮含 `question`、`asOf`、`timeZone`、`startedAt`、`durationMs`、`status`、`receiptId`、`requestId`、`reply`、`error`。 |
+| `DELETE /conversations/{conversationId}` | `{conversationId, deleted: true}`。正在处理该会话时返回 `409 AGENT_BUSY`。 |
+
+三者均使用标准响应外壳。已答轮的 `status` 为 `answered`，`reply` 和流式接口的最终 reply 事件完全相同。失败或停止时分别为 `failed`、`stopped`，`reply` 为 null，`error` 含 `code`、`message`、`status`。用原 `conversationId` 继续提问。范围或本体版本变化后，答复带 `contextReset: true`，页面可提示“已按当前范围重新查询”。过期、已删除或属于他人的 ID 统一返回 `404 AGENT_CONVERSATION_GONE`。
+
 回放一条回答时，用答复的 `receiptId` 调用
 `GET /api/v1/profiles/{profileId}/agent/receipts/{receiptId}/trace`。
-原提问凭据可读。成功响应的顶层是 `traceId`、`receiptId` 和按开始时间排列的 `spans`。
+同一提问人可跨标签页回放。需求 19 之前产生的追踪沿用原提问凭据。成功响应的顶层是 `traceId`、`receiptId` 和按开始时间排列的 `spans`。
 未启用本地追踪返回 `404 TRACE_UNAVAILABLE`。凭证不存在、属于其他身份或档案时返回
 `404 TRACE_NOT_FOUND`。字段与配置见[追踪一轮问答](架构.md#追踪一轮问答)。
 

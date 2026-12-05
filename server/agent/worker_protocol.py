@@ -16,6 +16,7 @@ class WorkerRequest(StrictModel):
     asOf: str
     timeZone: str
     memory: dict[str, Any] | None
+    conversationText: str | None = None
     reasoningEffort: ReasoningEffort | None = None
 
 

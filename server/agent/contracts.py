@@ -94,3 +94,42 @@ class ChatReply(ChatContent):
     conversationId: str
     receiptId: str
     effectiveModel: EffectiveModel
+    contextReset: bool | None = None
+
+
+class ConversationItem(StrictModel):
+    conversationId: str
+    title: str
+    createdAt: str
+    updatedAt: str
+    turnCount: int
+
+
+class TurnError(StrictModel):
+    code: str
+    message: str
+    status: int
+
+
+class HistoryTurn(StrictModel):
+    question: str
+    asOf: str
+    timeZone: str
+    startedAt: str
+    durationMs: int
+    status: Literal["answered", "failed", "stopped"]
+    receiptId: str
+    requestId: str
+    reply: ChatReply | None
+    error: TurnError | None
+
+
+class ConversationDetail(ConversationItem):
+    turns: list[HistoryTurn]
+
+
+class ConversationPage(StrictModel):
+    items: list[ConversationItem]
+    total: int
+    pageSize: int
+    nextCursor: str | None

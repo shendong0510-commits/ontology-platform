@@ -15,6 +15,10 @@ _REF = r"c[1-9][0-9]*(?:/[0-9]+)?"
 _CITATIONS = re.compile(rf"\[({_REF}(?:、{_REF})*)\]")
 
 
+def without_citations(message: str) -> str:
+    return _CITATIONS.sub("", message)
+
+
 def check_citations(reply: ChatReply) -> None:
     if reply.outcome == "conversation" and (
         reply.evidence

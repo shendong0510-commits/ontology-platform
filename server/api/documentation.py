@@ -565,6 +565,7 @@ QUERY_FIELDS: dict[str, tuple[str, ...]] = {
     "bindings": ("pageSize", "cursor"),
     "scopes": ("pageSize", "cursor"),
     "scope_tokens": ("pageSize", "cursor"),
+    "agent_conversations": ("pageSize", "cursor"),
     "rules": ("pageSize", "cursor"),
     "object": ("select", "knownAt"),
     "object_traverse": ("select", "pageSize", "cursor", "knownAt"),
@@ -576,11 +577,19 @@ QUERY_FIELDS: dict[str, tuple[str, ...]] = {
 
 
 def enrich_openapi(result: dict[str, Any]) -> None:
-    from server.agent.contracts import ChatReply, ExampleQuestion
+    from server.agent.contracts import (
+        ChatReply,
+        ConversationDetail,
+        ConversationPage,
+        ExampleQuestion,
+    )
     from server.agent.trace_store import TraceReplay
 
     data_contracts = response_data()
     data_contracts["agent_chat"] = ChatReply.model_json_schema()
+    data_contracts["agent_conversations"] = ConversationPage.model_json_schema()
+    data_contracts["agent_conversation"] = ConversationDetail.model_json_schema()
+    data_contracts["agent_conversation_delete"] = object_schema(conversationId=STRING, deleted=BOOL)
     data_contracts["agent_examples"] = {
         "type": "array",
         "items": ExampleQuestion.model_json_schema(),
@@ -900,6 +909,15 @@ def enrich_openapi(result: dict[str, Any]) -> None:
                     ),
                     "content": {"text/event-stream": {"schema": {"type": "string"}}},
                 }
+            if identifier in {
+                "agent_chat",
+                "agent_chat_stream",
+                "agent_conversation",
+                "agent_conversation_delete",
+            }:
+                operation["x-error-codes"]["404"].append("AGENT_CONVERSATION_GONE")
+            if identifier == "agent_conversation_delete":
+                operation["x-error-codes"]["409"].append("AGENT_BUSY")
             if identifier in {"agent_chat", "agent_chat_stream"}:
                 operation["x-required-operations"] = ["metadata:read", "instances:read"]
                 codes = operation["x-error-codes"]
@@ -907,7 +925,7 @@ def enrich_openapi(result: dict[str, Any]) -> None:
                 codes["409"].extend(
                     [
                         "AGENT_BUSY",
-                        "AGENT_CONVERSATION_GONE",
+                        "AGENT_CONVERSATION_CHANGED",
                         "AGENT_MODEL_UNAVAILABLE",
                         "AGENT_CONTEXT_CHANGED",
                         "AGENT_CANCELLED",

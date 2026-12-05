@@ -12,6 +12,7 @@ from starlette.responses import JSONResponse, StreamingResponse
 
 from server.agent.contracts import ChatRequest
 from server.agent.examples import example_questions
+from server.agent.history import History
 from server.agent.model_probe import probe_models
 from server.agent.model_settings import (
     SettingsInput,
@@ -26,9 +27,11 @@ from server.agent.trace_store import TraceReplay, replay
 from server.agent.tracing import chat_trace
 from server.agent.worker_stream import ProgressHandler
 from server.kernel import AuthContext, DomainError, OntologyService
+from server.kernel.storage.profile_store import head_version
+from server.kernel.storage.read_limits import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 
 from .routing import register
-from .support import body, call, credential, queries
+from .support import body, call, credential, integer, queries
 
 ChatTurn = tuple[dict[str, Any], dict[str, Any]]
 EventQueue = asyncio.Queue[tuple[str, dict[str, Any]]]
@@ -36,6 +39,85 @@ EventQueue = asyncio.Queue[tuple[str, dict[str, Any]]]
 
 def install(router: APIRouter) -> None:
     conversations = Conversations()
+
+    def history_response(
+        request: Request, profile: str, action: Callable[[History, str], dict[str, Any]]
+    ) -> JSONResponse:
+        ctx = AuthContext(credential(request), request.state.request_id)
+        store = request.app.state.profile_manager.open(profile)
+        owner = OntologyService(store, initialize_schema=False).whoami(ctx)["actor_id"]
+        data = action(History(store), owner)
+        with store.read() as db:
+            version = head_version(db)
+        return JSONResponse(
+            {
+                "data": data,
+                "requestId": ctx.request_id,
+                "warnings": [],
+                "readContext": {"profileId": profile, "ontologyVersion": version},
+            }
+        )
+
+    @register(
+        router,
+        "GET",
+        "/agent/conversations",
+        "agent_conversations",
+        "authenticated",
+        read_only=True,
+    )
+    def conversation_list(request: Request, profileId: str) -> JSONResponse:
+        """按最近更新顺序分页读取提问人自己的会话。"""
+        args = queries(request, {"pageSize", "cursor"})
+        size = integer(
+            args.get("pageSize"), default=DEFAULT_PAGE_SIZE, minimum=1, maximum=MAX_PAGE_SIZE
+        )
+        return history_response(
+            request, profileId, lambda h, o: h.page(o, size, args.get("cursor"))
+        )
+
+    @register(
+        router,
+        "GET",
+        "/agent/conversations/{conversationId}",
+        "agent_conversation",
+        "authenticated",
+        read_only=True,
+    )
+    def conversation_detail(request: Request, profileId: str, conversationId: str) -> JSONResponse:
+        """按问答顺序打开本人的对话。"""
+        queries(request, set())
+        return history_response(request, profileId, lambda h, o: h.detail(o, conversationId))
+
+    @register(
+        router,
+        "DELETE",
+        "/agent/conversations/{conversationId}",
+        "agent_conversation_delete",
+        "authenticated",
+    )
+    async def conversation_delete(
+        request: Request, profileId: str, conversationId: str
+    ) -> JSONResponse:
+        """删除本人的会话、答复和可恢复的记忆。"""
+
+        def remove(history: History, owner: str) -> dict[str, Any]:
+            session = conversations.sessions.get(conversationId)
+            if (
+                session
+                and session.profile == profileId
+                and session.access.owner == owner
+                and session.busy
+            ):
+                raise DomainError("AGENT_BUSY", "请等本轮结束后再删除", 409)
+            history.delete(owner, conversationId)
+            conversations.sessions.pop(conversationId, None)
+            conversations.requests = {
+                k: v for k, v in conversations.requests.items() if v.conversation != conversationId
+            }
+            return {"conversationId": conversationId, "deleted": True}
+
+        return history_response(request, profileId, remove)
 
     @register(
         router,
@@ -54,7 +136,8 @@ def install(router: APIRouter) -> None:
             service = OntologyService(
                 request.app.state.profile_manager.open(profileId), initialize_schema=False
             )
-            return replay(profileId, service.whoami(ctx)["token_id"], receiptId)
+            principal = service.whoami(ctx)
+            return replay(profileId, principal["token_id"], receiptId, actor=principal["actor_id"])
 
         return JSONResponse((await run_in_threadpool(load)).model_dump())
 

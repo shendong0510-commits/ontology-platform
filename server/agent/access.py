@@ -34,7 +34,7 @@ def chat_access(service: OntologyService, ctx: AuthContext) -> ChatAccess:
         if not scope.get("objectTypes"):
             raise DomainError("OPERATION_FORBIDDEN", "当前消费范围内没有可查询的对象", 403)
         return ChatAccess(
-            principal.token_id,
+            principal.actor_id,
             version,
             ops,
             principal.scope_fingerprint,
@@ -59,7 +59,7 @@ def chat_access(service: OntologyService, ctx: AuthContext) -> ChatAccess:
         )
     scope = scopes[0]
     return ChatAccess(
-        principal.token_id,
+        principal.actor_id,
         version,
         ops & set(scope["operations"]),
         scope["rid"],

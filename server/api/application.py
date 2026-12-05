@@ -4,6 +4,7 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from typing import Any
 
+import anyio
 from fastapi import APIRouter, FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.openapi.utils import get_openapi
@@ -95,14 +96,25 @@ def install_api(app: FastAPI, manager: ProfileManager) -> None:
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
+        from server.agent.history import prune_profiles
         from server.kernel.binding.index_sync import IndexScheduler
+
+        async def prune_history() -> None:
+            while True:
+                await run_in_threadpool(prune_profiles, manager)
+                await anyio.sleep(3600)
 
         async with original(application):
             scheduler = IndexScheduler(manager)
             app.state.index_scheduler = scheduler
             scheduler.thread.start()
             try:
-                yield
+                async with anyio.create_task_group() as tasks:
+                    tasks.start_soon(prune_history)
+                    try:
+                        yield
+                    finally:
+                        tasks.cancel_scope.cancel()
             finally:
                 await run_in_threadpool(scheduler.stop)
 

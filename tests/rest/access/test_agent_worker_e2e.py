@@ -156,6 +156,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         )
         assert len(receipt["reads"]) == len(values) - 1 > 0
         assert values[:-1] == final["steps"] and receipt["reply"] == final
+        assert "TRACE_PRIVATE_QUESTION" not in host.log_file.read_text("utf-8")
         assert [item["object"] for item in final["evidence"]] == [reply["evidence"][0]["object"]]
         assert final["outcome"] == "verified" and "55" in final["message"]
         receipt_id = final["receiptId"]
@@ -163,6 +164,16 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         traced = host.req("GET", address, token=operator.secret)
         assert traced.status_code == 200
         document = traced.json()
+        history_base = f"/api/v1/profiles/{profile}/agent/conversations"
+        history = success(
+            host.req("GET", history_base + "/" + final["conversationId"], token=operator.secret)
+        )
+        assert history["turns"][0]["reply"] == final
+        assert history["turns"][0]["receiptId"] == receipt_id
+        assert any(
+            item["conversationId"] == final["conversationId"]
+            for item in success(host.req("GET", history_base, token=operator.secret))["items"]
+        )
         assert set(document) == {"receiptId", "traceId", "spans"}
         assert document["receiptId"] == receipt_id
         spans = document["spans"]
@@ -205,11 +216,17 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
             operator.secret,
         ):
             assert marker not in stored and marker not in traced.text
-        other = service.open_local_session("another-trace-reader")["operator"]
-        try:
-            error(host.req("GET", address, token=other.secret), 404, "TRACE_NOT_FOUND")
-        finally:
-            service.close_local_session(AuthContext(other.secret))
+        reopened = service.open_local_session("reopened-tab")["operator"]
+        assert host.req("GET", address, token=reopened.secret).json() == document
+        other = service.issue_token(
+            AuthContext(operator.secret), role="operator", operations={"instances:read"}
+        )
+        error(host.req("GET", address, token=other.secret), 404, "TRACE_NOT_FOUND")
+        error(
+            host.req("GET", history_base + "/" + final["conversationId"], token=other.secret),
+            404,
+            "AGENT_CONVERSATION_GONE",
+        )
         # The second receipt happened at 11:26, but the warehouse learned of it at 11:28.
         for minute, expected in (("27", ["RC-L-001"]), ("28", ["RC-L-001", "RC-L-002"])):
             next_reply = success(

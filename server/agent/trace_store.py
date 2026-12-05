@@ -97,7 +97,7 @@ def publish(
     output.replace(directory / f"{receipt}.jsonl")
 
 
-def replay(profile: str, owner: str, receipt: str) -> TraceReplay:
+def replay(profile: str, owner: str, receipt: str, *, actor: str | None = None) -> TraceReplay:
     directory = trace_directory()
     if not directory:
         raise DomainError("TRACE_UNAVAILABLE", "本地追踪未启用", 404)
@@ -110,9 +110,10 @@ def replay(profile: str, owner: str, receipt: str) -> TraceReplay:
     try:
         with (directory / f"{receipt}.jsonl").open(encoding="utf-8") as stream:
             header = json.loads(next(stream))
-            if header.get("receiptId") != receipt or header.get("owner") != ownership(
-                profile, owner
-            ):
+            owners = {ownership(profile, owner)}
+            if actor is not None:
+                owners.add(ownership(profile, "actor:" + actor))
+            if header.get("receiptId") != receipt or header.get("owner") not in owners:
                 raise missing
             spans = [TraceSpan.model_validate_json(line) for line in stream]
     except FileNotFoundError:
