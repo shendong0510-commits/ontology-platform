@@ -4,28 +4,28 @@
     "y": 288.0
   },
   "DispatchRecord": {
-    "x": 992.0,
-    "y": 432.0
+    "x": 1240.0,
+    "y": 144.0
   },
   "Driver": {
     "x": 1240.0,
-    "y": 288.0
+    "y": 0.0
   },
   "GoodsReceiptLine": {
     "x": 496.0,
-    "y": 0.0
+    "y": 432.0
   },
   "InboundRequestLine": {
     "x": 248.0,
-    "y": 864.0
+    "y": 144.0
   },
   "Material": {
-    "x": 496.0,
-    "y": 1008.0
+    "x": 0.0,
+    "y": 144.0
   },
   "PickupReadiness": {
-    "x": 496.0,
-    "y": 1440.0
+    "x": 248.0,
+    "y": 288.0
   },
   "Plant": {
     "x": 0.0,
@@ -33,54 +33,54 @@
   },
   "Site": {
     "x": 496.0,
-    "y": 720.0
+    "y": 0.0
   },
   "StopEta": {
     "x": 992.0,
-    "y": 1008.0
+    "y": 0.0
   },
   "StopEvent": {
-    "x": 992.0,
-    "y": 864.0
-  },
-  "Supplier": {
-    "x": 496.0,
-    "y": 1152.0
-  },
-  "TransportTrip": {
-    "x": 744.0,
-    "y": 432.0
-  },
-  "TripStop": {
-    "x": 744.0,
-    "y": 720.0
-  },
-  "Vehicle": {
-    "x": 1240.0,
-    "y": 432.0
-  },
-  "Warehouse": {
     "x": 248.0,
     "y": 0.0
   },
-  "Waybill": {
-    "x": 744.0,
-    "y": 288.0
+  "Supplier": {
+    "x": 0.0,
+    "y": 0.0
   },
-  "WaybillLine": {
-    "x": 496.0,
-    "y": 288.0
-  },
-  "TransportException": {
+  "TransportTrip": {
     "x": 992.0,
-    "y": 576.0
+    "y": 144.0
   },
-  "QualityDisposition": {
+  "TripStop": {
     "x": 744.0,
     "y": 0.0
   },
+  "Vehicle": {
+    "x": 1240.0,
+    "y": 288.0
+  },
+  "Warehouse": {
+    "x": 248.0,
+    "y": 432.0
+  },
+  "Waybill": {
+    "x": 992.0,
+    "y": 432.0
+  },
+  "WaybillLine": {
+    "x": 744.0,
+    "y": 288.0
+  },
+  "TransportException": {
+    "x": 1240.0,
+    "y": 432.0
+  },
+  "QualityDisposition": {
+    "x": 496.0,
+    "y": 144.0
+  },
   "ReplenishmentCommitment": {
     "x": 744.0,
-    "y": 144.0
+    "y": 432.0
   }
 }
