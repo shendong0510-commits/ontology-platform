@@ -118,8 +118,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         reads = {read["id"]: read for read in archived["reads"]}
         trace_path = f"/api/v1/profiles/{profile}/agent/receipts/"
         plain = host.req("GET", trace_path + reply["receiptId"] + "/trace", token=operator.secret)
-        assert plain.status_code == 200
-        assert any(s["name"] == "POST /agent/chat" for s in plain.json()["spans"])
+        assert any(s["name"] == "POST /agent/chat" for s in success(plain)["spans"])
         waybill = next(read for read in reads.values() if read["tool"] == "get_object")
         assert waybill["arguments"]["primaryKey"] == "WL-001" and waybill["total"] == 1
         assert len(reply["evidence"]) == 1
@@ -162,8 +161,8 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         receipt_id = final["receiptId"]
         address = trace_path + receipt_id + "/trace"
         traced = host.req("GET", address, token=operator.secret)
-        assert traced.status_code == 200
-        document = traced.json()
+        document = success(traced)
+        assert traced.json()["readContext"]["profileId"] == profile
         history_base = f"/api/v1/profiles/{profile}/agent/conversations"
         history = success(
             host.req("GET", history_base + "/" + final["conversationId"], token=operator.secret)
@@ -217,7 +216,7 @@ def test_worker_reads_isolated_receipt(tmp_path, monkeypatch, drop_fingerprint):
         ):
             assert marker not in stored and marker not in traced.text
         reopened = service.open_local_session("reopened-tab")["operator"]
-        assert host.req("GET", address, token=reopened.secret).json() == document
+        assert success(host.req("GET", address, token=reopened.secret)) == document
         other = service.issue_token(
             AuthContext(operator.secret), role="operator", operations={"instances:read"}
         )

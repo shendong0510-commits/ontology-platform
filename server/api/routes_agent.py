@@ -7,7 +7,6 @@ from typing import Annotated, Any
 
 from anyio import CancelScope
 from fastapi import APIRouter, Depends, Request
-from starlette.concurrency import run_in_threadpool
 from starlette.responses import JSONResponse, StreamingResponse
 
 from server.agent.contracts import ChatRequest
@@ -23,11 +22,11 @@ from server.agent.model_settings import (
     test_credentials,
 )
 from server.agent.sessions import Conversations
-from server.agent.trace_store import TraceReplay, replay
+from server.agent.trace_store import replay
 from server.agent.tracing import chat_trace
 from server.agent.worker_stream import ProgressHandler
 from server.kernel import AuthContext, DomainError, OntologyService
-from server.kernel.storage.profile_store import head_version
+from server.kernel.storage.profile_store import ProfileStore, head_version
 from server.kernel.storage.read_limits import DEFAULT_PAGE_SIZE, MAX_PAGE_SIZE
 
 from .routing import register
@@ -35,6 +34,19 @@ from .support import body, call, credential, integer, queries
 
 ChatTurn = tuple[dict[str, Any], dict[str, Any]]
 EventQueue = asyncio.Queue[tuple[str, dict[str, Any]]]
+
+
+def read_response(store: ProfileStore, ctx: AuthContext, data: dict[str, Any]) -> JSONResponse:
+    with store.read() as db:
+        version = head_version(db)
+    return JSONResponse(
+        {
+            "data": data,
+            "requestId": ctx.request_id,
+            "warnings": [],
+            "readContext": {"profileId": store.profile_id, "ontologyVersion": version},
+        }
+    )
 
 
 def install(router: APIRouter) -> None:
@@ -47,16 +59,7 @@ def install(router: APIRouter) -> None:
         store = request.app.state.profile_manager.open(profile)
         owner = OntologyService(store, initialize_schema=False).whoami(ctx)["actor_id"]
         data = action(History(store), owner)
-        with store.read() as db:
-            version = head_version(db)
-        return JSONResponse(
-            {
-                "data": data,
-                "requestId": ctx.request_id,
-                "warnings": [],
-                "readContext": {"profileId": profile, "ontologyVersion": version},
-            }
-        )
+        return read_response(store, ctx, data)
 
     @register(
         router,
@@ -127,19 +130,15 @@ def install(router: APIRouter) -> None:
         "authenticated",
         read_only=True,
     )
-    async def receipt_trace(request: Request, profileId: str, receiptId: str) -> JSONResponse:
+    def receipt_trace(request: Request, profileId: str, receiptId: str) -> JSONResponse:
         """按开始时间返回本轮提问人可见的追踪。"""
         queries(request, set())
         ctx = AuthContext(credential(request), request.state.request_id)
 
-        def load() -> TraceReplay:
-            service = OntologyService(
-                request.app.state.profile_manager.open(profileId), initialize_schema=False
-            )
-            principal = service.whoami(ctx)
-            return replay(profileId, principal["token_id"], receiptId, actor=principal["actor_id"])
-
-        return JSONResponse((await run_in_threadpool(load)).model_dump())
+        store = request.app.state.profile_manager.open(profileId)
+        principal = OntologyService(store, initialize_schema=False).whoami(ctx)
+        trace = replay(profileId, principal["token_id"], receiptId, actor=principal["actor_id"])
+        return read_response(store, ctx, trace.model_dump())
 
     @register(router, "GET", "/agent/models", "agent_models", "instances:read", read_only=True)
     async def models(request: Request, profileId: str) -> JSONResponse:

@@ -105,7 +105,7 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 回放一条回答时，用答复的 `receiptId` 调用
 `GET /api/v1/profiles/{profileId}/agent/receipts/{receiptId}/trace`。
-同一提问人可跨标签页回放。需求 19 之前产生的追踪沿用原提问凭据。成功响应的顶层是 `traceId`、`receiptId` 和按开始时间排列的 `spans`。
+同一提问人可跨标签页回放。需求 19 之前产生的追踪沿用原提问凭据。成功响应使用标准信封，从 `data` 取 `traceId`、`receiptId` 和按开始时间排列的 `spans`。顶层 `requestId` 标识本次回放请求。
 未启用本地追踪返回 `404 TRACE_UNAVAILABLE`。凭证不存在、属于其他身份或档案时返回
 `404 TRACE_NOT_FOUND`。字段与配置见[追踪一轮问答](架构.md#追踪一轮问答)。
 
