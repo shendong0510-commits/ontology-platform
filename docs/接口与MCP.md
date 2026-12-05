@@ -105,7 +105,7 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 回放一条回答时，用答复的 `receiptId` 调用
 `GET /api/v1/profiles/{profileId}/agent/receipts/{receiptId}/trace`。
-同一提问人可跨标签页回放。需求 19 之前产生的追踪沿用原提问凭据。成功响应使用标准信封，从 `data` 取 `traceId`、`receiptId` 和按开始时间排列的 `spans`。顶层 `requestId` 标识本次回放请求。
+按提问人保存的追踪可由本人跨标签页回放。按令牌保存的追踪需要原提问令牌。成功响应使用标准信封，从 `data` 取 `traceId`、`receiptId` 和按开始时间排列的 `spans`。顶层 `requestId` 标识本次回放请求。
 未启用本地追踪返回 `404 TRACE_UNAVAILABLE`。凭证不存在、属于其他身份或档案时返回
 `404 TRACE_NOT_FOUND`。字段与配置见[追踪一轮问答](架构.md#追踪一轮问答)。
 
@@ -138,7 +138,7 @@ uv run --frozen --python 3.12 python -B -m scripts.consume_client --config $conf
 
 消费 MCP 在有效范围含行动类型且令牌获准 `actions:preview` 时提供 `preview_action({actionType, parameters})`。它在只读快照内返回 `data.{actionType,displayName,parameters,expectedEdits,warnings,submitHref,unprefilledParameters}`。预期变更是 REST 预览的 `changes`，警告来自未满足的提交条件。标量和对象引用的主键用 `p.<参数名>` 预填，数组列入待补填。预览适用当前档案状态；人工打开表单时平台会重新计算。
 
-每次发送带平台登录令牌和 `Idempotency-Key`，请求填写 `question`。首问可提供带偏移的 `asOf` 和 IANA 时区 `timeZone`。追问带回 `conversationId`。省略 `asOf` 会沿用会话时点，主动切换时点会清掉上一轮定位的对象。使用操作者身份时，平台临时签发只读消费令牌。存在多个合格范围时通过 `ONTOLOGY_AGENT_SCOPE` 指定 API 名或 RID。会话空闲一小时或服务重启后需新建。
+每次发送带平台登录令牌和 `Idempotency-Key`，请求填写 `question`。首问可提供带偏移的 `asOf` 和 IANA 时区 `timeZone`。追问带回 `conversationId`。省略 `asOf` 会沿用会话时点，主动切换时点会清掉上一轮定位的对象。使用操作者身份时，平台临时签发只读消费令牌。存在多个合格范围时通过 `ONTOLOGY_AGENT_SCOPE` 指定 API 名或 RID。启用历史保存时，在保留期内可用原会话号继续提问。关闭历史保存后，进程内会话空闲一小时或服务重启即失效。
 
 普通问候和使用说明返回 `conversation`，不附业务凭证。业务问题返回 `verified`、`clarification` 或 `unverified`。正文引用对应**本轮** `evidence` 的 `ref`。来源记录提供 `system`、`recordId`，并可附上发生时间 `occurredAt` 和同步时间 `ingestedAt`。 [请求与响应](../server/agent/contracts.py) · [会话与权限测试](../tests/rest/access/test_agent_chat.py)
 
@@ -152,7 +152,7 @@ DeepSeek Flash 和 Pro 提供关闭、低、高和最高四档，默认高。兼
 
 如果兼容网关支持 `reasoning_effort`，但模型目录只返回 ID，管理员也可以通过 `PUT /agent/model-settings` 在对应的 `models[]` 条目里显式配置，例如 `"reasoning": {"levels": ["low", "medium", "high"], "defaultLevel": "medium"}`。可选值以该模型的服务方说明为准。
 
-每条凭证的 `tool` 和 `requestId` 可定位产生该行的 MCP 查询。把 `ONTOLOGY_AGENT_RUNS_DIR` 指向仓库外的绝对路径，每轮会生成 `web-<receiptId>.json`，保存问题、业务时点、本体版本、消费范围指纹、回答和本轮执行的 MCP 查询。可按调用号复核参数、返回条数及函数版本。旧归档只包含被引用的查询。重复发送同一幂等请求会得到同一个 `receiptId`。目录含业务数据，由部署方管理访问和保留期限。 [凭证归档](../server/agent/receipts.py)
+每条凭证的 `tool` 和 `requestId` 可定位产生该行的 MCP 查询。把 `ONTOLOGY_AGENT_RUNS_DIR` 指向仓库外的绝对路径，每轮会生成 `web-<receiptId>.json`，保存问题、业务时点、本体版本、消费范围指纹、回答和本轮执行的 MCP 查询。可按调用号复核参数、返回条数及函数版本。可复核的查询以该轮归档保存的调用为准。重复发送同一幂等请求会得到同一个 `receiptId`。目录含业务数据，由部署方管理访问和保留期限。 [凭证归档](../server/agent/receipts.py)
 
 ## 按名称、别名和编码找对象
 

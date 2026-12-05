@@ -4633,7 +4633,7 @@
     "kind": "functionSignature"
     "apiName": "FindRequestReceipts"
     "displayName": "按工厂物料和要货日查签收明细"
-    "description": "按要货窗口截止的当地日期查工厂物料，逐行返回当时已同步、已发生的收货单，含实收、破损、短少。空结果表示当时没有符合条件的可见收货明细。"
+    "description": "按要货窗口截止的当地日期查工厂物料，逐张列出当时已同步、已发生的收货单，含单号、收货时刻、实收、破损和短少。空结果表示当时没有符合条件的可见收货明细。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -4845,9 +4845,9 @@
           "op": "parameter"
           "name": "materialId"
     "exampleQuestions":
-    - "这个工厂当天要的物料各是几点收货的？"
+    - "每张收货单分别是几点签收的？列出单号和数量。"
     - "分两回签收，分别是哪张收货单、各收多少？"
-    - "仓库实点了多少，签收明细里短少和破损各多少？"
+    - "逐张列出收货明细，每张实收、短少、破损各几件？"
   - "rid": "ri.ontology.functionSignature.75baa399-d760-55c1-a245-1b985bc20361"
     "kind": "functionSignature"
     "apiName": "AssessTransitArrivals"
@@ -5791,11 +5791,11 @@
     "kind": "functionSignature"
     "apiName": "ReconcileWaybillReceipts"
     "exampleQuestions":
-    - "这票货收齐了没有？"
-    - "分次签收后实收多少、还有多少待核？"
-    - "装车数量和仓库实收差多少？"
+    - "这票货收齐没有？仓库收到了吗，一共收了多少？"
+    - "到现在收了多少，一共有几笔收货、实收多少件？"
+    - "这批货仓库一共收了多少套，和装车数量差多少？"
     "displayName": "核对分批收货与差异"
-    "description": "按一票运单分行核对实装、分批实收、明确短收或破损，保留待核差额和收货单号。破损已计入实收量。追查某批要货何时收齐时，按要货行核对需求量和单位，根据返回的收货明细逐笔按实际收货时间累计。首次达到需求量的时刻就是收齐时间，后续超收不改变它。"
+    "description": "汇总收齐情况、收货笔数和实收量。按一票运单分行核对实装与实收，保留待核差额和收货单号。破损已计入实收量。追查某批要货何时收齐时，按要货行核对需求量和单位，根据返回的收货明细逐笔按实际收货时间累计。首次达到需求量的时刻就是收齐时间，后续超收不改变它。"
     "owner": "example-team"
     "status": "experimental"
     "version": 1
@@ -7974,7 +7974,7 @@
   "kind": "scope"
   "apiName": "InboundOperationsRead"
   "displayName": "入厂物流运营查询"
-  "description": "用于物料计划、承运和收货运营的只读分析。UTC+8。要货按物料行、运输按运单行、现场按站次、签收按签收明细。实际签到、预计到达、进门和签收分别核对。定位批次时一次填齐已知的名称、地点和约定时间。日内时段（Asia/Shanghai）：上午/早上/一早/今早=00:00-12:00；下午=12:00-24:00；中午=11:00-13:00。候选范围：Material=InboundRequestLine.materialId@arrivalWindowEnd；Plant.plantName=plantCode；Supplier.supplierName=supplierId。时段含起不含止，按所问的业务时间字段筛选。时段字段：要的/要货=InboundRequestLine.arrivalWindowEnd；实收的/签收的/收到的=GoodsReceiptLine.receivedAt。形容所要批次时按要货窗口截止时间归段；问何时实际收货时按签收明细的收货时间。查到唯一批次直接回答并写明时段，只有多批仍无法区分时才询问。用“早上九点左右”等说法比较批次时，须在同一业务时间字段上设置起止条件。缺口或异常清单可能省略正常项，回到该时段的原始明细核对，不能拿另一班次的同名记录填补。先用本体函数复算，列出业务凭证和未齐的证据。\
+  "description": "用于物料计划、承运和收货运营的只读分析。UTC+8。要货按物料行、运输按运单行、现场按站次、签收按签收明细。实际签到、预计到达、进门和签收分别核对。定位批次时一次填齐已知的名称、地点和约定时间。日内时段（Asia/Shanghai）：上午/早上/一早/今早=00:00-12:00；下午=12:00-24:00；中午=11:00-13:00。候选范围：Material=InboundRequestLine.materialId@arrivalWindowEnd；Plant.plantName=plantCode；Supplier.supplierName=supplierId。时段含起不含止，按所问的业务时间字段筛选。时段字段：要的/要货=InboundRequestLine.arrivalWindowEnd；实收的/签收的/收到的=GoodsReceiptLine.receivedAt。形容所要批次时按要货窗口截止时间归段；问何时实际收货时按签收明细的收货时间。查到唯一批次直接回答并写明时段，只有多批仍无法区分时才询问。用“早上九点左右”等说法比较批次时，须在同一业务时间字段上设置起止条件。缺口或异常清单可能省略正常项，回到该时段的原始明细核对，不能拿另一班次的同名记录填补。收齐情况和实收总量优先用 ReconcileWaybillReceipts。按要货行找到对应运单，引用该要货行和对应运单明细的 receiptCount、receivedQuantity、unit，给出收货笔数和实收量。问逐张收货单、逐笔时刻或数量时用 FindRequestReceipts。列出业务凭证和未齐的证据。\
     \ 破损件计入实收。可上线数量等于实收减破损再加让步接收。质检未出结论的破损件列为待处理。用签收明细核对质检和补送，补送时间取供应商承诺到厂时间。未关联补送运单明细时说明“尚未发运”。查询时点尚无可见承诺或处置时，说明“截至该时点没有记录”。"
   "owner": "example-team"
   "status": "experimental"
