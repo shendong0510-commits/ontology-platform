@@ -89,6 +89,8 @@ export interface AgentAction {
 
 export interface AgentReply {
   conversationId: string;
+  /** 这轮回答的回执号，用来打开回放。老后端没有。 */
+  receiptId?: string;
   outcome: AgentOutcome;
   message: string;
   /** 这次回答实际依据的业务时点。 */
@@ -193,6 +195,7 @@ export function readReply(value: unknown): AgentReply {
       : undefined;
   return {
     conversationId: data.conversationId,
+    receiptId: optionalText(data.receiptId),
     outcome: data.outcome as AgentOutcome,
     message: data.message,
     asOf: data.asOf,

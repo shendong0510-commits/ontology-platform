@@ -5,14 +5,15 @@ import type { AgentEvidence } from '@/lib/api/agentChatApi';
 import { agentText } from '@/lib/text/agentText';
 import { evidenceFor, showAt, zoneName } from './answerText';
 import type { Turn } from './conversation';
+import { callOf } from './replayModel';
 
 const text = agentText.panel;
 
 /** 右侧凭证：只看所点那一轮的记录，写清来源系统、原始记录号和接口给出的时间。 */
 export const EvidencePanel = forwardRef<
   HTMLElement,
-  { turn: Turn; number: number; refs?: string[]; onClose: () => void }
->(function EvidencePanel({ turn, number, refs, onClose }, ref) {
+  { turn: Turn; number: number; refs?: string[]; onReplay?: (call: string) => void; onClose: () => void }
+>(function EvidencePanel({ turn, number, refs, onReplay, onClose }, ref) {
   const reply = turn.reply;
   if (!reply) return null;
   const items = refs ? evidenceFor(reply.evidence, refs) : reply.evidence;
@@ -42,7 +43,7 @@ export const EvidencePanel = forwardRef<
       <p className="evidence-question">{turn.question}</p>
       <div className="evidence-list">
         {items.length ? (
-          items.map(item => <EvidenceCard key={item.ref} item={item} zone={zone} />)
+          items.map(item => <EvidenceCard key={item.ref} item={item} zone={zone} onReplay={onReplay} />)
         ) : (
           <p className="evidence-empty">{text.empty}</p>
         )}
@@ -51,7 +52,15 @@ export const EvidencePanel = forwardRef<
   );
 });
 
-function EvidenceCard({ item, zone }: { item: AgentEvidence; zone?: string }) {
+function EvidenceCard({
+  item,
+  zone,
+  onReplay,
+}: {
+  item: AgentEvidence;
+  zone?: string;
+  onReplay?: (call: string) => void;
+}) {
   const timed = item.sources.some(source => source.occurredAt || source.ingestedAt);
   return (
     <section className="evidence-card" aria-label={item.record}>
@@ -104,10 +113,19 @@ function EvidenceCard({ item, zone }: { item: AgentEvidence; zone?: string }) {
           </dl>
         </details>
       ) : null}
-      {item.object?.href && (
-        <a className="evidence-object" href={item.object.href}>
-          {text.open}
-        </a>
+      {(item.object?.href || onReplay) && (
+        <p className="evidence-links">
+          {item.object?.href && (
+            <a className="evidence-object" href={item.object.href}>
+              {text.open}
+            </a>
+          )}
+          {onReplay && (
+            <Button small variant="minimal" icon="gantt-chart" onClick={() => onReplay(callOf(item.ref))}>
+              {text.inReplay}
+            </Button>
+          )}
+        </p>
       )}
     </section>
   );

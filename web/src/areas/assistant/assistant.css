@@ -5,6 +5,7 @@
 :root {
   --assistant-column-width: 760px;
   --assistant-evidence-width: 380px;
+  --assistant-replay-width: 460px;
   --assistant-radius: calc(var(--radius) * 2);
   --assistant-model-width: 200px;
 }
@@ -23,6 +24,9 @@
 }
 .assistant.has-evidence {
   grid-template-columns: minmax(0, 1fr) var(--assistant-evidence-width);
+}
+.assistant.has-replay {
+  grid-template-columns: minmax(0, 1fr) var(--assistant-replay-width);
 }
 .assistant > .page-heading {
   grid-column: 1 / -1;
@@ -644,6 +648,194 @@
   margin: var(--space-2) 0 0;
 }
 .evidence-object {
-  align-self: flex-start;
+  font-size: var(--font-xs);
+}
+.evidence-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-xs);
+}
+
+/* 回放：一行一次调用，标签和用时在上，下面是按本轮总用时缩放的时间条。 */
+.replay-message {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin: 0 var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--font-table);
+}
+.replay-message[role='status'] {
+  flex-direction: row;
+  align-items: center;
+}
+.replay-message p {
+  margin: 0;
+}
+.replay-body {
+  min-height: 0;
+  padding: 0 var(--space-4) var(--space-4);
+  overflow-y: auto;
+}
+.replay-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2) var(--space-4);
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.replay-summary dt,
+.replay-counts {
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+}
+.replay-summary dd {
+  margin: 0;
+  font-size: var(--font-table);
+  font-variant-numeric: tabular-nums;
+}
+.replay-counts {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.replay-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.replay-row-head {
+  display: grid;
+  grid-template-areas:
+    'label time'
+    'track track';
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+  width: 100%;
+  padding: 6px var(--space-2);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--font-table);
+  text-align: left;
+  cursor: pointer;
+}
+.replay-row-head:hover {
+  background: var(--surface-hover);
+}
+.replay-row-head:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+.replay-row-head[aria-expanded='true'],
+.replay-row.is-target > .replay-row-head {
+  background: var(--surface-accent);
+}
+.replay-row-label {
+  display: flex;
+  grid-area: label;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.replay-row-label > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.replay-row-label code {
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: var(--font-xs);
+}
+.replay-row-time {
+  grid-area: time;
+  color: var(--text-muted);
+  font-size: var(--font-xs);
+  font-variant-numeric: tabular-nums;
+}
+.replay-track {
+  position: relative;
+  grid-area: track;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--line-soft);
+}
+.replay-bar {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+.replay-bar.is-platform,
+.replay-row.is-read .replay-bar {
+  background: var(--accent);
+}
+.replay-row.is-model .replay-bar {
+  background: var(--type-4);
+}
+.replay-row.is-submit .replay-bar {
+  background: var(--success);
+}
+.replay-row.is-rejected .replay-bar {
+  background: var(--warning);
+}
+.replay-row.is-error .replay-bar {
+  background: var(--danger);
+}
+.replay-error {
+  flex: none;
+  color: var(--danger);
+}
+.replay-details {
+  padding: var(--space-1) var(--space-2) var(--space-2) var(--space-6);
+  font-size: var(--font-xs);
+}
+.replay-details dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 2px var(--space-3);
+  margin: 0;
+}
+.replay-details dl > div {
+  display: contents;
+}
+.replay-details dt {
+  color: var(--text-muted);
+}
+.replay-details dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.replay-cited {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-2) 0 0;
+}
+.replay-cited > span {
+  color: var(--text-muted);
+}
+.replay-trace {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-3) 0 0;
+  color: var(--text-muted);
   font-size: var(--font-xs);
 }

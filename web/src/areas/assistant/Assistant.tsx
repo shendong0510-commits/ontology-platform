@@ -14,6 +14,8 @@ import { Composer } from './Composer';
 import { emptyChat, readChat, writeChat, type Chat, type ChatModel, type Turn } from './conversation';
 import { EvidencePanel } from './EvidencePanel';
 import { ModelPicker, ReasoningPicker, type ModelsState } from './ModelPicker';
+import { ReplayPanel } from './ReplayPanel';
+import { callOf } from './replayModel';
 import { TurnView, type OpenEvidence } from './TurnView';
 import '@/areas/assistant/assistant.css';
 
@@ -245,6 +247,11 @@ export function Assistant() {
   }
 
   function showEvidence(turnId: string, refs: string[] | undefined, trigger: HTMLElement) {
+    // 回放开着时，点引用号定位到产生这行记录的那次调用。
+    if (open?.view === 'replay' && open.turnId === turnId && refs?.length) {
+      setOpen({ turnId, view: 'replay', call: callOf(refs[0]) });
+      return;
+    }
     const same = open?.turnId === turnId && open.refs?.join(',') === refs?.join(',');
     if (same) {
       closeEvidence();
@@ -252,6 +259,15 @@ export function Assistant() {
     }
     triggerRef.current = trigger;
     setOpen({ turnId, refs });
+  }
+
+  function showReplay(turnId: string, trigger: HTMLElement) {
+    if (open?.view === 'replay' && open.turnId === turnId) {
+      closeEvidence();
+      return;
+    }
+    triggerRef.current = trigger;
+    setOpen({ turnId, view: 'replay' });
   }
 
   function closeEvidence() {
@@ -262,7 +278,9 @@ export function Assistant() {
   }
 
   return (
-    <div className={`assistant${openTurn?.reply ? ' has-evidence' : ''}${turns.length ? '' : ' is-empty'}`}>
+    <div
+      className={`assistant${openTurn?.reply ? ' has-evidence' : ''}${openTurn?.reply && open?.view === 'replay' ? ' has-replay' : ''}${turns.length ? '' : ' is-empty'}`}
+    >
       <Heading
         title={text.title}
         actions={
@@ -286,6 +304,7 @@ export function Assistant() {
                     busy={pending || !!modelBlock}
                     open={open}
                     onEvidence={(refs, trigger) => showEvidence(turn.id, refs, trigger)}
+                    onReplay={trigger => showReplay(turn.id, trigger)}
                     onChoose={choice => ask(text.choice(choice), false)}
                     onRetry={retry}
                   />
@@ -386,15 +405,28 @@ export function Assistant() {
           </div>
         </div>
       </section>
-      {openTurn?.reply && (
-        <EvidencePanel
-          ref={panelRef}
-          turn={openTurn}
-          number={openIndex + 1}
-          refs={open?.refs}
-          onClose={closeEvidence}
-        />
-      )}
+      {openTurn?.reply &&
+        (open?.view === 'replay' ? (
+          <ReplayPanel
+            ref={panelRef}
+            turn={openTurn}
+            number={openIndex + 1}
+            call={open.call}
+            onEvidence={refs => setOpen({ turnId: openTurn.id, refs })}
+            onClose={closeEvidence}
+          />
+        ) : (
+          <EvidencePanel
+            ref={panelRef}
+            turn={openTurn}
+            number={openIndex + 1}
+            refs={open?.refs}
+            onReplay={
+              openTurn.reply.receiptId ? call => setOpen({ turnId: openTurn.id, view: 'replay', call }) : undefined
+            }
+            onClose={closeEvidence}
+          />
+        ))}
     </div>
   );
 }
