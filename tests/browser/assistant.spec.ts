@@ -517,3 +517,220 @@ test('答复带建议行动时给出平台表单入口，提醒还要补齐的�
   );
   await page.screenshot({ path: testInfo.outputPath('09-action-handoff.png') });
 });
+
+/** 一轮回放：预检索一次，两次模型请求之间同批并行查了 c2、c3，最后交卷通过。 */
+function traceSpan(
+  spanId: string,
+  parentSpanId: string | null,
+  name: string,
+  source: 'platform' | 'agent',
+  start: number,
+  duration: number,
+  attributes: Record<string, unknown> = {},
+) {
+  const kind = name.startsWith('POST') ? 'SERVER' : name.startsWith('chat') ? 'CLIENT' : 'INTERNAL';
+  return {
+    traceId: 'trace-test',
+    spanId,
+    parentSpanId,
+    name,
+    kind: source === 'platform' && name.startsWith('execute_tool') ? 'SERVER' : kind,
+    startTimeMs: 1_796_446_290_000 + start,
+    durationMs: duration,
+    source,
+    status: 'ok',
+    errorCode: null,
+    attributes,
+  };
+}
+const tool = (name: string, call?: string, rows?: number) => ({
+  'gen_ai.operation.name': 'execute_tool',
+  'gen_ai.tool.name': name,
+  ...(call ? { 'ontology.callId': call } : {}),
+  ...(rows === undefined ? {} : { 'ontology.rowCount': rows, 'ontology.requestId': `mcp-${call}` }),
+});
+const chatSpan = (input: number, output: number) => ({
+  'gen_ai.operation.name': 'chat',
+  'gen_ai.request.model': 'deepseek/deepseek-flash',
+  'gen_ai.response.model': 'deepseek-flash',
+  'gen_ai.usage.input_tokens': input,
+  'gen_ai.usage.output_tokens': output,
+});
+const invoke = { 'gen_ai.operation.name': 'invoke_agent' };
+const traceFixture = {
+  traceId: 'trace-test',
+  receiptId: 'receipt-test-1',
+  spans: [
+    traceSpan('root', null, 'POST /agent/chat/stream', 'platform', 0, 2400),
+    traceSpan('invoke', 'root', 'invoke_agent ontology-agent', 'platform', 50, 2300, invoke),
+    traceSpan('agent', 'invoke', 'invoke_agent ontology-agent', 'agent', 600, 1700, {
+      ...invoke,
+      'ontology.verification.result': 'verified',
+    }),
+    traceSpan('read', 'agent', 'execute_tool describe_ontology', 'platform', 700, 40, tool('describe_ontology', 'c1', 21)),
+    traceSpan('chat1', 'agent', 'chat deepseek-flash', 'agent', 760, 740, chatSpan(4677, 56)),
+    traceSpan('t2', 'agent', 'execute_tool search_objects', 'agent', 1510, 260, tool('search_objects', 'c2', 1)),
+    traceSpan('t3', 'agent', 'execute_tool get_object', 'agent', 1512, 268, tool('get_object', 'c3', 1)),
+    traceSpan('p2', 't2', 'execute_tool search_objects', 'platform', 1570, 190, tool('search_objects', 'c2', 1)),
+    traceSpan('p3', 't3', 'execute_tool get_object', 'platform', 1610, 160, tool('get_object', 'c3', 1)),
+    traceSpan('chat2', 'agent', 'chat deepseek-flash', 'agent', 1790, 410, chatSpan(4930, 45)),
+    traceSpan('submit', 'agent', 'execute_tool submit_answer', 'agent', 2210, 5, {
+      ...tool('submit_answer'),
+      'ontology.verification.result': 'accepted',
+      'ontology.verification.reasonCodes': [],
+    }),
+  ],
+};
+const tracePath = '**/api/v1/profiles/workspace/agent/receipts/*/trace';
+
+test('回答可以打开回放：按时间线看模型请求和工具调用，引用号定位到产生记录的那次查询', async ({ page }, testInfo) => {
+  await openAgent(page);
+  await page.route(tracePath, route => route.fulfill({ json: { data: traceFixture, requestId: 'req-trace' } }));
+  const reply = {
+    ...delayReply,
+    receiptId: 'receipt-test-1',
+    message: '提货签到晚 32 分钟 [c2/0]，打卡记录 [c3/0]。',
+    evidence: [
+      { ...delayReply.evidence[0], ref: 'c2/0' },
+      { ...delayReply.evidence[1], ref: 'c3/0' },
+    ],
+  };
+  await mockChat(page, [{ reply }]);
+  await input(page).fill(question1);
+  await input(page).press('Enter');
+  const answer = turn(page, 1);
+  await answer.getByRole('button', { name: '打开第 1 轮回答的回放' }).click();
+
+  // 外层的接口和 invoke_agent 只算进总用时；每次模型请求、工具调用各占一行。
+  const replay = panel(page);
+  await expect(replay.getByRole('heading', { name: '回放' })).toBeVisible();
+  await expect(replay.locator('.replay-summary')).toContainText('2.40 秒');
+  await expect(replay.locator('.replay-counts')).toHaveText('模型请求 2 次 · 工具调用 2 次 · 预检索 1 次');
+  await expect(replay.getByRole('list', { name: '调用时间线' }).locator('.replay-row-label')).toHaveText([
+    'c1预检索 · 读取本体目录',
+    '模型请求 · deepseek-flash',
+    'c2搜索对象',
+    'c3读取对象',
+    '模型请求 · deepseek-flash',
+    '提交答复 · 通过',
+  ]);
+
+  // 回放开着时点引用号，展开产生这行记录的调用，并能回到凭证。
+  await answer.getByRole('button', { name: '查看第 1 轮凭证 c3/0' }).click();
+  const c3 = replay.locator('.replay-row.is-target');
+  await expect(c3.locator('.replay-row-head')).toHaveAttribute('aria-expanded', 'true');
+  await expect(c3.locator('.replay-details')).toContainText('mcp-c3');
+  await expect(c3.locator('.replay-cited code')).toHaveText('c3/0');
+  await page.screenshot({ path: testInfo.outputPath('06-replay.png') });
+  await c3.getByRole('button', { name: '查看凭证' }).click();
+  await expect(panel(page).getByRole('heading', { name: '凭证 c3/0' })).toBeVisible();
+  await panel(page).getByRole('button', { name: '在回放中查看这次查询' }).click();
+  await expect(panel(page).locator('.replay-row.is-target .replay-row-label')).toHaveText('c3读取对象');
+});
+
+test('没有开启追踪时，回放说明原因', async ({ page }) => {
+  await openAgent(page);
+  await page.route(tracePath, route =>
+    route.fulfill({ status: 404, json: { error: { code: 'TRACE_UNAVAILABLE', message: '未开启追踪' }, requestId: 'r' } }),
+  );
+  await mockChat(page, [{ reply: { ...delayReply, receiptId: 'receipt-test-2' } }]);
+  await input(page).fill(question1);
+  await input(page).press('Enter');
+  await turn(page, 1).getByRole('button', { name: '打开第 1 轮回答的回放' }).click();
+  await expect(panel(page).getByRole('alert')).toHaveText(
+    '这个平台没有开启问答追踪。部署方设置 ONTOLOGY_TRACE_DIR 后，新的回答才有回放。',
+  );
+});
+
+const conversationsPath = '**/api/v1/profiles/workspace/agent/conversations**';
+
+test('对话栏列出旧对话：打开后接着问、每轮可回放；删除和过期都有说明', async ({ page }, testInfo) => {
+  const day = 86_400_000;
+  const at = (ago: number) => new Date(Date.now() - ago).toISOString();
+  const summary = (id: string, title: string, ago: number) => ({
+    conversationId: id,
+    title,
+    createdAt: at(ago),
+    updatedAt: at(ago),
+    turnCount: 1,
+  });
+  let saved = [
+    summary('conv-old-1', '一厂车门线束最早在哪晚了', 60_000),
+    summary('conv-old-2', '瑞联这周的准时率', 3 * day),
+    summary('conv-old-3', '上个月补送的原因', 20 * day),
+  ];
+  const removed: string[] = [];
+  await page.route(conversationsPath, async route => {
+    const request = route.request();
+    const id = new URL(request.url()).pathname.split('/conversations/')[1];
+    if (!id) return route.fulfill({ json: { data: { items: saved, nextCursor: null }, requestId: 'req-list' } });
+    if (request.method() === 'DELETE') {
+      removed.push(id);
+      saved = saved.filter(item => item.conversationId !== id);
+      return route.fulfill({ json: { data: { deleted: true }, requestId: 'req-delete' } });
+    }
+    if (id !== 'conv-old-1') {
+      saved = saved.filter(item => item.conversationId !== id);
+      return route.fulfill({
+        status: 404,
+        json: { error: { code: 'AGENT_CONVERSATION_GONE', message: '对话不存在' }, requestId: 'req-gone' },
+      });
+    }
+    const reply = { ...delayReply, conversationId: id, receiptId: 'receipt-old-1' };
+    const turns = [
+      {
+        question: question1,
+        status: 'answered',
+        startedAt: '2026-12-02T14:00:05+08:00',
+        durationMs: 18_200,
+        receiptId: 'receipt-old-1',
+        requestId: 'req-old-1',
+        reply,
+      },
+    ];
+    return route.fulfill({ json: { data: { ...saved[0], turns }, requestId: 'req-detail' } });
+  });
+  await openAgent(page);
+
+  const rail = page.getByRole('navigation', { name: '对话记录' });
+  await expect(rail.getByRole('region', { name: '今天' })).toContainText('一厂车门线束最早在哪晚了');
+  await expect(rail.getByRole('region', { name: '近 7 天' })).toContainText('瑞联这周的准时率');
+  await expect(rail.getByRole('region', { name: '更早' })).toContainText('上个月补送的原因');
+
+  // 打开旧对话：问题、答复和提问时间都回来，追问沿用这段对话，不带时点。
+  await rail.getByRole('button', { name: '打开对话：一厂车门线束最早在哪晚了' }).click();
+  const first = turn(page, 1);
+  await expect(first.locator('.turn-question small')).toHaveText('提问于 2026/12/02 14:00');
+  await expect(first.locator('.answer-text')).toContainText('晚 32 分钟');
+  await expect(first.getByRole('button', { name: '打开第 1 轮回答的回放' })).toBeVisible();
+  await expect(rail.locator('[aria-current="true"]')).toHaveAccessibleName('打开对话：一厂车门线束最早在哪晚了');
+  const bodies = await mockChat(page, [{ reply: { ...receiptReply, conversationId: 'conv-old-1' } }]);
+  await input(page).fill(question2);
+  await input(page).press('Enter');
+  await expect(turn(page, 2).locator('.answer-status strong')).toHaveText('已核实');
+  expect(bodies[0]).toMatchObject({ question: question2, conversationId: 'conv-old-1' });
+  expect(bodies[0].asOf).toBeUndefined();
+  await expect(turn(page, 2).locator('.turn-question small')).toHaveText('沿用这段对话的查询时点');
+  await page.screenshot({ path: testInfo.outputPath('09-rail.png') });
+
+  // 删除要先确认；已过期的对话打开时说明原因，并从列表里去掉。
+  await rail.getByRole('button', { name: '删除对话：瑞联这周的准时率' }).click();
+  const dialog = page.getByRole('dialog', { name: '删除对话' });
+  await expect(dialog).toContainText('删除「瑞联这周的准时率」？删除后不能恢复。');
+  await dialog.getByRole('button', { name: '删除', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  expect(removed).toEqual(['conv-old-2']);
+  await expect(rail.getByText('瑞联这周的准时率')).toHaveCount(0);
+  await rail.getByRole('button', { name: '打开对话：上个月补送的原因' }).click();
+  await expect(rail.getByRole('status')).toHaveText('这段对话已删除或过期。');
+  await expect(rail.getByText('上个月补送的原因')).toHaveCount(0);
+  await expect(turn(page, 2)).toBeVisible();
+
+  // 收起后只留展开和新建两个按钮。
+  await rail.getByRole('button', { name: '收起对话记录' }).click();
+  await expect(rail).toHaveClass(/is-collapsed/);
+  await expect(rail.getByRole('button', { name: '新建对话' })).toBeEnabled();
+  await page.screenshot({ path: testInfo.outputPath('10-rail-collapsed.png') });
+  await rail.getByRole('button', { name: '新建对话' }).click();
+  await expect(page.locator('.assistant-turn')).toHaveCount(0);
+});

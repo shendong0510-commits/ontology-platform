@@ -6,10 +6,15 @@ import { errors } from '@/lib/text/uiText';
 import { evidenceFor, messageParts, showAt, zoneName } from './answerText';
 import type { ChatModel, Turn, TurnError } from './conversation';
 
-/** 当前打开的凭证：哪一轮、哪几个引用号；refs 为空表示这一轮全部凭证。 */
+/**
+ * 右侧打开的内容：哪一轮、哪几个引用号；refs 为空表示这一轮全部凭证。
+ * view 为 replay 时打开回放，call 是要定位的调用编号。
+ */
 export interface OpenEvidence {
   turnId: string;
   refs?: string[];
+  view?: 'replay';
+  call?: string;
 }
 
 interface TurnProps {
@@ -19,20 +24,29 @@ interface TurnProps {
   busy: boolean;
   open?: OpenEvidence;
   onEvidence: (refs: string[] | undefined, trigger: HTMLElement) => void;
+  onReplay: (trigger: HTMLElement) => void;
   onChoose: (index: number) => void;
   onRetry: () => void;
 }
 
 /** 一问一答：问题靠右，回答不加气泡；引用号可点，凭证在右侧打开。 */
 export const TurnView = forwardRef<HTMLElement, TurnProps>(function TurnView(
-  { turn, number, last, busy, open, onEvidence, onChoose, onRetry },
+  { turn, number, last, busy, open, onEvidence, onReplay, onChoose, onRetry },
   ref,
 ) {
   return (
     <article ref={ref} className="assistant-turn" aria-label={`第 ${number} 轮`} data-turn={number}>
       <div className="turn-question">
         <p className="question-text">{turn.question}</p>
-        <small>{turn.asOf ? `${text.askedAt(showAt(turn.asOf))}（${text.beijing}）` : text.askedNow}</small>
+        <small>
+          {turn.askedAt
+            ? text.history.askedAt(showAt(turn.askedAt).slice(0, 16))
+            : turn.asOf
+              ? `${text.askedAt(showAt(turn.asOf))}（${text.beijing}）`
+              : turn.inherited
+                ? text.askedInherited
+                : text.askedNow}
+        </small>
       </div>
       <div className="turn-answer">
         {turn.state === 'pending' ? (
@@ -46,6 +60,7 @@ export const TurnView = forwardRef<HTMLElement, TurnProps>(function TurnView(
             open={open?.turnId === turn.id ? open : undefined}
             canChoose={last && !busy}
             onEvidence={onEvidence}
+            onReplay={onReplay}
             onChoose={onChoose}
           />
         ) : turn.state === 'failed' && turn.error ? (
@@ -118,6 +133,7 @@ function Answer({
   open,
   canChoose,
   onEvidence,
+  onReplay,
   onChoose,
 }: {
   reply: AgentReply;
@@ -128,11 +144,15 @@ function Answer({
   open?: OpenEvidence;
   canChoose: boolean;
   onEvidence: TurnProps['onEvidence'];
+  onReplay: TurnProps['onReplay'];
   onChoose: TurnProps['onChoose'];
 }) {
   const zone = reply.timeZone;
   const paragraphs = reply.message.split(/\n{2,}/).filter(part => part.trim());
-  const openKey = open?.refs?.join(',');
+  const replaying = open?.view === 'replay';
+  // 普通对话没有业务查询，不给回放入口。
+  const replayable = !!reply.receiptId && reply.outcome !== 'conversation';
+  const openKey = replaying ? undefined : open?.refs?.join(',');
   // 模型名只取服务端返回的实际值；老回答没有这个字段就不显示。
   const used = reply.effectiveModel;
   const usedName = used ? (used.label ?? used.modelId) : undefined;
@@ -160,6 +180,12 @@ function Answer({
         <p className="answer-note is-model">
           <Icon icon="warning-sign" size={12} />
           {text.model.mismatch(asked.label, usedName)}
+        </p>
+      )}
+      {reply.contextReset && (
+        <p className="answer-note">
+          <Icon icon="refresh" size={12} />
+          {text.history.contextReset}
         </p>
       )}
       {reply.outcome === 'unverified' && <p className="answer-note">{text.unverifiedNote}</p>}
@@ -227,18 +253,31 @@ function Answer({
           </div>
         </div>
       )}
-      {(reply.evidence.length > 0 || reply.steps?.length) && (
+      {(reply.evidence.length > 0 || reply.steps?.length || replayable) && (
         <div className="answer-footer">
           {reply.evidence.length > 0 && (
             <Button
               small
               variant="minimal"
               icon="document"
-              aria-expanded={!!open && !open.refs}
+              aria-expanded={!!open && !replaying && !open.refs}
               aria-controls="assistant-evidence"
               onClick={event => onEvidence(undefined, event.currentTarget)}
             >
               {text.evidenceCount(reply.evidence.length)}
+            </Button>
+          )}
+          {replayable && (
+            <Button
+              small
+              variant="minimal"
+              icon="gantt-chart"
+              aria-label={text.replay.openLabel(number)}
+              aria-expanded={replaying}
+              aria-controls="assistant-evidence"
+              onClick={event => onReplay(event.currentTarget)}
+            >
+              {text.replay.open}
             </Button>
           )}
           {reply.steps?.length ? (

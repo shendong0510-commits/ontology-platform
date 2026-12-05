@@ -6,14 +6,18 @@ import { failureKind, loadAgentExamples, streamAgentChat } from '@/lib/api/agent
 import { loadAgentModels } from '@/lib/api/agentModelApi';
 import { Heading } from '@/kit/components';
 import { useWorkspace } from '@/lib/state/context';
+import { preference, setPreference } from '@/lib/state/storage';
 import { route } from '@/lib/state/router';
 import { agentText as text } from '@/lib/text/agentText';
 import { copy } from '@/lib/text/uiText';
 import { asOfFromInput } from './answerText';
 import { Composer } from './Composer';
-import { emptyChat, readChat, writeChat, type Chat, type ChatModel, type Turn } from './conversation';
+import { ConversationRail } from './ConversationRail';
+import { chatFromHistory, emptyChat, readChat, writeChat, type Chat, type ChatModel, type Turn } from './conversation';
 import { EvidencePanel } from './EvidencePanel';
 import { ModelPicker, ReasoningPicker, type ModelsState } from './ModelPicker';
+import { ReplayPanel } from './ReplayPanel';
+import { callOf } from './replayModel';
 import { TurnView, type OpenEvidence } from './TurnView';
 import '@/areas/assistant/assistant.css';
 
@@ -33,6 +37,7 @@ export function Assistant() {
   const [chat, setChat] = useState<Chat>(() => readChat(profile, identity.tokenId));
   const [draft, setDraft] = useState('');
   const [open, setOpen] = useState<OpenEvidence>();
+  const [railOpen, setRailOpen] = useState(() => preference('agent.rail', true));
   const generation = useRef(0);
   const inFlight = useRef<{ controller: AbortController; turnId: string; question: string; startedAt: number } | null>(
     null,
@@ -187,6 +192,7 @@ export function Assistant() {
         id: crypto.randomUUID(),
         question: value,
         asOf: nextAsOf,
+        inherited: !nextAsOf && !!chat.conversationId,
         state: 'pending',
         startedAt: Date.now(),
         model: nextModel,
@@ -244,14 +250,49 @@ export function Assistant() {
     inputRef.current?.focus();
   }
 
+  function toggleRail() {
+    setRailOpen(!railOpen);
+    setPreference('agent.rail', !railOpen);
+  }
+
+  /** 窄屏上打开右侧面板时先收起对话栏，给回答留出宽度；用户还可以再展开。 */
+  function makeRoom() {
+    if (window.matchMedia('(max-width: 1499px)').matches) setRailOpen(false);
+  }
+
+  function openSaved(saved: Parameters<typeof chatFromHistory>[0]) {
+    generation.current += 1;
+    inFlight.current = null;
+    triggerRef.current = null;
+    setOpen(undefined);
+    setChat(chatFromHistory(saved));
+    inputRef.current?.focus();
+  }
+
   function showEvidence(turnId: string, refs: string[] | undefined, trigger: HTMLElement) {
+    // 回放开着时，点引用号定位到产生这行记录的那次调用。
+    if (open?.view === 'replay' && open.turnId === turnId && refs?.length) {
+      setOpen({ turnId, view: 'replay', call: callOf(refs[0]) });
+      return;
+    }
     const same = open?.turnId === turnId && open.refs?.join(',') === refs?.join(',');
     if (same) {
       closeEvidence();
       return;
     }
     triggerRef.current = trigger;
+    makeRoom();
     setOpen({ turnId, refs });
+  }
+
+  function showReplay(turnId: string, trigger: HTMLElement) {
+    if (open?.view === 'replay' && open.turnId === turnId) {
+      closeEvidence();
+      return;
+    }
+    triggerRef.current = trigger;
+    makeRoom();
+    setOpen({ turnId, view: 'replay' });
   }
 
   function closeEvidence() {
@@ -262,15 +303,23 @@ export function Assistant() {
   }
 
   return (
-    <div className={`assistant${openTurn?.reply ? ' has-evidence' : ''}${turns.length ? '' : ' is-empty'}`}>
-      <Heading
-        title={text.title}
-        actions={
-          <Button icon="plus" disabled={!turns.length} onClick={reset}>
-            {text.newChat}
-          </Button>
-        }
+    <div
+      className={`assistant${openTurn?.reply ? ' has-evidence' : ''}${openTurn?.reply && open?.view === 'replay' ? ' has-replay' : ''}${turns.length ? '' : ' is-empty'}`}
+    >
+      <ConversationRail
+        open={railOpen}
+        activeId={chat.conversationId}
+        version={`${chat.conversationId ?? ''}:${turns.filter(turn => turn.state !== 'pending').length}`}
+        busy={pending}
+        canNew={!!turns.length}
+        onToggle={toggleRail}
+        onNew={reset}
+        onLoaded={openSaved}
+        onRemoved={conversationId => {
+          if (conversationId === chat.conversationId) reset();
+        }}
       />
+      <Heading title={text.title} />
       <section className="assistant-thread" aria-label={text.title}>
         <div className="assistant-scroll">
           <div className="assistant-column">
@@ -286,6 +335,7 @@ export function Assistant() {
                     busy={pending || !!modelBlock}
                     open={open}
                     onEvidence={(refs, trigger) => showEvidence(turn.id, refs, trigger)}
+                    onReplay={trigger => showReplay(turn.id, trigger)}
                     onChoose={choice => ask(text.choice(choice), false)}
                     onRetry={retry}
                   />
@@ -386,15 +436,28 @@ export function Assistant() {
           </div>
         </div>
       </section>
-      {openTurn?.reply && (
-        <EvidencePanel
-          ref={panelRef}
-          turn={openTurn}
-          number={openIndex + 1}
-          refs={open?.refs}
-          onClose={closeEvidence}
-        />
-      )}
+      {openTurn?.reply &&
+        (open?.view === 'replay' ? (
+          <ReplayPanel
+            ref={panelRef}
+            turn={openTurn}
+            number={openIndex + 1}
+            call={open.call}
+            onEvidence={refs => setOpen({ turnId: openTurn.id, refs })}
+            onClose={closeEvidence}
+          />
+        ) : (
+          <EvidencePanel
+            ref={panelRef}
+            turn={openTurn}
+            number={openIndex + 1}
+            refs={open?.refs}
+            onReplay={
+              openTurn.reply.receiptId ? call => setOpen({ turnId: openTurn.id, view: 'replay', call }) : undefined
+            }
+            onClose={closeEvidence}
+          />
+        ))}
     </div>
   );
 }

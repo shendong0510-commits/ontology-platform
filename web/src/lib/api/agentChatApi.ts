@@ -89,6 +89,8 @@ export interface AgentAction {
 
 export interface AgentReply {
   conversationId: string;
+  /** 这轮回答的回执号，用来打开回放。老后端没有。 */
+  receiptId?: string;
   outcome: AgentOutcome;
   message: string;
   /** 这次回答实际依据的业务时点。 */
@@ -99,6 +101,8 @@ export interface AgentReply {
   steps?: AgentStep[];
   /** 老后端和旧会话没有这个字段，页面照原样显示。 */
   effectiveModel?: AgentEffectiveModel;
+  /** 接着问旧对话时，本体版本或消费范围变了，这一轮没有沿用之前的凭证。 */
+  contextReset?: boolean;
   action?: AgentAction;
 }
 
@@ -193,6 +197,7 @@ export function readReply(value: unknown): AgentReply {
       : undefined;
   return {
     conversationId: data.conversationId,
+    receiptId: optionalText(data.receiptId),
     outcome: data.outcome as AgentOutcome,
     message: data.message,
     asOf: data.asOf,
@@ -201,6 +206,7 @@ export function readReply(value: unknown): AgentReply {
     candidates,
     steps,
     effectiveModel,
+    ...(data.contextReset === true && { contextReset: true }),
     action: readAction(data.action),
   };
 }
