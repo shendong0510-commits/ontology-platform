@@ -176,7 +176,10 @@ class LiveServer:
                     if owner["startupId"] == startup_id:
                         self.port = owner["port"]
                         self.client = httpx.Client(
-                            base_url=f"http://127.0.0.1:{self.port}", timeout=15, trust_env=False
+                            base_url=f"http://127.0.0.1:{self.port}",
+                            # CI 上几组测试并行，和测试服务争用 CPU 和磁盘，读响应多等一会。
+                            timeout=httpx.Timeout(15, read=60),
+                            trust_env=False,
                         )
                         return
                 time.sleep(0.05)
