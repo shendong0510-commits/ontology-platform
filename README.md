@@ -4,7 +4,7 @@ Ontology Platform 是一个在本机运行的本体建模平台。你可以把�
 
 一厂 上午要的车门线束，仓库收齐了吗？要回答收货人员这句话，需要把工厂的要货明细、承运的运单明细和仓库的签收记录对起来。这个入厂物流示例附带本体定义、资产挂接、业务函数和可重建的模拟数仓。[运行入厂物流示例](examples/inbound-logistics/README.md#创建独立档案) · [在独立档案上评测 Agent 问答和凭证](examples/inbound-logistics-evaluation/README.md)
 
-![入厂物流类型图。18 个对象类型排成五列，21 条链接连接要货、运输、现场作业和签收等环节。](docs/images/inbound-type-graph.jpg)
+![入厂物流类型图。21 个对象类型排成六列四行，26 条链接连接要货、运输、收货、质检和补送等环节。](docs/images/inbound-type-graph.jpg)
 
 ## 启动平台
 
