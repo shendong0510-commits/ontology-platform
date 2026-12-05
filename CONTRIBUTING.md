@@ -36,7 +36,7 @@ uv run --frozen --python 3.12 python -B -m server.cli validate "<本体包.yaml>
 uv run --frozen --python 3.12 python -B -m pytest -q tests/mcp_integration/test_documentation.py
 ```
 
-提交前运行 `check:fast`。跨模块或准备合并时运行 `check`。浏览器测试会启动自己的后端，测试端口需要空闲。 [检查脚本](scripts/check.mjs) · [浏览器测试配置](playwright.config.ts)
+提交前运行 `check:fast`。跨模块或准备合并时运行 `check`。`check` 的全量 pytest 默认分 4 组并行，组数可用 `ONTOLOGY_PYTEST_JOBS` 调整。GitHub 的 Windows runner 用 2 组，避免启动子进程的用例互相争用 CPU 而超时。浏览器测试会启动自己的后端，测试端口需要空闲。 [检查脚本](scripts/check.mjs) · [浏览器测试配置](playwright.config.ts)
 
 ## 代码与提交
 

@@ -8,7 +8,7 @@ permissions:
 jobs:
   check:
     runs-on: windows-latest
-    timeout-minutes: 35
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -33,6 +33,7 @@ jobs:
         env:
           ONTOLOGY_AGENT_ENTRY: ${{ github.workspace }}/ontology-agent/src/web-turn.ts
           ONTOLOGY_REQUIRE_AGENT_E2E: '1'
+          ONTOLOGY_PYTEST_JOBS: '2'
       - run: npm run build
       - run: npm run browsers:install
       - run: npm run test:e2e

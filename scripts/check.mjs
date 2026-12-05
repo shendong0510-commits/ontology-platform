@@ -44,7 +44,8 @@ async function fullPytest(scratch) {
     .map((entry) => relative(root, join(entry.parentPath, entry.name)))
     .sort();
   if (!files.length) throw new Error('tests 目录没有发现测试文件');
-  const jobs = Math.min(availableParallelism(), files.length, 4);
+  const limit = Math.max(1, Number.parseInt(process.env.ONTOLOGY_PYTEST_JOBS ?? '', 10) || 4);
+  const jobs = Math.min(availableParallelism(), files.length, limit);
   const groups = Array.from({ length: jobs }, () => []);
   files.forEach((file, index) => groups[index % jobs].push(file));
   console.log('pytest 并行进程数 ' + jobs);
