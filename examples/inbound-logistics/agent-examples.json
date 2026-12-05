@@ -2,11 +2,21 @@
   {
     "function": "ReconcileWaybillReceipts",
     "label": "查收货进度",
-    "question": "一厂 上午要的车门线束，仓库收齐了吗？"
+    "question": "一厂上午那批车门线束到齐了没？"
   },
   {
-    "function": "TraceInboundDelay",
-    "label": "查到厂时间",
-    "question": "上午送到一厂 的车门线束，车按时到了吗？"
+    "function": "ExplainShipmentDelay",
+    "label": "查晚点原因",
+    "question": "安驰送一厂那车座椅为啥晚了？司机怎么说的？"
+  },
+  {
+    "function": "SummarizeSupplierArrivals",
+    "label": "看供应商准时",
+    "question": "瑞联这周到了几票，晚了几票？"
+  },
+  {
+    "function": "ReviewReceiptFollowUp",
+    "label": "查少货补发",
+    "question": "恒固今早送的门板卡扣少了几件？供应商说啥时候补？"
   }
 ]

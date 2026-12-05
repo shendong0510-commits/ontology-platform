@@ -178,7 +178,7 @@ const earlyReply = {
   ],
 };
 
-const delayExample = starterQuestions.find(example => example.function === 'TraceInboundDelay')!;
+const delayExample = starterQuestions.find(example => example.function === 'ExplainShipmentDelay')!;
 const question1 = delayExample.question;
 const question2 = '这批料后来几点收齐的？';
 
@@ -224,11 +224,10 @@ test('从导航进入，按历史时点提问、连续追问，两轮凭证各�
   await expect(page).toHaveURL(/\/p\/workspace\/assistant$/);
   await expect(page.getByRole('heading', { name: 'Ontology Agent', level: 1 })).toBeVisible();
 
-  // 空白会话：输入框可见，最多两个示例，时点默认当前时间。
+  // 空白会话：输入框可见，四个示例各演示一类问题，时点默认当前时间。
   await expect(input(page)).toBeVisible();
   const examples = page.locator('.assistant-examples').getByRole('button');
-  await expect(examples).toHaveCount(2);
-  await expect(examples).toHaveText(['查收货进度', '查到厂时间']);
+  await expect(examples).toHaveText(['查收货进度', '查晚点原因', '看供应商准时', '查少货补发']);
   await expect(page.getByRole('combobox', { name: '查询时点' })).toHaveValue('now');
   await page.screenshot({ path: testInfo.outputPath('01-empty.png') });
 
