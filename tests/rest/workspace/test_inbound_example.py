@@ -52,18 +52,21 @@ def check_receipt_follow_up(service, operator, consumer, scope):
     assert commitment["properties"]["replenishmentWaybillLineId"] is None
     assert not related(promise, commitment["primaryKey"], "replenishmentWaybillLine", "16:00")
 
-    def review(utc_clock):
+    def review(utc_clock, key=seat):
         output = service.run_function(
             operator,
             "ReviewReceiptFollowUp",
             {
-                "implementationVersion": "1.0.0",
+                "implementationVersion": "1.0.1",
                 "parameters": {
-                    "focus": {"objectType": "GoodsReceiptLine", "primaryKey": seat},
+                    "focus": {"objectType": "GoodsReceiptLine", "primaryKey": key},
                     "asOf": "2026-12-02T" + utc_clock + ":00Z",
                 },
             },
         )
+        labels = {f["apiName"]: f["displayName"] for f in output["returns"]["fields"]}
+        assert labels["committedQuantity"] == "承诺补送数量"
+        assert labels["commitmentUnit"] == "承诺补送单位"
         return check_sources(output)[0]
 
     before = review("06:11")
@@ -74,6 +77,12 @@ def check_receipt_follow_up(service, operator, consumer, scope):
     after = review("07:02")
     assert float(after["pendingQualityQuantity"]) == 0 and float(after["committedQuantity"]) == 1
     assert after["shipmentStatus"] == "尚未发运" and len(after["sourceRecords"]) == 4
+    follow_up = review("05:22", clip)
+    assert float(follow_up["shortQuantity"]) == float(follow_up["committedQuantity"]) == 4
+    assert follow_up["commitmentUnit"] == "件"
+    assert datetime.fromisoformat(follow_up["promisedArrivalAt"]) == datetime.fromisoformat(
+        "2026-12-03T09:00:00+08:00"
+    )
 
 
 def check_verified_questions(service, ctx, warehouse):

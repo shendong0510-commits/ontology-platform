@@ -2461,6 +2461,346 @@
     "pinnedVersion": "1.0.0"
   },
   {
+    "name": "ReviewReceiptFollowUp",
+    "module": "receipt_follow_up.py",
+    "shared": [
+      "inbound_records.py"
+    ],
+    "signatureVersion": "1.0.1",
+    "implementationVersion": "1.0.1",
+    "parameters": [
+      {
+        "apiName": "focus",
+        "displayName": "签收明细",
+        "description": "选择要核对差异的签收明细。",
+        "dataType": {
+          "base": "objectRef",
+          "array": false,
+          "objectType": "GoodsReceiptLine"
+        },
+        "required": true
+      },
+      {
+        "apiName": "asOf",
+        "displayName": "截至时点",
+        "description": "仅包括该时点已经发生并已入库的业务记录。",
+        "dataType": {
+          "base": "timestamp",
+          "array": false
+        },
+        "required": true
+      }
+    ],
+    "returns": {
+      "base": "struct",
+      "array": true,
+      "fields": [
+        {
+          "apiName": "receiptLine",
+          "displayName": "所查签收明细",
+          "description": "所查签收明细。",
+          "required": true,
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "GoodsReceiptLine"
+          }
+        },
+        {
+          "apiName": "unit",
+          "displayName": "计量单位",
+          "description": "签收、差异和质检数量的计量单位。",
+          "required": true,
+          "dataType": {
+            "base": "string",
+            "array": false
+          }
+        },
+        {
+          "apiName": "receivedQuantity",
+          "displayName": "实收量，含破损",
+          "description": "实收量，含破损。",
+          "required": false,
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          }
+        },
+        {
+          "apiName": "shortQuantity",
+          "displayName": "短少量",
+          "description": "短少量。",
+          "required": false,
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          }
+        },
+        {
+          "apiName": "damagedQuantity",
+          "displayName": "破损量",
+          "description": "破损量。",
+          "required": false,
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          }
+        },
+        {
+          "apiName": "usableQuantity",
+          "displayName": "可上线数量",
+          "description": "可上线数量。",
+          "required": false,
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          }
+        },
+        {
+          "apiName": "pendingQualityQuantity",
+          "displayName": "待处理破损量",
+          "description": "待处理破损量。",
+          "required": false,
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          }
+        },
+        {
+          "apiName": "concessionQuantity",
+          "displayName": "让步接收量",
+          "description": "让步接收量。",
+          "required": false,
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          }
+        },
+        {
+          "apiName": "returnQuantity",
+          "displayName": "退货量",
+          "description": "退货量。",
+          "required": false,
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          }
+        },
+        {
+          "apiName": "dispositionCount",
+          "displayName": "可见质检处置条数",
+          "description": "可见质检处置条数。",
+          "required": true,
+          "dataType": {
+            "base": "integer",
+            "array": false
+          }
+        },
+        {
+          "apiName": "qualityStatus",
+          "displayName": "质检处置进度",
+          "description": "质检处置进度。",
+          "required": true,
+          "dataType": {
+            "base": "string",
+            "array": false
+          }
+        },
+        {
+          "apiName": "commitmentCount",
+          "displayName": "补送承诺份数",
+          "description": "截至查询时点，这笔签收差异已有的补送承诺份数。",
+          "required": true,
+          "dataType": {
+            "base": "integer",
+            "array": false
+          }
+        },
+        {
+          "apiName": "commitment",
+          "displayName": "补送承诺单",
+          "description": "供应商为这笔签收差异出具的补送承诺单。",
+          "required": false,
+          "dataType": {
+            "base": "objectRef",
+            "array": false,
+            "objectType": "ReplenishmentCommitment"
+          }
+        },
+        {
+          "apiName": "committedQuantity",
+          "displayName": "承诺补送数量",
+          "description": "供应商在这份承诺单上确认的补送数量。",
+          "required": false,
+          "dataType": {
+            "base": "decimal",
+            "array": false
+          }
+        },
+        {
+          "apiName": "commitmentUnit",
+          "displayName": "承诺补送单位",
+          "description": "这份补送承诺单上的计量单位。",
+          "required": false,
+          "dataType": {
+            "base": "string",
+            "array": false
+          }
+        },
+        {
+          "apiName": "promisedArrivalAt",
+          "displayName": "承诺到厂时间",
+          "description": "供应商承诺补送物料到厂的时间。",
+          "required": false,
+          "dataType": {
+            "base": "timestamp",
+            "array": false
+          }
+        },
+        {
+          "apiName": "shipmentStatus",
+          "displayName": "补送发运情况",
+          "description": "按补送承诺单关联的运单明细核对发运情况。",
+          "required": false,
+          "dataType": {
+            "base": "string",
+            "array": false
+          }
+        },
+        {
+          "apiName": "sourceRecords",
+          "displayName": "来源系统及原始记录号",
+          "description": "来源系统及原始记录号。",
+          "required": true,
+          "dataType": {
+            "base": "string",
+            "array": true
+          }
+        }
+      ]
+    },
+    "inputs": {
+      "receipt": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [],
+        "fields": [
+          "unit",
+          "receivedQuantity",
+          "shortQuantity",
+          "damagedQuantity",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          },
+          {
+            "property": "receivedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "dispositions": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "DispositionReceiptLine",
+            "side": "dispositions",
+            "targetType": "QualityDisposition"
+          }
+        ],
+        "fields": [
+          "decidedAt",
+          "decision",
+          "quantity",
+          "unit",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          },
+          {
+            "property": "decidedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      },
+      "commitments": {
+        "op": "rows",
+        "start": {
+          "parameter": "focus"
+        },
+        "path": [
+          {
+            "linkType": "CommitmentReceiptLine",
+            "side": "commitments",
+            "targetType": "ReplenishmentCommitment"
+          }
+        ],
+        "fields": [
+          "committedAt",
+          "committedQuantity",
+          "unit",
+          "promisedArrivalAt",
+          "replenishmentWaybillLineId",
+          "sourceSystem",
+          "sourceRecordId"
+        ],
+        "filters": [
+          {
+            "property": "ingestedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          },
+          {
+            "property": "committedAt",
+            "op": "lte",
+            "value": {
+              "op": "parameter",
+              "name": "asOf"
+            }
+          }
+        ],
+        "maxRows": 1000
+      }
+    },
+    "codeSha256": "9e4741010960cf4a499d52fb160c5c5b9684b633728416d34dbd75601812bd40",
+    "digest": "950133402f1f875e3aaddb10f7d31abb5f1070844b5598a663a147fd78a22823",
+    "pinnedVersion": "1.0.1"
+  },
+  {
     "name": "SummarizeSupplierArrivals",
     "module": "supplier_arrivals.py",
     "shared": [

@@ -6371,7 +6371,7 @@
     "version": 1
     "aliases": []
     "implementationState": "trusted"
-    "implementationVersion": "1.0.0"
+    "implementationVersion": "1.0.1"
     "parameters":
     - "apiName": "focus"
       "displayName": "签收明细"
@@ -6402,8 +6402,8 @@
           "array": false
           "objectType": "GoodsReceiptLine"
       - "apiName": "unit"
-        "displayName": "签收计量单位"
-        "description": "签收计量单位。"
+        "displayName": "计量单位"
+        "description": "签收、差异和质检数量的计量单位。"
         "required": true
         "dataType":
           "base": "string"
@@ -6472,44 +6472,44 @@
           "base": "string"
           "array": false
       - "apiName": "commitmentCount"
-        "displayName": "可见补送承诺份数"
-        "description": "可见补送承诺份数。"
+        "displayName": "补送承诺份数"
+        "description": "截至查询时点，这笔签收差异已有的补送承诺份数。"
         "required": true
         "dataType":
           "base": "integer"
           "array": false
       - "apiName": "commitment"
-        "displayName": "本份补送承诺"
-        "description": "本份补送承诺。"
+        "displayName": "补送承诺单"
+        "description": "供应商为这笔签收差异出具的补送承诺单。"
         "required": false
         "dataType":
           "base": "objectRef"
           "array": false
           "objectType": "ReplenishmentCommitment"
       - "apiName": "committedQuantity"
-        "displayName": "本份承诺补送量"
-        "description": "本份承诺补送量。"
+        "displayName": "承诺补送数量"
+        "description": "供应商在这份承诺单上确认的补送数量。"
         "required": false
         "dataType":
           "base": "decimal"
           "array": false
       - "apiName": "commitmentUnit"
-        "displayName": "补送计量单位"
-        "description": "补送计量单位。"
+        "displayName": "承诺补送单位"
+        "description": "这份补送承诺单上的计量单位。"
         "required": false
         "dataType":
           "base": "string"
           "array": false
       - "apiName": "promisedArrivalAt"
-        "displayName": "本份承诺到厂时间"
-        "description": "本份承诺到厂时间。"
+        "displayName": "承诺到厂时间"
+        "description": "供应商承诺补送物料到厂的时间。"
         "required": false
         "dataType":
           "base": "timestamp"
           "array": false
       - "apiName": "shipmentStatus"
-        "displayName": "本份承诺的发运情况"
-        "description": "本份承诺的发运情况。"
+        "displayName": "补送发运情况"
+        "description": "按补送承诺单关联的运单明细核对发运情况。"
         "required": false
         "dataType":
           "base": "string"
@@ -6521,9 +6521,9 @@
         "dataType":
           "base": "string"
           "array": true
-    "signatureVersion": "1.0.0"
+    "signatureVersion": "1.0.1"
     "trustedImplementation":
-      "digest": "10ad3e398db49e172dabc9b4369e28be42d210b097ff51622ac19773781c11b9"
+      "digest": "950133402f1f875e3aaddb10f7d31abb5f1070844b5598a663a147fd78a22823"
       "id": "inbound-example.ReviewReceiptFollowUp"
       "inputs":
         "receipt":
