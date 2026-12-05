@@ -237,3 +237,97 @@ def test_blind_oracle_distinguishes_qms_decision_from_supplier_commitment(evalua
         "unit": "套",
     }
     assert release["sources"] == [["QMS", "QD/20261202/001"]]
+
+
+def test_clarification_compares_canonical_titles_and_not_matched_aliases(evaluation):
+    _, grader, _ = evaluation
+    expected = {
+        "mode": "clarify",
+        "titleProperty": "name",
+        "visibleSources": [],
+        "rows": [{"type": "Item", "key": "A", "facts": {"name": "正式名称"}, "sources": []}],
+    }
+    row = {"objectType": "Item", "primaryKey": "A", "title": "正式名称", "matchedText": "旧称"}
+    trace = {
+        "submission": {"mode": "clarify", "sources": [{"call": "c1"}]},
+        "calls": [
+            {
+                "id": "c1",
+                "tool": "find_objects",
+                "requestId": "req",
+                "readContext": {"ontologyVersion": 1},
+                "rows": [row],
+            }
+        ],
+    }
+    assert grader.grade_turn(expected, trace, "", "UTC") == [True, True, True]
+    row.update(title="另一个名称", matchedText="正式名称")
+    assert grader.grade_turn(expected, trace, "", "UTC") == [False, True, True]
+
+
+def test_receipt_proof_requires_all_visible_slips_and_distinguishes_unknown_from_zero(evaluation):
+    _, grader, _ = evaluation
+    vouchers = [["WMS", "W1"], ["WMS", "W2"]]
+    slips = [
+        {
+            "type": "GoodsReceiptLine",
+            "key": key,
+            "facts": {"receivedQuantity": qty, "unit": "件"},
+            "sources": [voucher],
+        }
+        for key, qty, voucher in zip(["A", "B"], [2, 3], vouchers, strict=True)
+    ]
+    expected = {
+        "mode": "records",
+        "visibleSources": vouchers,
+        "receiptSlips": slips,
+        "receiptTotal": 5,
+        "rows": [
+            {
+                "type": "WaybillLine",
+                "key": "L",
+                "facts": {"receivedQuantity": 5},
+                "sources": vouchers,
+            }
+        ],
+    }
+    rows = [
+        {
+            "objectType": "GoodsReceiptLine",
+            "primaryKey": row["key"],
+            "properties": {
+                **row["facts"],
+                "sourceSystem": "WMS",
+                "sourceRecordId": row["sources"][0][1],
+            },
+        }
+        for row in slips
+    ]
+    trace = {
+        "submission": {"mode": "records", "sources": [{"call": "c1"}]},
+        "calls": [
+            {
+                "id": "c1",
+                "tool": "search_objects",
+                "requestId": "req",
+                "readContext": {"ontologyVersion": 1},
+                "rows": rows,
+            }
+        ],
+    }
+    assert all(grader.grade_turn(expected, trace, "两单分别为 2 件和 3 件，合计 5 件。", "UTC"))
+    rows.pop()
+    assert not all(grader.grade_turn(expected, trace, "实收合计 5 件。", "UTC"))
+    absent = {
+        "mode": "records",
+        "visibleSources": [],
+        "receiptUnknown": True,
+        "rows": [
+            {"type": "WaybillLine", "key": "L", "facts": {"receivedQuantity": None}, "sources": []}
+        ],
+    }
+    trace["calls"][0]["rows"] = [
+        {"objectType": "WaybillLine", "primaryKey": "L", "properties": {"receivedQuantity": None}}
+    ]
+    assert all(grader.grade_turn(absent, trace, "未签收，实收未记录。", "UTC"))
+    assert not all(grader.grade_turn(absent, trace, "未签收，实收 0 件。", "UTC"))
