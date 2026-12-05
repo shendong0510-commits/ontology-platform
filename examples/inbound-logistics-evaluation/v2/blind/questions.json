@@ -3,7 +3,7 @@
     "id": "bolt-receipt",
     "split": "blind",
     "category": "到货和收货进度",
-    "question": "二厂那批法兰螺栓，仓库是几点签收的？把收货单号也给我，我好销账。",
+    "question": "二厂那批法兰螺栓，仓库是几点签收的？把收货单号也给我，我要登记入账。",
     "asOf": "2026-11-30T10:18:00+08:00",
     "timeZone": "Asia/Shanghai"
   },
@@ -11,7 +11,7 @@
     "id": "module-readiness",
     "split": "blind",
     "category": "到货和收货进度",
-    "question": "二厂中午要的车身模块，东屿现在确认备了多少件？还有多少件没确认？",
+    "question": "二厂中午要的车身模块，东屿那边确认备好了多少件？还差多少件没确认？",
     "asOf": "2026-12-01T09:50:00+08:00",
     "timeZone": "Asia/Shanghai"
   },
@@ -35,7 +35,7 @@
     "id": "instrument-clip-variance",
     "split": "blind",
     "category": "数量差异",
-    "question": "二厂要给上午那批仪表卡扣做差异登记。仓库实点了多少件，短少和破损各有多少？",
+    "question": "二厂上午那批仪表卡扣，仓库实点了多少件？有没有短少或破损？",
     "asOf": "2026-12-01T10:40:00+08:00",
     "timeZone": "Asia/Shanghai"
   },
@@ -51,7 +51,7 @@
     "id": "electronics-signed-week",
     "split": "blind",
     "category": "供应商表现",
-    "question": "东屿这周有几票可以记进到货台账了？两厂都算，只看已经签到的，里面有几票准时？",
+    "question": "东屿这周两个厂一共到了几票？其中几票准时？还没签到的不算。",
     "asOf": "2026-12-02T14:08:00+08:00",
     "timeZone": "Asia/Shanghai"
   },
@@ -117,7 +117,7 @@
     "id": "quality-release-note",
     "split": "blind",
     "category": "质检处置",
-    "question": "二厂那批前座，质检放行的是哪种损伤？有几套可以按这个结论收下？",
+    "question": "二厂那批前座，有破损的里面质检放行了几套？是什么损伤？",
     "asOf": "2026-12-02T16:22:00+08:00",
     "timeZone": "Asia/Shanghai"
   }

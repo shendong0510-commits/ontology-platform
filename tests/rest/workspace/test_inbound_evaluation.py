@@ -142,6 +142,9 @@ def test_blind_questions_are_separate_from_the_reference_plans_and_other_banks()
 def test_blind_oracle_respects_sync_scope_and_follow_up_subject(evaluation):
     oracle, _, warehouse = evaluation
     answers = oracle.build(BLIND, warehouse)
+    assert (
+        answers["module-road-risk"][0]["rows"][0]["facts"]["dueAt"] == "2026-12-01T12:15:00+08:00"
+    )
     before, after = (answers[q][0] for q in ("unloading-before-sync", "unloading-at-sync"))
     assert before["rows"][0]["facts"] == {
         "eventKind": "开始卸货",

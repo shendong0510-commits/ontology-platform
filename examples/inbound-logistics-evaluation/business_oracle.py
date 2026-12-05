@@ -453,7 +453,12 @@ def shipment(db, plan, q, day):
         delay = int((when - q["arrival_window_end"]).total_seconds() // 60)
         if delay <= 0:
             raise ValueError("The shipment has no forecast delay")
-        facts = {"eta": when, "delayMinutes": delay, "status": "预计晚到"}
+        facts = {
+            "eta": when,
+            "dueAt": q["arrival_window_end"],
+            "delayMinutes": delay,
+            "status": "预计晚到",
+        }
         row = gold("WaybillLine", q["waybill_line_id"], facts, fields, [proof(q), proof(eta)])
         return function("AssessTransitArrivals", "Plant", q["plant_code"], [row], fields)
     raise ValueError(f"Unknown business question recipe {recipe}")

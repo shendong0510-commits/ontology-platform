@@ -41,6 +41,7 @@
       "material": "车身控制器",
       "fields": [
         "eta",
+        "dueAt",
         "delayMinutes"
       ]
     }
