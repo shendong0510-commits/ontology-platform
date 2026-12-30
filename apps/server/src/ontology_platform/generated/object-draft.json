@@ -1,0 +1,685 @@
+{
+  "$defs": {
+    "input": {
+      "$ref": "#/$defs/ref1"
+    },
+    "ref3": {
+      "additionalProperties": false,
+      "description": "停用必填，指定同类有效替代项或写明无替代的理由。",
+      "properties": {
+        "deadline": {
+          "format": "date",
+          "type": "string"
+        },
+        "noReplacementReason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "replacedBy": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "deadline",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "ref4": {
+      "enum": [
+        "folder",
+        "layers",
+        "box",
+        "truck",
+        "factory",
+        "store",
+        "users",
+        "chart",
+        "globe",
+        "briefcase",
+        "tag",
+        "network",
+        "file",
+        "person",
+        "barcode",
+        "pin",
+        "calendar",
+        "cart",
+        "clock",
+        "settings"
+      ],
+      "type": "string"
+    },
+    "ref5": {
+      "additionalProperties": false,
+      "properties": {
+        "interface": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "properties": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "interfaceProperty": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "property": {
+                "description": "当前对象已保存的属性编号",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "interfaceProperty",
+              "property"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "interface",
+        "properties"
+      ],
+      "type": "object"
+    },
+    "ref6": {
+      "additionalProperties": false,
+      "description": "标签只在所属域内分组与筛选。未填写主标签时归入未分组。",
+      "properties": {
+        "others": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "primary": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ref7": {
+      "additionalProperties": false,
+      "description": "按对象的授权厂和业务日解释编号末段。属性引用使用本对象内的稳定标识。",
+      "properties": {
+        "businessDate": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "code": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "separator": {
+          "description": "一个可见的 ASCII 标点，按字面分隔。",
+          "maxLength": 1,
+          "minLength": 1,
+          "pattern": "^[\\x21-\\x2F\\x3A-\\x40\\x5B-\\x60\\x7B-\\x7E]$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "businessDate",
+        "code",
+        "separator"
+      ],
+      "type": "object"
+    },
+    "ref10": {
+      "additionalProperties": false,
+      "properties": {
+        "fieldId": {
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "column"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "nativeType": {
+          "description": "完整原生类型，含小数精度和标度",
+          "minLength": 1,
+          "type": "string"
+        },
+        "sourceTimezone": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tableId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "nativeType",
+        "tableId"
+      ],
+      "type": "object"
+    },
+    "ref11": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "schemaId": {
+          "type": "string"
+        },
+        "tableId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "tableUuid": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "namespace",
+        "schemaId",
+        "tableId"
+      ],
+      "type": "object"
+    },
+    "ref9": {
+      "additionalProperties": false,
+      "properties": {
+        "baseType": {
+          "enum": [
+            "string",
+            "integer"
+          ],
+          "type": "string"
+        },
+        "key": {
+          "$ref": "#/$defs/ref10"
+        },
+        "table": {
+          "$ref": "#/$defs/ref11"
+        }
+      },
+      "required": [
+        "baseType",
+        "key",
+        "table"
+      ],
+      "type": "object"
+    },
+    "ref8": {
+      "additionalProperties": false,
+      "properties": {
+        "extensions": {
+          "items": {
+            "$ref": "#/$defs/ref9"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "table"
+          ],
+          "type": "string"
+        },
+        "main": {
+          "$ref": "#/$defs/ref11"
+        }
+      },
+      "required": [
+        "extensions",
+        "kind",
+        "main"
+      ],
+      "type": "object"
+    },
+    "ref12": {
+      "enum": [
+        "trial",
+        "active",
+        "deprecated"
+      ],
+      "type": "string"
+    },
+    "ref13": {
+      "enum": [
+        "prominent",
+        "normal",
+        "hidden"
+      ],
+      "type": "string"
+    },
+    "ref2": {
+      "description": "未映射的对象允许先填业务字段。",
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "apiName": {
+          "type": "string"
+        },
+        "colorHue": {
+          "maximum": 359,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "dataScope": {
+          "enum": [
+            "plant",
+            "domain"
+          ],
+          "type": "string"
+        },
+        "deprecation": {
+          "$ref": "#/$defs/ref3"
+        },
+        "description": {
+          "type": "string"
+        },
+        "domainId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "grain": {
+          "type": "string"
+        },
+        "icon": {
+          "$ref": "#/$defs/ref4"
+        },
+        "implements": {
+          "items": {
+            "$ref": "#/$defs/ref5"
+          },
+          "type": "array"
+        },
+        "kind": {
+          "enum": [
+            "objectType"
+          ],
+          "type": "string"
+        },
+        "labels": {
+          "$ref": "#/$defs/ref6"
+        },
+        "lookupRequires": {
+          "description": "按本类型已保存的外键属性指定查找前提。省略角色时按目标类型 API 名首字母小写推断。",
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "property": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "role": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "property"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        },
+        "name": {
+          "type": "string"
+        },
+        "plantPropertyId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "primaryKey": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "scopedIdentifier": {
+          "$ref": "#/$defs/ref7"
+        },
+        "source": {
+          "description": "省略表示待补来源，不自动选择行动供数",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ref8"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "action"
+                  ],
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "stableId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ref12"
+        },
+        "systemOfRecord": {
+          "type": "string"
+        },
+        "title": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "visibility": {
+          "$ref": "#/$defs/ref13"
+        }
+      },
+      "required": [
+        "domainId",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "ref16": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "description": "规范文本，数值也使用字符串",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "ref17": {
+      "additionalProperties": false,
+      "description": "含端点。文本比较长度，数值、日期和时间比较对应类型的值。",
+      "minProperties": 1,
+      "properties": {
+        "max": {
+          "type": "string"
+        },
+        "min": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ref15": {
+      "additionalProperties": false,
+      "properties": {
+        "oneOf": {
+          "$ref": "#/$defs/ref16"
+        },
+        "pattern": {
+          "description": "无锚点的整值正则",
+          "type": "string"
+        },
+        "range": {
+          "$ref": "#/$defs/ref17"
+        }
+      },
+      "type": "object"
+    },
+    "ref14": {
+      "additionalProperties": false,
+      "properties": {
+        "aggregatable": {
+          "type": "boolean"
+        },
+        "apiName": {
+          "type": "string"
+        },
+        "baseType": {
+          "enum": [
+            "string",
+            "integer",
+            "decimal",
+            "boolean",
+            "date",
+            "timestamp"
+          ],
+          "type": "string"
+        },
+        "constraints": {
+          "$ref": "#/$defs/ref15"
+        },
+        "deprecation": {
+          "$ref": "#/$defs/ref3"
+        },
+        "description": {
+          "type": "string"
+        },
+        "displayFormat": {
+          "type": "string"
+        },
+        "filterable": {
+          "type": "boolean"
+        },
+        "name": {
+          "type": "string"
+        },
+        "plannedTimeOf": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "code",
+            "name",
+            "status",
+            "plannedTime",
+            "actualTime",
+            "deadline",
+            "quantity",
+            "amount"
+          ],
+          "type": "string"
+        },
+        "searchable": {
+          "type": "boolean"
+        },
+        "sensitive": {
+          "type": "boolean"
+        },
+        "sharedProperty": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "source": {
+          "description": "省略表示尚未指定取值来源",
+          "oneOf": [
+            {
+              "$ref": "#/$defs/ref10"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "action"
+                  ],
+                  "type": "string"
+                },
+                "required": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "kind"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "stableId": {
+          "description": "仅已保存的属性携带，改名和换序时保持不变",
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ref12"
+        },
+        "unit": {
+          "additionalProperties": false,
+          "maxProperties": 1,
+          "minProperties": 1,
+          "properties": {
+            "fixed": {
+              "type": "string"
+            },
+            "fromProperty": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "type": "object"
+        },
+        "valueType": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "visibility": {
+          "$ref": "#/$defs/ref13"
+        }
+      },
+      "type": "object"
+    },
+    "ref1": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref2"
+        },
+        {
+          "properties": {
+            "properties": {
+              "items": {
+                "$ref": "#/$defs/ref14"
+              },
+              "type": "array"
+            },
+            "propertyRefs": {
+              "additionalProperties": false,
+              "description": "按本次提交的属性下标从零引用，保存时换成稳定编号。同一项不能再指定编号。",
+              "properties": {
+                "plantPropertyId": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "primaryKey": {
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "title": {
+                  "minimum": 0,
+                  "type": "integer"
+                }
+              },
+              "type": "object"
+            }
+          },
+          "type": "object"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "ref19": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref14"
+        },
+        {
+          "properties": {
+            "stableId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ref12"
+            }
+          },
+          "required": [
+            "stableId",
+            "status"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref18": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref2"
+        },
+        {
+          "properties": {
+            "properties": {
+              "items": {
+                "$ref": "#/$defs/ref19"
+              },
+              "type": "array"
+            },
+            "stableId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ref12"
+            }
+          },
+          "required": [
+            "properties",
+            "stableId",
+            "status"
+          ],
+          "type": "object"
+        }
+      ],
+      "description": "保存成功后对象及每个属性均带稳定标识和状态。",
+      "unevaluatedProperties": false
+    }
+  },
+  "$ref": "#/$defs/ref18",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "分配标识后存储的对象类型草稿。字段类型与提交文档共用 REST 契约。"
+}

@@ -1,0 +1,39 @@
+/* 总览页面布局样式：对象和分组入口按当前范围展示。 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-5);
+  width:min(100%,1280px);
+  margin-inline:auto;
+}
+
+.changesWrap {
+  display: flex;
+  flex-direction: column;
+}
+
+.directory { display:grid; gap:24px; min-width:0; }
+.directory section { min-width:0; }
+.directory a { text-decoration:none; color:inherit; }
+.heading,.heading a,.meta,.objectTitle,.groups a,.empty,.empty a { display:flex; align-items:center; gap:8px; min-width:0; }
+.heading { margin-bottom:14px; gap:18px; }
+.heading h2 { font-size:16px; font-weight:600; margin-right:auto; }
+.heading a,.empty a,.retry { font-size:13px; color:var(--ui-accent); gap:5px; }
+.heading a:hover,.empty a:hover { text-decoration:underline; }
+.objects,.groups { display:grid; grid-template-columns:repeat(auto-fill,minmax(min(315px,100%),1fr)); gap:14px; }
+.groups { grid-template-columns:repeat(auto-fill,minmax(min(216px,100%),1fr)); max-height:195px; overflow:auto; gap:10px; }
+.tile,.groups a,.empty { border:1px solid var(--ui-border); background:var(--ui-bg); border-radius:var(--ui-radius-md); padding:16px; }
+.groups a { padding:12px; gap:10px; }
+.groups a > svg { margin-left:auto; color:var(--ui-text-muted); flex-shrink:0; }
+.tile { display:flex; gap:12px; flex-direction:column; min-width:0; }
+.tile:hover,.groups a:hover { border-color:var(--ui-accent); background:var(--ui-bg-subtle); }
+.objectTitle strong,.groups a span,.meta span,.meta code { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.objectTitle strong { font-weight:600; font-size:15px; }
+.objectTitle small { color:var(--ui-status-warn); margin-left:auto; white-space:nowrap; }
+.tile p { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; font-size:13px; color:var(--ui-text-secondary); }
+.meta { margin-top:auto; padding-top:12px; border-top:1px solid var(--ui-border); font-size:13px; color:var(--ui-text-secondary); }
+.meta code { font-size:12px; margin-left:auto; }
+.message,.empty { color:var(--ui-text-secondary); }
+.empty { flex-wrap:wrap; gap:18px; background:var(--ui-bg-subtle); }
+.retry { padding:0; border:0; background:none; cursor:pointer; }

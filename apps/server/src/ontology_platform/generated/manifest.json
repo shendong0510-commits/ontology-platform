@@ -1,0 +1,1438 @@
+{
+  "$defs": {
+    "attribution": {
+      "additionalProperties": false,
+      "properties": {
+        "basis": {
+          "oneOf": [
+            {
+              "const": "even"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "property": {
+                  "pattern": "^[A-Z][A-Za-z0-9_]*[.][a-z][A-Za-z0-9_]*$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "property"
+              ],
+              "type": "object"
+            }
+          ]
+        },
+        "entry": {
+          "$ref": "#/$defs/name"
+        },
+        "implementation": {
+          "const": "attribution"
+        }
+      },
+      "required": [
+        "basis",
+        "entry",
+        "implementation"
+      ],
+      "type": "object"
+    },
+    "entry": {
+      "additionalProperties": false,
+      "else": {
+        "properties": {
+          "function": false,
+          "module": false,
+          "outputs": {
+            "additionalProperties": {
+              "required": [
+                "cases"
+              ]
+            }
+          }
+        }
+      },
+      "if": {
+        "properties": {
+          "implementation": {
+            "const": "python"
+          }
+        }
+      },
+      "properties": {
+        "appliesAt": {
+          "$ref": "#/$defs/name"
+        },
+        "entry": {
+          "$ref": "#/$defs/name"
+        },
+        "function": {
+          "$ref": "#/$defs/name"
+        },
+        "implementation": {
+          "enum": [
+            "expression",
+            "python"
+          ]
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/input"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "type": "object"
+        },
+        "module": {
+          "pattern": "^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)*$",
+          "type": "string"
+        },
+        "objectType": {
+          "$ref": "#/$defs/name"
+        },
+        "outputs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/output"
+          },
+          "minProperties": 1,
+          "propertyNames": {
+            "$ref": "#/$defs/name"
+          },
+          "type": "object"
+        },
+        "validFrom": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "validUntil": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "entry",
+        "implementation",
+        "inputs",
+        "objectType",
+        "outputs",
+        "validFrom"
+      ],
+      "then": {
+        "properties": {
+          "outputs": {
+            "additionalProperties": {
+              "properties": {
+                "cases": false
+              }
+            }
+          }
+        },
+        "required": [
+          "function",
+          "module"
+        ]
+      },
+      "type": "object"
+    },
+    "input": {
+      "additionalProperties": false,
+      "properties": {
+        "cutoff": {
+          "$ref": "#/$defs/name"
+        },
+        "label": {
+          "pattern": "\\S",
+          "type": "string"
+        },
+        "source": {
+          "additionalProperties": false,
+          "maxProperties": 1,
+          "minProperties": 1,
+          "properties": {
+            "aggregate": {
+              "additionalProperties": false,
+              "properties": {
+                "link": {
+                  "$ref": "#/$defs/name"
+                },
+                "op": {
+                  "enum": [
+                    "count",
+                    "countDistinct",
+                    "sum",
+                    "avg",
+                    "min",
+                    "max"
+                  ]
+                },
+                "value": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/$defs/name"
+                    },
+                    {
+                      "additionalProperties": false,
+                      "properties": {
+                        "elapsed": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "end": {
+                              "$ref": "#/$defs/name"
+                            },
+                            "start": {
+                              "$ref": "#/$defs/name"
+                            },
+                            "unit": {
+                              "enum": [
+                                "second",
+                                "minute",
+                                "hour",
+                                "day"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "end",
+                            "start",
+                            "unit"
+                          ],
+                          "type": "object"
+                        }
+                      },
+                      "required": [
+                        "elapsed"
+                      ],
+                      "type": "object"
+                    }
+                  ]
+                },
+                "where": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "link",
+                "op"
+              ],
+              "type": "object"
+            },
+            "objects": {
+              "additionalProperties": false,
+              "properties": {
+                "link": {
+                  "$ref": "#/$defs/name"
+                },
+                "select": {
+                  "items": {
+                    "$ref": "#/$defs/name"
+                  },
+                  "minItems": 1,
+                  "type": "array",
+                  "uniqueItems": true
+                },
+                "where": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "link",
+                "select"
+              ],
+              "type": "object"
+            },
+            "parameter": {
+              "const": true
+            },
+            "property": {
+              "$ref": "#/$defs/name"
+            }
+          },
+          "type": "object"
+        },
+        "type": {
+          "enum": [
+            "integer",
+            "decimal",
+            "string",
+            "boolean",
+            "timestamp",
+            "date",
+            "objects"
+          ]
+        },
+        "unit": {
+          "pattern": "\\S",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "source",
+        "type"
+      ],
+      "type": "object"
+    },
+    "measure": {
+      "additionalProperties": false,
+      "dependentRequired": {
+        "balance": [
+          "baseline"
+        ]
+      },
+      "properties": {
+        "aliases": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "balance": {
+          "additionalProperties": false,
+          "properties": {
+            "deductions": {
+              "items": {
+                "$ref": "#/$defs/name"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "name": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "deductions",
+            "name"
+          ],
+          "type": "object"
+        },
+        "baseline": {
+          "additionalProperties": false,
+          "properties": {
+            "differenceName": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "quantity": {
+              "$ref": "#/$defs/name"
+            },
+            "unit": {
+              "$ref": "#/$defs/name"
+            }
+          },
+          "required": [
+            "differenceName",
+            "quantity",
+            "unit"
+          ],
+          "type": "object"
+        },
+        "empty": {
+          "enum": [
+            "zero",
+            "unknown"
+          ]
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "parent": {
+          "additionalProperties": false,
+          "properties": {
+            "link": {
+              "$ref": "#/$defs/name"
+            },
+            "subjectLink": {
+              "$ref": "#/$defs/name"
+            },
+            "where": {
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "eq"
+                    },
+                    "property": {
+                      "$ref": "#/$defs/name"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/ref1"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "property",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "const": "in"
+                    },
+                    "property": {
+                      "$ref": "#/$defs/name"
+                    },
+                    "values": {
+                      "items": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "maxItems": 500,
+                      "minItems": 1,
+                      "type": "array",
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "property",
+                    "values"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "link",
+            "subjectLink",
+            "where"
+          ],
+          "type": "object"
+        },
+        "quantity": {
+          "$ref": "#/$defs/name"
+        },
+        "subjectLink": {
+          "$ref": "#/$defs/name"
+        },
+        "timestamps": {
+          "items": {
+            "$ref": "#/$defs/name"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "unit": {
+          "$ref": "#/$defs/name"
+        }
+      },
+      "required": [
+        "empty",
+        "name",
+        "quantity",
+        "subjectLink",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "name": {
+      "$ref": "#/$defs/ref2"
+    },
+    "output": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref3"
+        },
+        {
+          "properties": {
+            "cases": {
+              "items": {
+                "properties": {
+                  "value": {
+                    "$ref": "#/$defs/ref5"
+                  },
+                  "when": {
+                    "$ref": "#/$defs/ref5"
+                  }
+                }
+              },
+              "maxItems": 512
+            },
+            "label": {
+              "pattern": "\\S"
+            },
+            "metric": false
+          }
+        }
+      ]
+    },
+    "query": {
+      "additionalProperties": false,
+      "if": {
+        "required": [
+          "measure"
+        ]
+      },
+      "properties": {
+        "columns": {
+          "$ref": "#/$defs/ref7"
+        },
+        "entry": {
+          "$ref": "#/$defs/name"
+        },
+        "implementation": {
+          "const": "view"
+        },
+        "measure": {
+          "$ref": "#/$defs/measure"
+        },
+        "operation": {
+          "enum": [
+            "objects",
+            "aggregate"
+          ]
+        },
+        "parameters": {
+          "additionalProperties": false,
+          "type": "object"
+        },
+        "request": {
+          "$ref": "#/$defs/ref8"
+        },
+        "view": {
+          "additionalProperties": false,
+          "properties": {
+            "catalog": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "database": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "name": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "catalog",
+            "database",
+            "name"
+          ],
+          "type": "object"
+        }
+      },
+      "required": [
+        "columns",
+        "entry",
+        "implementation",
+        "operation",
+        "request",
+        "view"
+      ],
+      "then": {
+        "properties": {
+          "operation": {
+            "const": "objects"
+          }
+        }
+      },
+      "type": "object"
+    },
+    "ref1": {
+      "description": "小数使用十进制字符串，时间带偏移",
+      "type": [
+        "string",
+        "integer",
+        "boolean"
+      ]
+    },
+    "ref2": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,99}$",
+      "type": "string"
+    },
+    "ref4": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "description": "expression.json 约束的输出表达式",
+          "type": "object"
+        },
+        "when": {
+          "description": "expression.json 约束的布尔表达式",
+          "type": "object"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "ref3": {
+      "additionalProperties": false,
+      "properties": {
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/ref4"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "metric": {
+          "additionalProperties": false,
+          "properties": {
+            "direction": {
+              "enum": [
+                "min",
+                "max"
+              ],
+              "type": "string"
+            },
+            "forecast": {
+              "type": "boolean"
+            },
+            "standard": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "direction",
+            "forecast",
+            "standard"
+          ],
+          "type": "object"
+        },
+        "milliseconds": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "decimal",
+            "boolean",
+            "date",
+            "timestamp",
+            "duration"
+          ],
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "type"
+      ],
+      "type": "object"
+    },
+    "ref6": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "规则节点只引用声明输入和有类型的常量。各运算的度量及分支按登记规则进一步核验。",
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "field"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "required": [
+            "constant",
+            "measure"
+          ]
+        },
+        {
+          "maxProperties": 3,
+          "properties": {
+            "op": {
+              "enum": [
+                "add",
+                "subtract",
+                "lt",
+                "le",
+                "eq",
+                "and",
+                "or"
+              ]
+            }
+          },
+          "required": [
+            "left",
+            "op",
+            "right"
+          ]
+        },
+        {
+          "maxProperties": 4,
+          "properties": {
+            "op": {
+              "const": "if"
+            }
+          },
+          "required": [
+            "op",
+            "otherwise",
+            "then",
+            "when"
+          ]
+        },
+        {
+          "maxProperties": 4,
+          "properties": {
+            "op": {
+              "const": "within"
+            }
+          },
+          "required": [
+            "endExclusive",
+            "op",
+            "start",
+            "value"
+          ]
+        },
+        {
+          "maxProperties": 5,
+          "properties": {
+            "op": {
+              "const": "elapsed"
+            }
+          },
+          "required": [
+            "from",
+            "measure",
+            "op",
+            "rounding",
+            "to"
+          ]
+        }
+      ],
+      "properties": {
+        "constant": {
+          "type": [
+            "string",
+            "integer",
+            "boolean"
+          ]
+        },
+        "endExclusive": {
+          "$ref": "#/$defs/ref6"
+        },
+        "field": {
+          "$ref": "#/$defs/ref2"
+        },
+        "from": {
+          "$ref": "#/$defs/ref6"
+        },
+        "left": {
+          "$ref": "#/$defs/ref6"
+        },
+        "measure": {
+          "additionalProperties": false,
+          "properties": {
+            "milliseconds": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": {
+              "enum": [
+                "integer",
+                "decimal",
+                "timestamp",
+                "boolean",
+                "duration"
+              ]
+            },
+            "unit": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        "op": {
+          "enum": [
+            "add",
+            "subtract",
+            "lt",
+            "le",
+            "eq",
+            "and",
+            "or",
+            "if",
+            "within",
+            "elapsed"
+          ]
+        },
+        "otherwise": {
+          "$ref": "#/$defs/ref6"
+        },
+        "right": {
+          "$ref": "#/$defs/ref6"
+        },
+        "rounding": {
+          "enum": [
+            "floor",
+            "truncate",
+            "half_up"
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/ref6"
+        },
+        "then": {
+          "$ref": "#/$defs/ref6"
+        },
+        "to": {
+          "$ref": "#/$defs/ref6"
+        },
+        "value": {
+          "$ref": "#/$defs/ref6"
+        },
+        "when": {
+          "$ref": "#/$defs/ref6"
+        }
+      },
+      "type": "object"
+    },
+    "ref5": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "additionalProperties": false,
+      "description": "规则节点只引用声明输入和有类型的常量。各运算的度量及分支按登记规则进一步核验。",
+      "oneOf": [
+        {
+          "maxProperties": 1,
+          "required": [
+            "field"
+          ]
+        },
+        {
+          "maxProperties": 2,
+          "required": [
+            "constant",
+            "measure"
+          ]
+        },
+        {
+          "maxProperties": 3,
+          "properties": {
+            "op": {
+              "enum": [
+                "add",
+                "subtract",
+                "lt",
+                "le",
+                "eq",
+                "and",
+                "or"
+              ]
+            }
+          },
+          "required": [
+            "left",
+            "op",
+            "right"
+          ]
+        },
+        {
+          "maxProperties": 4,
+          "properties": {
+            "op": {
+              "const": "if"
+            }
+          },
+          "required": [
+            "op",
+            "otherwise",
+            "then",
+            "when"
+          ]
+        },
+        {
+          "maxProperties": 4,
+          "properties": {
+            "op": {
+              "const": "within"
+            }
+          },
+          "required": [
+            "endExclusive",
+            "op",
+            "start",
+            "value"
+          ]
+        },
+        {
+          "maxProperties": 5,
+          "properties": {
+            "op": {
+              "const": "elapsed"
+            }
+          },
+          "required": [
+            "from",
+            "measure",
+            "op",
+            "rounding",
+            "to"
+          ]
+        }
+      ],
+      "properties": {
+        "constant": {
+          "type": [
+            "string",
+            "integer",
+            "boolean"
+          ]
+        },
+        "endExclusive": {
+          "$ref": "#/$defs/ref6"
+        },
+        "field": {
+          "$ref": "#/$defs/ref2"
+        },
+        "from": {
+          "$ref": "#/$defs/ref6"
+        },
+        "left": {
+          "$ref": "#/$defs/ref6"
+        },
+        "measure": {
+          "additionalProperties": false,
+          "properties": {
+            "milliseconds": {
+              "minimum": 1,
+              "type": "integer"
+            },
+            "type": {
+              "enum": [
+                "integer",
+                "decimal",
+                "timestamp",
+                "boolean",
+                "duration"
+              ]
+            },
+            "unit": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "type": "object"
+        },
+        "op": {
+          "enum": [
+            "add",
+            "subtract",
+            "lt",
+            "le",
+            "eq",
+            "and",
+            "or",
+            "if",
+            "within",
+            "elapsed"
+          ]
+        },
+        "otherwise": {
+          "$ref": "#/$defs/ref6"
+        },
+        "right": {
+          "$ref": "#/$defs/ref6"
+        },
+        "rounding": {
+          "enum": [
+            "floor",
+            "truncate",
+            "half_up"
+          ]
+        },
+        "start": {
+          "$ref": "#/$defs/ref6"
+        },
+        "then": {
+          "$ref": "#/$defs/ref6"
+        },
+        "to": {
+          "$ref": "#/$defs/ref6"
+        },
+        "value": {
+          "$ref": "#/$defs/ref6"
+        },
+        "when": {
+          "$ref": "#/$defs/ref6"
+        }
+      },
+      "type": "object"
+    },
+    "ref7": {
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "metric": {
+                "maximum": 9,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "metric"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "description": "视图列到所选属性、分组属性或统计项的映射，统计项序号从零开始。",
+      "minProperties": 1,
+      "type": "object"
+    },
+    "ref9": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "count"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "countDistinct",
+                "sum",
+                "avg",
+                "min",
+                "max"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "description": "待统计的属性名，或两个时间属性之差",
+              "oneOf": [
+                {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "elapsed": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "end": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "start": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "unit": {
+                          "enum": [
+                            "second",
+                            "minute",
+                            "hour",
+                            "day"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "end",
+                        "start",
+                        "unit"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "elapsed"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref10": {
+      "description": "最多 8 层、100 个条件",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "eq",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "startsWith",
+                "contains"
+              ],
+              "type": "string"
+            },
+            "property": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/ref1"
+            }
+          },
+          "required": [
+            "op",
+            "property",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "in"
+              ],
+              "type": "string"
+            },
+            "property": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "values": {
+              "items": {
+                "$ref": "#/$defs/ref1"
+              },
+              "maxItems": 500,
+              "type": "array"
+            }
+          },
+          "required": [
+            "op",
+            "property",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "isNull"
+              ],
+              "type": "string"
+            },
+            "property": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "property"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "cmp": {
+              "enum": [
+                "eq",
+                "gt",
+                "gte",
+                "lt",
+                "lte"
+              ],
+              "type": "string"
+            },
+            "left": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "compare"
+              ],
+              "type": "string"
+            },
+            "right": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "cmp",
+            "left",
+            "op",
+            "right"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "conditions": {
+              "items": {
+                "$ref": "#/$defs/ref10"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "type": "array"
+            },
+            "op": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "conditions",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "condition": {
+              "$ref": "#/$defs/ref10"
+            },
+            "op": {
+              "enum": [
+                "not"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "condition",
+            "op"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref8": {
+      "additionalProperties": false,
+      "description": "无参数的单类型读法。清单使用 API 名，登记后按稳定标识解析。",
+      "properties": {
+        "groupBy": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/ref9"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array"
+        },
+        "objectSet": {
+          "additionalProperties": false,
+          "properties": {
+            "objectType": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "where": {
+              "$ref": "#/$defs/ref10"
+            }
+          },
+          "required": [
+            "objectType"
+          ],
+          "type": "object"
+        },
+        "select": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "objectSet"
+      ],
+      "type": "object"
+    },
+    "ref11": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.+!-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "ref12": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$",
+      "type": "string"
+    },
+    "ref13": {
+      "maxLength": 80,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$",
+      "type": "string"
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "只读发布目录的清单。该版本包含 Python 入口时必须同时声明制品。",
+  "else": {
+    "properties": {
+      "artifact": false,
+      "dependencies": {
+        "maxItems": 0
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "entries": {
+        "contains": {
+          "properties": {
+            "implementation": {
+              "const": "python"
+            }
+          }
+        }
+      }
+    }
+  },
+  "properties": {
+    "artifact": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*[.]zip$",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "sha256"
+      ],
+      "type": "object"
+    },
+    "dependencies": {
+      "items": {
+        "$ref": "#/$defs/ref11"
+      },
+      "type": "array"
+    },
+    "entries": {
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/entry"
+          },
+          {
+            "$ref": "#/$defs/query"
+          },
+          {
+            "$ref": "#/$defs/attribution"
+          }
+        ]
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "package": {
+      "$ref": "#/$defs/ref12"
+    },
+    "python": {
+      "const": "3.15"
+    },
+    "readOnly": {
+      "const": true
+    },
+    "version": {
+      "$ref": "#/$defs/ref13"
+    }
+  },
+  "required": [
+    "dependencies",
+    "entries",
+    "package",
+    "readOnly",
+    "version"
+  ],
+  "then": {
+    "required": [
+      "artifact",
+      "python"
+    ]
+  },
+  "type": "object"
+}

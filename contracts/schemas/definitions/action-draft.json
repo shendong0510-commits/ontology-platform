@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/definitions/action-draft.json",
+  "description": "行动模板只保存稳定引用、参数和条件。版本及效果由发布生成。",
+  "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/SavedActionDraft",
+  "$defs": {
+    "input": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionDraft"}
+  }
+}

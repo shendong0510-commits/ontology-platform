@@ -1,0 +1,42 @@
+name: 缺陷反馈
+description: 反馈运行错误、建模或接口异常（安全问题请先查阅 SECURITY.md）
+body:
+  - type: markdown
+    attributes:
+      value: |
+        提交前请先脱敏，隐去真实凭据、令牌与私有业务数据，并改用简短脱敏摘要代替原始完整日志。涉及安全问题请先阅读仓库根目录的 SECURITY.md 并通过简短联系请求转入私下沟通。
+  - type: textarea
+    id: steps
+    attributes:
+      label: 复现步骤
+      description: 简述从启动到触发问题的最小操作步骤或命令
+      placeholder: |
+        1. 执行的命令或页面操作
+        2. 涉及的对象、接口或脚本
+    validations:
+      required: true
+  - type: textarea
+    id: expected_actual
+    attributes:
+      label: 预期结果与实测结果
+      description: 说明预期行为与实际现象，可附脱敏后的简短错误摘要
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: 运行环境
+      description: 填写操作系统、Python、Node、Docker Compose 等信息，使用 WSL 时可一并注明
+      placeholder: |
+        - 操作系统与是否使用 WSL
+        - Python 与 Node 版本
+        - 是否启用本机数据湖或身份服务
+    validations:
+      required: true
+  - type: checkboxes
+    id: sanitization
+    attributes:
+      label: 提交前确认
+      options:
+        - label: 已完成脱敏，内容不含安全漏洞详情、凭据、令牌、原始完整日志或私有业务数据
+          required: true

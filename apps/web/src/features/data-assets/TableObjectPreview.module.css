@@ -1,0 +1,86 @@
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bar > span,
+.caption,
+.message {
+  color: var(--ui-text-secondary);
+  margin: 0;
+}
+
+.bar strong {
+  font-weight: 500;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.viewport {
+  max-height: min(340px, 45vh);
+  overflow: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+.previewTable {
+  min-width: 100%;
+  border-spacing: 0;
+  border-collapse: separate;
+  font-family: var(--ui-font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  text-align: left;
+}
+
+.previewTable th,
+.previewTable td {
+  padding: 6px 10px;
+  white-space: nowrap;
+  max-width: 300px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid var(--ui-border);
+  border-right: 1px solid var(--ui-border);
+}
+
+.previewTable th {
+  background-color: var(--ui-bg-subtle);
+  font-weight: 500;
+}
+
+.previewTable th span {
+  display: block;
+  font-weight: normal;
+  color: var(--ui-text-secondary);
+}
+
+.previewTable thead th {
+  position: sticky;
+  top: 0;
+}
+
+.previewTable tbody th {
+  width: 38px;
+  text-align: right;
+}
+
+.previewTable tr:last-child td,
+.previewTable tbody tr:last-child th {
+  border-bottom: none;
+}
+
+.previewTable tr > :last-child {
+  border-right: none;
+}

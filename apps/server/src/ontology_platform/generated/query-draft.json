@@ -1,0 +1,836 @@
+{
+  "$defs": {
+    "input": {
+      "$ref": "#/$defs/ref1"
+    },
+    "ref3": {
+      "additionalProperties": {
+        "oneOf": [
+          {
+            "minLength": 1,
+            "type": "string"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "metric": {
+                "maximum": 9,
+                "minimum": 0,
+                "type": "integer"
+              }
+            },
+            "required": [
+              "metric"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "description": "视图列到所选属性、分组属性或统计项的映射，统计项序号从零开始。",
+      "minProperties": 1,
+      "type": "object"
+    },
+    "ref4": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.+!-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "ref5": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,99}$",
+      "type": "string"
+    },
+    "ref7": {
+      "description": "小数使用十进制字符串，时间带偏移",
+      "type": [
+        "string",
+        "integer",
+        "boolean"
+      ]
+    },
+    "ref6": {
+      "additionalProperties": false,
+      "dependentRequired": {
+        "balance": [
+          "baseline"
+        ]
+      },
+      "description": "只读查询登记时绑定到本体的稳定引用，保存时与清单复核。",
+      "properties": {
+        "aliases": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "balance": {
+          "additionalProperties": false,
+          "description": "在基准与主量的差额上再扣除同一批明细中的附加量，保留正负号",
+          "properties": {
+            "deductions": {
+              "items": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "minItems": 1,
+              "type": "array",
+              "uniqueItems": true
+            },
+            "name": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "deductions",
+            "name"
+          ],
+          "type": "object"
+        },
+        "baseline": {
+          "additionalProperties": false,
+          "description": "每个主体取一次基准，按基准量减同单位合计计算差额",
+          "properties": {
+            "differenceName": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "quantity": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "unit": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "differenceName",
+            "quantity",
+            "unit"
+          ],
+          "type": "object"
+        },
+        "empty": {
+          "description": "仅在已证实覆盖全部原始明细时适用",
+          "enum": [
+            "zero",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "parent": {
+          "additionalProperties": false,
+          "properties": {
+            "foreignKey": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "link": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "objectType": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "primaryKey": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "subjectForeignKey": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "subjectLink": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "where": {
+              "oneOf": [
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "eq"
+                      ],
+                      "type": "string"
+                    },
+                    "property": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "value": {
+                      "$ref": "#/$defs/ref7"
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "property",
+                    "value"
+                  ],
+                  "type": "object"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "in"
+                      ],
+                      "type": "string"
+                    },
+                    "property": {
+                      "format": "uuid",
+                      "type": "string"
+                    },
+                    "values": {
+                      "items": {
+                        "minLength": 1,
+                        "pattern": "\\S",
+                        "type": "string"
+                      },
+                      "maxItems": 500,
+                      "minItems": 1,
+                      "type": "array",
+                      "uniqueItems": true
+                    }
+                  },
+                  "required": [
+                    "op",
+                    "property",
+                    "values"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "foreignKey",
+            "link",
+            "objectType",
+            "primaryKey",
+            "subjectForeignKey",
+            "subjectLink",
+            "where"
+          ],
+          "type": "object"
+        },
+        "primaryKey": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "quantity": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "subject": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "subjectForeignKey": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "subjectKey": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "subjectLink": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "timestamps": {
+          "description": "依次不早于前项且不晚于观察时点的实际时刻",
+          "items": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "unit": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "empty",
+        "name",
+        "primaryKey",
+        "quantity",
+        "subject",
+        "subjectForeignKey",
+        "subjectKey",
+        "subjectLink",
+        "unit"
+      ],
+      "type": "object"
+    },
+    "ref8": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$",
+      "type": "string"
+    },
+    "ref9": {
+      "maxLength": 80,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$",
+      "type": "string"
+    },
+    "ref10": {
+      "additionalProperties": false,
+      "description": "标签只在所属域内分组与筛选。未填写主标签时归入未分组。",
+      "properties": {
+        "others": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "primary": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ref12": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "count"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "countDistinct",
+                "sum",
+                "avg",
+                "min",
+                "max"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "description": "待统计的属性名，或两个时间属性之差",
+              "oneOf": [
+                {
+                  "minLength": 1,
+                  "type": "string"
+                },
+                {
+                  "additionalProperties": false,
+                  "properties": {
+                    "elapsed": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "end": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "start": {
+                          "minLength": 1,
+                          "type": "string"
+                        },
+                        "unit": {
+                          "enum": [
+                            "second",
+                            "minute",
+                            "hour",
+                            "day"
+                          ],
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "end",
+                        "start",
+                        "unit"
+                      ],
+                      "type": "object"
+                    }
+                  },
+                  "required": [
+                    "elapsed"
+                  ],
+                  "type": "object"
+                }
+              ]
+            }
+          },
+          "required": [
+            "op",
+            "value"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref13": {
+      "description": "最多 8 层、100 个条件",
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "eq",
+                "gt",
+                "gte",
+                "lt",
+                "lte",
+                "startsWith",
+                "contains"
+              ],
+              "type": "string"
+            },
+            "property": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "value": {
+              "$ref": "#/$defs/ref7"
+            }
+          },
+          "required": [
+            "op",
+            "property",
+            "value"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "in"
+              ],
+              "type": "string"
+            },
+            "property": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "values": {
+              "items": {
+                "$ref": "#/$defs/ref7"
+              },
+              "maxItems": 500,
+              "type": "array"
+            }
+          },
+          "required": [
+            "op",
+            "property",
+            "values"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": [
+                "isNull"
+              ],
+              "type": "string"
+            },
+            "property": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "op",
+            "property"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "cmp": {
+              "enum": [
+                "eq",
+                "gt",
+                "gte",
+                "lt",
+                "lte"
+              ],
+              "type": "string"
+            },
+            "left": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "compare"
+              ],
+              "type": "string"
+            },
+            "right": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "cmp",
+            "left",
+            "op",
+            "right"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "conditions": {
+              "items": {
+                "$ref": "#/$defs/ref13"
+              },
+              "maxItems": 100,
+              "minItems": 1,
+              "type": "array"
+            },
+            "op": {
+              "enum": [
+                "and",
+                "or"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "conditions",
+            "op"
+          ],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "condition": {
+              "$ref": "#/$defs/ref13"
+            },
+            "op": {
+              "enum": [
+                "not"
+              ],
+              "type": "string"
+            }
+          },
+          "required": [
+            "condition",
+            "op"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref11": {
+      "additionalProperties": false,
+      "description": "无参数的单类型读法。清单使用 API 名，登记后按稳定标识解析。",
+      "properties": {
+        "groupBy": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 3,
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        },
+        "metrics": {
+          "items": {
+            "$ref": "#/$defs/ref12"
+          },
+          "maxItems": 10,
+          "minItems": 1,
+          "type": "array"
+        },
+        "objectSet": {
+          "additionalProperties": false,
+          "properties": {
+            "objectType": {
+              "minLength": 1,
+              "type": "string"
+            },
+            "where": {
+              "$ref": "#/$defs/ref13"
+            }
+          },
+          "required": [
+            "objectType"
+          ],
+          "type": "object"
+        },
+        "select": {
+          "items": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "minItems": 1,
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "objectSet"
+      ],
+      "type": "object"
+    },
+    "ref14": {
+      "enum": [
+        "trial",
+        "active",
+        "deprecated"
+      ],
+      "type": "string"
+    },
+    "ref15": {
+      "additionalProperties": false,
+      "properties": {
+        "catalog": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "createSha256": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "database": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "catalog",
+        "database",
+        "name"
+      ],
+      "type": "object"
+    },
+    "ref2": {
+      "additionalProperties": false,
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "apiName": {
+          "type": "string"
+        },
+        "columns": {
+          "$ref": "#/$defs/ref3"
+        },
+        "description": {
+          "type": "string"
+        },
+        "domainId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "implementation": {
+          "additionalProperties": false,
+          "properties": {
+            "dependencies": {
+              "items": {
+                "$ref": "#/$defs/ref4"
+              },
+              "type": "array"
+            },
+            "entry": {
+              "$ref": "#/$defs/ref5"
+            },
+            "kind": {
+              "enum": [
+                "view"
+              ],
+              "type": "string"
+            },
+            "manifest": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "measure": {
+              "$ref": "#/$defs/ref6"
+            },
+            "package": {
+              "$ref": "#/$defs/ref8"
+            },
+            "version": {
+              "$ref": "#/$defs/ref9"
+            }
+          },
+          "required": [
+            "dependencies",
+            "entry",
+            "kind",
+            "manifest",
+            "package",
+            "version"
+          ],
+          "type": "object"
+        },
+        "kind": {
+          "enum": [
+            "query"
+          ],
+          "type": "string"
+        },
+        "labels": {
+          "$ref": "#/$defs/ref10"
+        },
+        "name": {
+          "type": "string"
+        },
+        "objectType": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "operation": {
+          "enum": [
+            "objects",
+            "aggregate"
+          ],
+          "type": "string"
+        },
+        "parameters": {
+          "additionalProperties": false,
+          "type": "object"
+        },
+        "request": {
+          "$ref": "#/$defs/ref11"
+        },
+        "stableId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ref14"
+        },
+        "view": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/ref15"
+            },
+            {
+              "properties": {
+                "createSha256": {
+                  "pattern": "^[0-9a-f]{64}$",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "createSha256"
+              ],
+              "type": "object"
+            }
+          ]
+        }
+      },
+      "required": [
+        "columns",
+        "implementation",
+        "kind",
+        "objectType",
+        "operation",
+        "parameters",
+        "request",
+        "view"
+      ],
+      "type": "object"
+    },
+    "ref1": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref2"
+        },
+        {
+          "properties": {
+            "domainId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "domainId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref16": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref1"
+        },
+        {
+          "properties": {
+            "stableId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ref14"
+            }
+          },
+          "required": [
+            "stableId",
+            "status"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$ref": "#/$defs/ref16",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "视图查询的登记文档。计算部分由清单解析，保存时复验。"
+}

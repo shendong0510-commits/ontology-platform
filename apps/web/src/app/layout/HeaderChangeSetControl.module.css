@@ -1,0 +1,119 @@
+/* 原型页头的改动单与数字徽标，主区审阅，箭头切换。 */
+.controls,
+.review,
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.review,
+.trigger {
+  gap: 6px;
+  height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font-size: 13.5px;
+  font-weight: 400;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.review {
+  color: var(--ui-text);
+  padding-right: 6px;
+}
+
+.review > :not(.title),
+.switch {
+  flex: none;
+}
+
+.switch {
+  padding: 0 6px;
+}
+
+.empty,
+.title {
+  color: var(--ui-text-secondary);
+}
+
+.title {
+  min-width: 0;
+  max-width: 138px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  padding-right: 8px;
+  line-height: 16px;
+  border-right: 1px solid var(--ui-border-strong);
+}
+
+.trigger:hover,
+.review:hover {
+  background: var(--ui-bg-hover);
+  color: var(--ui-text);
+}
+
+.trigger:focus-visible,
+.review:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+.count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--ui-primary);
+  color: var(--ui-text-on-primary);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  display: inline-grid;
+  place-items: center;
+}
+
+.chevron {
+  flex: none;
+}
+
+.popoverPopup {
+  width: 340px;
+  max-width: min(360px, calc(100vw - 16px));
+  padding: var(--ui-space-3);
+}
+
+.popoverLoading {
+  padding: var(--ui-space-4) var(--ui-space-2);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+/* 有建模主操作时为改动数量和按钮留足位置，完整标题仍在切换菜单中。 */
+[data-slot="changeset"]:has(+ [data-slot="primary-action"]:not(:empty)) .title {
+  display: none;
+}
+
+@container (max-width: 1120px) {
+  .title {
+    display: none;
+  }
+}
+
+@container (max-width: 620px) {
+  .review,
+  .trigger {
+    padding-inline: 4px;
+  }
+
+  .review > svg {
+    display: none;
+  }
+}

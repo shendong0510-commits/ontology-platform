@@ -1,0 +1,236 @@
+/* 数据表样式：13px 紧凑表格排版、表头排序/筛选/列宽拖拽以及虚拟滚动视口。 */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  width: 100%;
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  flex-wrap: wrap;
+}
+
+.searchWrap {
+  width: min(280px, 100%);
+}
+
+.meta {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  overflow: auto;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-tight);
+}
+
+.gridInner {
+  min-width: 100%;
+}
+
+.headerGroup {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background-color: var(--ui-bg-sidebar);
+  border-bottom: 1px solid var(--ui-border-strong);
+}
+
+.headerRow {
+  display: flex;
+  align-items: stretch;
+}
+
+.headerCell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--ui-space-1);
+  flex: 0 0 auto;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-right: 1px solid var(--ui-border);
+  color: var(--ui-text-secondary);
+  font-weight: 500;
+  user-select: none;
+}
+
+.headerCell:last-child {
+  border-right: 0;
+}
+
+.headerTop {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.headerTopRight {
+  justify-content: flex-end;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  max-width: 100%;
+  padding: 2px var(--ui-space-1);
+  margin: -2px calc(var(--ui-space-1) * -1);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text);
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sortButton:hover {
+  background-color: var(--ui-bg-hover);
+}
+
+.sortButton:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+.headerTitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sortGlyph {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  flex-shrink: 0;
+}
+
+.sortGlyphActive {
+  color: var(--ui-accent);
+}
+
+.columnFilter {
+  width: 100%;
+  height: 24px;
+  padding: 0 var(--ui-space-2);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-size: var(--ui-text-xs);
+  font-weight: 400;
+}
+
+.columnFilter::placeholder {
+  color: var(--ui-text-muted);
+}
+
+.columnFilter:focus-visible {
+  border-color: var(--ui-accent);
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 0;
+}
+
+.resizer {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  bottom: 0;
+  z-index: 3;
+  width: 6px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.resizer::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 2px;
+  width: 2px;
+  border-radius: var(--ui-radius-pill);
+  background-color: transparent;
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.resizer:hover::after,
+.resizerActive::after {
+  background-color: var(--ui-accent);
+}
+
+.resizer:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -1px;
+}
+
+.body {
+  position: relative;
+  width: 100%;
+}
+
+.row {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  border-bottom: 1px solid var(--ui-border);
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  cursor: pointer;
+  outline: none;
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.row:hover {
+  background-color: var(--ui-bg-subtle);
+}
+
+.rowActive {
+  background-color: var(--ui-accent-soft);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -2px;
+  z-index: 1;
+}
+
+.cell {
+  flex: 0 0 auto;
+  padding: 0 var(--ui-space-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cellRight {
+  text-align: right;
+}
+
+.cellNumeric {
+  font-variant-numeric: tabular-nums;
+}
+
+.emptyWrap {
+  padding: var(--ui-space-4);
+}

@@ -1,0 +1,137 @@
+{
+  "package": "logistics_reads",
+  "version": "1.0.0",
+  "readOnly": true,
+  "entries": [
+    {
+      "entry": "handed_over_receipts",
+      "implementation": "view",
+      "operation": "objects",
+      "request": {
+        "objectSet": {
+          "objectType": "GoodsReceipt",
+          "where": {
+            "op": "and",
+            "conditions": [
+              {
+                "op": "eq",
+                "property": "postingStatus",
+                "value": "已入账"
+              },
+              {
+                "op": "gt",
+                "property": "qualifiedQty",
+                "value": "0"
+              },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "isNull",
+                  "property": "occurredAt"
+                }
+              },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "isNull",
+                  "property": "postedAt"
+                }
+              },
+              {
+                "op": "not",
+                "condition": {
+                  "op": "isNull",
+                  "property": "availableAt"
+                }
+              }
+            ]
+          }
+        },
+        "select": [
+          "receiptId",
+          "receiptNo",
+          "receiptLineNo",
+          "plantId",
+          "asnLineId",
+          "demandId",
+          "qualifiedQty",
+          "rejectedQty",
+          "qtyUnit",
+          "occurredAt",
+          "postedAt",
+          "postingStatus",
+          "availableAt"
+        ]
+      },
+      "view": {
+        "catalog": "internal",
+        "database": "ontology_views",
+        "name": "v_handed_over_receipts"
+      },
+      "columns": {
+        "receipt_id": "receiptId",
+        "receipt_no": "receiptNo",
+        "receipt_line_no": "receiptLineNo",
+        "plant_id": "plantId",
+        "asn_line_id": "asnLineId",
+        "demand_id": "demandId",
+        "qualified_qty": "qualifiedQty",
+        "rejected_qty": "rejectedQty",
+        "qty_unit": "qtyUnit",
+        "occurred_at": "occurredAt",
+        "posted_at": "postedAt",
+        "posting_status": "postingStatus",
+        "available_at": "availableAt"
+      }
+    },
+    {
+      "entry": "delayed_inbound_trips",
+      "implementation": "view",
+      "operation": "objects",
+      "request": {
+        "objectSet": {
+          "objectType": "TransportTrip",
+          "where": {
+            "op": "and",
+            "conditions": [
+              {
+                "op": "eq",
+                "property": "tripStatus",
+                "value": "在途"
+              },
+              {
+                "op": "compare",
+                "cmp": "gt",
+                "left": "currentEta",
+                "right": "plannedArrivalTime"
+              }
+            ]
+          }
+        },
+        "select": [
+          "tripId",
+          "tripNo",
+          "plantId",
+          "carrierId",
+          "tripStatus",
+          "plannedArrivalTime",
+          "currentEta"
+        ]
+      },
+      "view": {
+        "catalog": "internal",
+        "database": "ontology_views",
+        "name": "v_delayed_inbound_trips"
+      },
+      "columns": {
+        "trip_id": "tripId",
+        "trip_no": "tripNo",
+        "plant_id": "plantId",
+        "carrier_id": "carrierId",
+        "trip_status": "tripStatus",
+        "planned_arrival_time": "plannedArrivalTime",
+        "current_eta": "currentEta"
+      }
+    }
+  ]
+}

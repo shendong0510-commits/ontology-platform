@@ -1,0 +1,114 @@
+/* 文本输入与多行输入样式：中性细边框、清晰焦点环与错误状态提示。 */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+}
+
+.label {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+  line-height: var(--ui-leading-tight);
+}
+
+.controlWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.leadingIcon {
+  position: absolute;
+  left: var(--ui-space-3);
+  color: var(--ui-text-secondary);
+  pointer-events: none;
+  flex-shrink: 0;
+}
+
+.input,
+.textarea {
+  width: 100%;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-body);
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease-standard),
+    background-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.input {
+  height: var(--ui-control-height-md);
+  padding: 0 var(--ui-space-3);
+}
+
+.textarea {
+  min-height: 84px;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  resize: vertical;
+}
+
+.sm {
+  height: var(--ui-control-height-sm);
+  padding: 0 var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-text-table);
+}
+
+.withLeadingIcon {
+  padding-left: calc(var(--ui-space-3) + 16px + var(--ui-space-2));
+}
+
+.mono {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-table);
+}
+
+.input::placeholder,
+.textarea::placeholder {
+  color: var(--ui-text-muted);
+}
+
+.input:hover:not(:disabled):not(:focus-visible),
+.textarea:hover:not(:disabled):not(:focus-visible) {
+  border-color: var(--ui-border-hover);
+}
+
+.input:focus-visible,
+.textarea:focus-visible {
+  border-color: var(--ui-accent);
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+.input:disabled,
+.textarea:disabled {
+  background-color: var(--ui-bg-sidebar);
+  color: var(--ui-text-muted);
+  cursor: not-allowed;
+}
+
+.invalid {
+  border-color: var(--ui-status-bad);
+}
+
+.invalid:focus-visible {
+  border-color: var(--ui-status-bad);
+  outline-color: var(--ui-status-bad);
+}
+
+.hint {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  line-height: var(--ui-leading-tight);
+}
+
+.error {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-status-bad);
+  line-height: var(--ui-leading-tight);
+}

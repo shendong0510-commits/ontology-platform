@@ -1,0 +1,15 @@
+/* 新建改动单弹窗表单样式：留白分组、真实字段与就地校验。 */
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  width: 100%;
+}

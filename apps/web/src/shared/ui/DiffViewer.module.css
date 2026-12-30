@@ -1,0 +1,209 @@
+/* 差异对比样式：按定义与字段分层列出改前改后，新增、删除、修改采用不同符号与文字标记。 */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.summaryBar {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+  flex-wrap: wrap;
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.summaryItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.entry {
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg);
+  overflow: hidden;
+}
+
+.entryHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  background-color: var(--ui-bg-sidebar);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.entryTitleGroup {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.category {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+.entryName {
+  font-size: var(--ui-text-body);
+  font-weight: 600;
+  color: var(--ui-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: 2px var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid currentColor;
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.badgeSymbol {
+  font-family: var(--ui-font-mono);
+  font-weight: 700;
+}
+
+.kindAdded {
+  color: var(--ui-status-ok);
+  background-color: #f3faf5;
+}
+
+.kindRemoved {
+  color: var(--ui-status-bad);
+  background-color: var(--ui-status-bad-soft);
+}
+
+.kindChanged {
+  color: var(--ui-status-warn);
+  background-color: #fdf8ec;
+}
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+}
+
+.table th {
+  padding: var(--ui-space-2) var(--ui-space-3);
+  text-align: left;
+  font-weight: 500;
+  color: var(--ui-text-secondary);
+  background-color: var(--ui-bg-subtle);
+  border-bottom: 1px solid var(--ui-border);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+  vertical-align: top;
+  color: var(--ui-text);
+}
+
+.table tr:last-child td {
+  border-bottom: 0;
+}
+
+.fieldName {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 120px;
+}
+
+.fieldLabel {
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.fieldKey {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.valueCell {
+  font-family: var(--ui-font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--ui-text-xs);
+  word-break: break-word;
+}
+
+.valueBefore {
+  color: var(--ui-text-secondary);
+}
+
+.valueRemoved {
+  color: var(--ui-status-bad);
+  text-decoration: line-through;
+}
+
+.valueAdded {
+  color: var(--ui-status-ok);
+  font-weight: 500;
+}
+
+.valueChanged {
+  color: var(--ui-text);
+  font-weight: 500;
+}
+
+.inlineList {
+  display: flex;
+  flex-direction: column;
+}
+
+.inlineRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.inlineRow:last-child {
+  border-bottom: 0;
+}
+
+.inlineHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.inlineLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-text-xs);
+}
+
+.inlineTag {
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}

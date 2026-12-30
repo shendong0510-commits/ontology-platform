@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/definitions/object-draft.json",
+  "description": "分配标识后存储的对象类型草稿。字段类型与提交文档共用 REST 契约。",
+  "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/SavedObjectDraft",
+  "$defs": {
+    "input": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ObjectDraft"}
+  }
+}

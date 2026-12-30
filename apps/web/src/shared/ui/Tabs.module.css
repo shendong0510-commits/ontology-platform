@@ -1,0 +1,98 @@
+/* 页签样式：细底线与强调蓝选中条，计数采用等宽数字对齐。 */
+
+.root {
+  display: flex;
+  flex-direction: column;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-4);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-1) var(--ui-space-3);
+  border: 0;
+  border-radius: var(--ui-radius-sm) var(--ui-radius-sm) 0 0;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-body);
+  font-weight: 400;
+  line-height: var(--ui-leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.tab:hover:not([data-disabled]):not(:disabled) {
+  color: var(--ui-text);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.tab[aria-selected='true'],
+.tab[data-selected],
+.tab[data-active] {
+  color: var(--ui-text);
+  font-weight: 500;
+}
+
+.tab[aria-selected='true']::after,
+.tab[data-selected]::after,
+.tab[data-active]::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  border-radius: var(--ui-radius-pill);
+  background-color: var(--ui-accent);
+}
+
+.tab[data-disabled],
+.tab:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  padding: 1px var(--ui-space-2);
+  border-radius: var(--ui-radius-pill);
+  background-color: var(--ui-bg-sidebar);
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+}
+
+.tab[aria-selected='true'] .count,
+.tab[data-selected] .count,
+.tab[data-active] .count {
+  background-color: var(--ui-accent-soft);
+  color: var(--ui-accent);
+}
+
+.panel {
+  padding-top: var(--ui-space-4);
+  outline: none;
+}
+
+.panel:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--ui-radius-sm);
+}

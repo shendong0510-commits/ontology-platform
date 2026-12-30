@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/logic/manifest.json",
+  "description": "只读发布目录的清单。该版本包含 Python 入口时必须同时声明制品。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["package", "version", "readOnly", "dependencies", "entries"],
+  "properties": {
+    "package": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/FunctionPackage"},
+    "version": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/FunctionVersion"},
+    "python": {"const": "3.15"},
+    "readOnly": {"const": true},
+    "artifact": {
+      "type": "object", "additionalProperties": false, "required": ["file", "sha256"],
+      "properties": {
+        "file": {"type": "string", "pattern": "^[A-Za-z0-9_-][A-Za-z0-9_.-]*[.]zip$"},
+        "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+      }
+    },
+    "dependencies": {"type": "array", "items": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/FunctionDependency"}},
+    "entries": {"type": "array", "minItems": 1, "items": {"oneOf": [{"$ref": "#/$defs/entry"}, {"$ref": "#/$defs/query"}, {"$ref": "#/$defs/attribution"}]}}
+  },
+  "if": {"properties": {"entries": {"contains": {"properties": {"implementation": {"const": "python"}}}}}},
+  "then": {"required": ["python", "artifact"]},
+  "else": {"properties": {"artifact": false, "dependencies": {"maxItems": 0}}},
+  "$defs": {
+    "name": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/FunctionName"},
+    "attribution": {
+      "type": "object", "additionalProperties": false,
+      "required": ["entry", "implementation", "basis"],
+      "properties": {
+        "entry": {"$ref": "#/$defs/name"},
+        "implementation": {"const": "attribution"},
+        "basis": {"oneOf": [
+          {"const": "even"},
+          {"type": "object", "additionalProperties": false, "required": ["property"],
+           "properties": {"property": {"type": "string", "pattern": "^[A-Z][A-Za-z0-9_]*[.][a-z][A-Za-z0-9_]*$"}}}
+        ]}
+      }
+    },
+    "measure": {
+      "type": "object", "additionalProperties": false,
+      "required": ["name", "quantity", "unit", "subjectLink", "empty"],
+      "dependentRequired": {"balance": ["baseline"]},
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "aliases": {"type": "array", "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+        "quantity": {"$ref": "#/$defs/name"},
+        "unit": {"$ref": "#/$defs/name"},
+        "subjectLink": {"$ref": "#/$defs/name"},
+        "empty": {"enum": ["zero", "unknown"]},
+        "timestamps": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/name"}},
+        "parent": {
+          "type": "object", "additionalProperties": false, "required": ["link", "subjectLink", "where"],
+          "properties": {
+            "link": {"$ref": "#/$defs/name"},
+            "subjectLink": {"$ref": "#/$defs/name"},
+            "where": {
+              "oneOf": [
+                {
+                  "type": "object", "additionalProperties": false, "required": ["op", "property", "value"],
+                  "properties": {
+                    "op": {"const": "eq"},
+                    "property": {"$ref": "#/$defs/name"},
+                    "value": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/QueryValue"}
+                  }
+                },
+                {
+                  "type": "object", "additionalProperties": false, "required": ["op", "property", "values"],
+                  "properties": {
+                    "op": {"const": "in"},
+                    "property": {"$ref": "#/$defs/name"},
+                    "values": {
+                      "type": "array", "minItems": 1, "maxItems": 500, "uniqueItems": true,
+                      "items": {"type": "string", "minLength": 1, "pattern": "\\S"}
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "balance": {
+          "type": "object", "additionalProperties": false, "required": ["name", "deductions"],
+          "properties": {
+            "name": {"type": "string", "minLength": 1},
+            "deductions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/name"}}
+          }
+        },
+        "baseline": {
+          "type": "object", "additionalProperties": false, "required": ["quantity", "unit", "differenceName"],
+          "properties": {
+            "quantity": {"$ref": "#/$defs/name"},
+            "unit": {"$ref": "#/$defs/name"},
+            "differenceName": {"type": "string", "minLength": 1}
+          }
+        }
+      }
+    },
+    "query": {
+      "if": {"required": ["measure"]},
+      "then": {"properties": {"operation": {"const": "objects"}}},
+      "type": "object", "additionalProperties": false,
+      "required": ["entry", "implementation", "view", "operation", "request", "columns"],
+      "properties": {
+        "entry": {"$ref": "#/$defs/name"},
+        "implementation": {"const": "view"},
+        "measure": {"$ref": "#/$defs/measure"},
+        "view": {
+          "type": "object", "additionalProperties": false, "required": ["catalog", "database", "name"],
+          "properties": {
+            "catalog": {"type": "string", "minLength": 1},
+            "database": {"type": "string", "minLength": 1},
+            "name": {"type": "string", "minLength": 1}
+          }
+        },
+        "operation": {"enum": ["objects", "aggregate"]},
+        "parameters": {"type": "object", "additionalProperties": false},
+        "request": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ViewRequest"},
+        "columns": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ViewColumns"}
+      }
+    },
+    "entry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["entry", "implementation", "objectType", "validFrom", "inputs", "outputs"],
+      "properties": {
+        "entry": {"$ref": "#/$defs/name"},
+        "implementation": {"enum": ["expression", "python"]},
+        "module": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*([.][A-Za-z_][A-Za-z0-9_]*)*$"},
+        "function": {"$ref": "#/$defs/name"},
+        "objectType": {"$ref": "#/$defs/name"},
+        "validFrom": {"type": "string", "format": "date-time"},
+        "validUntil": {"type": "string", "format": "date-time"},
+        "appliesAt": {"$ref": "#/$defs/name"},
+        "inputs": {"type": "object", "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"$ref": "#/$defs/input"}},
+        "outputs": {"type": "object", "minProperties": 1, "propertyNames": {"$ref": "#/$defs/name"}, "additionalProperties": {"$ref": "#/$defs/output"}}
+      },
+      "if": {"properties": {"implementation": {"const": "python"}}},
+      "then": {"required": ["module", "function"], "properties": {"outputs": {"additionalProperties": {"properties": {"cases": false}}}}},
+      "else": {"properties": {"module": false, "function": false, "outputs": {"additionalProperties": {"required": ["cases"]}}}}
+    },
+    "input": {
+      "type": "object", "additionalProperties": false, "required": ["label", "type", "source"],
+      "properties": {
+        "label": {"type": "string", "pattern": "\\S"},
+        "type": {"enum": ["integer", "decimal", "string", "boolean", "timestamp", "date", "objects"]},
+        "unit": {"type": "string", "pattern": "\\S"},
+        "cutoff": {"$ref": "#/$defs/name"},
+        "source": {
+          "type": "object", "additionalProperties": false, "minProperties": 1, "maxProperties": 1,
+          "properties": {
+            "parameter": {"const": true},
+            "property": {"$ref": "#/$defs/name"},
+            "aggregate": {
+              "type": "object", "additionalProperties": false, "required": ["link", "op"],
+              "properties": {
+                "link": {"$ref": "#/$defs/name"},
+                "op": {"enum": ["count", "countDistinct", "sum", "avg", "min", "max"]},
+                "value": {
+                  "oneOf": [
+                    {"$ref": "#/$defs/name"},
+                    {"type": "object", "required": ["elapsed"], "additionalProperties": false,
+                     "properties": {"elapsed": {
+                       "type": "object", "required": ["start", "end", "unit"], "additionalProperties": false,
+                       "properties": {"start": {"$ref": "#/$defs/name"}, "end": {"$ref": "#/$defs/name"}, "unit": {"enum": ["second", "minute", "hour", "day"]}}
+                     }}}
+                  ]
+                },
+                "where": {"type": "object"}
+              }
+            },
+            "objects": {
+              "type": "object", "additionalProperties": false, "required": ["link", "select"],
+              "properties": {
+                "link": {"$ref": "#/$defs/name"},
+                "select": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"$ref": "#/$defs/name"}},
+                "where": {"type": "object"}
+              }
+            }
+          }
+        }
+      }
+    },
+    "output": {
+      "allOf": [
+        {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/FunctionOutput"},
+        {"properties": {
+          "label": {"pattern": "\\S"},
+          "metric": false,
+          "cases": {"maxItems": 512, "items": {"properties": {
+            "when": {"$ref": "expression.json"}, "value": {"$ref": "expression.json"}
+          }}}
+        }}
+      ]
+    }
+  }
+}

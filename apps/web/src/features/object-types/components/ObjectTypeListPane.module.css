@@ -1,0 +1,288 @@
+.pane {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  width: min(100%, 1120px);
+  height: 100%;
+  max-height: max(260px, calc(100dvh - var(--ui-header-height) - 2 * var(--ui-space-6)));
+  margin-inline: auto;
+  padding: 3px 0 0;
+}
+
+.filterWrap,
+.searchBar,
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.filterWrap {
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.searchBar {
+  max-width: 100%;
+}
+
+.searchField {
+  width: 280px;
+  min-width: 0;
+}
+
+.labelFilterRow {
+  width: 164px;
+  max-width: 100%;
+}
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scroll-padding-top: 36px;
+  padding-bottom: 18px;
+}
+
+.stale {
+  opacity: .6;
+}
+
+.errorWrap {
+  padding-block: 16px;
+}
+
+.loadingBox {
+  padding: 36px 0;
+  text-align: center;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-body);
+}
+
+.table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 13px;
+  text-align: left;
+  color: var(--ui-text);
+}
+
+.table th,
+.table td {
+  padding: 0 10px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.table thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: 34px;
+  background: var(--ui-bg);
+  color: var(--ui-text-secondary);
+  font-weight: 500;
+}
+
+.groupHeader {
+  height: 34px;
+  color: var(--ui-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  background: var(--ui-bg-subtle);
+}
+
+.row {
+  position: relative;
+  height: 46px;
+}
+
+.row:hover {
+  background: var(--ui-bg-hover);
+}
+
+.rowButton {
+  container-type: inline-size;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+.rowButton::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.rowButton:focus-visible {
+  outline: none;
+}
+
+.rowButton:focus-visible::after {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -2px;
+}
+
+.rowName,
+.rowApiName,
+.metaTag,
+.sourceCol {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rowName {
+  font-weight: 500;
+  flex: 0 0 auto;
+  max-width: calc(100% - 33px);
+  padding-block: 7px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.rowApiName,
+.sourceName {
+  font-size: 12px;
+  font-family: var(--ui-font-mono);
+  color: var(--ui-text-secondary);
+}
+
+.rowApiName {
+  flex: 0 2 auto;
+  max-width: 50%;
+}
+
+@container (max-width: 420px) {
+  .rowApiName {
+    display: none;
+  }
+}
+
+.domainCol {
+  width: 17%;
+}
+
+.metaDomain {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ui-text-secondary);
+}
+
+.sourceCol {
+  width: 27%;
+  color: var(--ui-text-secondary);
+}
+
+.table .countCol {
+  text-align: right;
+  width: 120px;
+  padding-right: 22px;
+  font-variant-numeric: tabular-nums;
+}
+
+.muted {
+  color: var(--ui-text-secondary);
+}
+
+.statusCol {
+  width: 110px;
+}
+
+.pagination {
+  justify-content: flex-end;
+  padding: 12px 0;
+  border-top: 1px solid var(--ui-border);
+}
+
+.pageInfo {
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-table);
+}
+
+@container (max-width: 810px) {
+  .table .countCol {
+    width: 84px;
+    padding-right: 12px;
+  }
+
+  .statusCol {
+    width: 86px;
+  }
+}
+
+@container (max-width: 660px) {
+  .table,
+  .table tbody {
+    display: block;
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    height: auto;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  .row td {
+    padding: 0;
+    border: 0;
+  }
+
+  .rowName {
+    padding-block: 0;
+  }
+
+  .row .statusCol,
+  .row .countCol {
+    grid-column: 2;
+    width: auto;
+    justify-self: end;
+    align-self: center;
+    padding: 0;
+  }
+
+  .row .statusCol {
+    grid-row: 1;
+  }
+
+  .row .countCol {
+    grid-row: 2;
+    color: var(--ui-text-secondary);
+    font-size: 12px;
+  }
+
+  .row .domainCol,
+  .row .sourceCol {
+    grid-column: 1;
+    width: auto;
+    padding-left: 33px;
+    font-size: 12px;
+  }
+
+  .row .sourceCol {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

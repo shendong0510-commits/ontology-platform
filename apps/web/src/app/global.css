@@ -1,0 +1,6 @@
+/* 应用级全局样式补充：设计变量与排版基线统一来自 shared/ui/tokens.css 与 base.css。 */
+
+#root {
+  height: 100%;
+  min-height: 0;
+}

@@ -1,0 +1,54 @@
+/* 总览工作范围简洁信息条样式：横向自然并排、窄屏自然折行、无装饰卡片，释放首屏空间。 */
+
+.scopeBar {
+  padding-bottom: var(--ui-space-4);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.scopeList {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-6);
+}
+
+.scopeItem {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.scopeTerm {
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+.scopeDetail {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.scopePrimary {
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.scopeSecondary {
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.scopeMono {
+  font-family: var(--ui-font-sans);
+  font-size: var(--ui-text-table);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+}

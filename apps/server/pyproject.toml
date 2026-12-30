@@ -1,0 +1,50 @@
+[project]
+name = "ontology-platform"
+version = "0.1.0"
+requires-python = ">=3.15,<3.16"
+dependencies = [
+  "alembic==1.20.1",
+  "asyncmy==0.3.0",
+  "authlib==1.9.11",
+  "cryptography==51.0.1",
+  "fastapi==0.168.1",
+  "httpx2==2.18.1",
+  "joserfc==1.8.0",
+  "jsonschema[format]==4.26.0",
+  "mcp==2.3.0",
+  "mcp-types==2.3.0",
+  "psycopg[binary]==3.3.10",
+  "pydantic==2.14.4",
+  "pydantic-core==2.50.5",
+  "pydantic-settings==2.16.4",
+  "sqlalchemy[asyncio]==2.1.10",
+  "uvicorn==0.57.0",
+]
+
+[dependency-groups]
+dev = [
+  "datamodel-code-generator==0.112.0",
+  "mypy==2.4.1",
+  "pyyaml==6.0.5",
+  "ruff==0.17.7",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+extend-select = ["I"]
+
+[tool.mypy]
+strict = true
+plugins = ["pydantic.mypy"]
+mypy_path = "src"
+files = ["src", "migrations"]
+
+[project.scripts]
+ontology-server = "ontology_platform.app:main"
+ontology-platform = "ontology_platform.cli:main"
+
+[build-system]
+requires = ["uv_build==0.13.16"]
+build-backend = "uv_build"

@@ -1,0 +1,146 @@
+/* 恢复使用、申请移除与单项撤回确认弹窗样式：中性克制、事实清单清晰、适配窄桌面。 */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.blockedBox {
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border-strong);
+  border-left: 3px solid var(--ui-status-warn);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.blockedText {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding-top: var(--ui-space-2);
+  border-top: 1px solid var(--ui-border);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  font-weight: 600;
+  color: var(--ui-text-secondary);
+}
+
+.factList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.factItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+  font-size: var(--ui-text-table);
+}
+
+.factItem:last-child {
+  border-bottom: none;
+}
+
+.factMain {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.factName {
+  font-weight: 500;
+  color: var(--ui-text);
+  word-break: break-word;
+}
+
+.factLink {
+  font-weight: 500;
+  color: var(--ui-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  word-break: break-word;
+}
+
+.factLink:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--ui-radius-sm);
+}
+
+.factKind {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+.factDomain {
+  flex-shrink: 0;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.usageRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-4);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text);
+}
+
+.usageMuted {
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.inlineActionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  width: 100%;
+}

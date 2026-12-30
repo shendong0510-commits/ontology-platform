@@ -1,0 +1,255 @@
+/* 对象属性复用（共享属性、值类型、本地约束、引用单位、计划时间配对）与接口实现配置样式。 */
+
+.sharedCard {
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.sharedHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.sharedTitleRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.sharedBadge {
+  padding: 1px 7px;
+  border-radius: var(--ui-radius-pill);
+  font-size: var(--ui-text-xs);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+  font-weight: 500;
+}
+
+.sharedName {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.sharedActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.subStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.constraintsDetails {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+}
+
+.constraintsSummary {
+  padding: var(--ui-space-2) var(--ui-space-3);
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.constraintsSummaryMeta {
+  font-size: var(--ui-text-xs);
+  font-weight: 400;
+  color: var(--ui-text-muted);
+}
+
+.constraintsBody {
+  padding: 0 var(--ui-space-3) var(--ui-space-3);
+}
+
+.unitRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.clearableRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--ui-space-2);
+}
+
+.clearableRow > :first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.fieldNote {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+/* 接口实现区块 */
+.ifaceSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding-top: var(--ui-space-4);
+  border-top: 1px solid var(--ui-border);
+}
+
+.ifaceHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.ifaceTitle {
+  margin: 0;
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.ifaceList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.ifaceCard {
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-subtle);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+}
+
+.ifaceInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.ifaceName {
+  font-size: var(--ui-text-body);
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.ifaceMeta {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.ifaceCardActions {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+/* 接口实现匹配弹窗 */
+.dialogBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.mappingList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.mappingRow {
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.mappingRowHead {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.mappingPropName {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.reqChip,
+.optChip {
+  padding: 1px 6px;
+  border-radius: var(--ui-radius-pill);
+  font-size: var(--ui-text-xs);
+  border: 1px solid var(--ui-border);
+}
+
+.reqChip {
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+  border-color: transparent;
+}
+
+.optChip {
+  background: var(--ui-bg);
+  color: var(--ui-text-secondary);
+}
+
+.mappingReqs {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+.dialogFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  width: 100%;
+}
+
+.dialogFooterWarn {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-status-warn);
+}
+
+.dialogFooterBtns {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-left: auto;
+}

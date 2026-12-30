@@ -1,0 +1,43 @@
+/* 当前改动单异常与只读提示条样式：克制单行提示，仅在只读、无权或加载失败时出现。 */
+
+.banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  margin-bottom: var(--ui-space-5);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg-subtle);
+}
+
+.summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  flex: 1 1 240px;
+  min-width: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.message {
+  color: var(--ui-text-secondary);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  flex-shrink: 0;
+}
+
+.errorWrap {
+  margin-bottom: var(--ui-space-5);
+}

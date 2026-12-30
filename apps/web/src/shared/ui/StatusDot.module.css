@@ -1,0 +1,39 @@
+/* 状态点样式：克制图形标记配合语义文字，不用彩色底块。 */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-tight);
+  color: var(--ui-text);
+  white-space: nowrap;
+}
+
+.marker {
+  flex-shrink: 0;
+}
+
+.ok .marker {
+  color: var(--ui-status-ok);
+}
+
+.warn .marker {
+  color: var(--ui-status-warn);
+}
+
+.bad .marker {
+  color: var(--ui-status-bad);
+}
+
+.info .marker {
+  color: var(--ui-status-info);
+}
+
+.idle .marker {
+  color: var(--ui-status-idle);
+}
+
+.label {
+  color: var(--ui-text);
+}

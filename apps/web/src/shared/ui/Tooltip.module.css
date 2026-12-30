@@ -1,0 +1,33 @@
+/* 文字提示样式：深色高对比胶囊浮层，辅助说明纯图标按钮与快捷键。 */
+
+.positioner {
+  z-index: var(--ui-z-tooltip);
+}
+
+.popup {
+  max-width: min(260px, calc(100vw - 16px));
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-primary);
+  color: var(--ui-text-on-primary);
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-tight);
+  box-shadow: var(--ui-shadow-sm);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--ui-duration-fast) var(--ui-ease-standard),
+    transform var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    transform: none;
+  }
+}

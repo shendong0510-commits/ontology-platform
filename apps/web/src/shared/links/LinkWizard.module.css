@@ -1,0 +1,835 @@
+/* 链接四步向导样式：克制中性表面、双向预览分层、按需抽样折叠与宽/窄屏自适应布局。 */
+
+.stepTitle {
+  margin: 0;
+  color: var(--ui-text);
+  font-size: var(--ui-text-title);
+  font-weight: 600;
+  line-height: var(--ui-leading-tight);
+}
+
+.stepBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+
+.sectionHeader {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.sectionMeta {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.mutedText {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+/* 第 1 步：关系类型卡片与基数选项 */
+.choiceGrid {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  overflow: hidden;
+}
+
+.choiceCard + .choiceCard {
+  border-top: 1px solid var(--ui-border-strong);
+}
+
+.choiceLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 14px 18px;
+  color: var(--ui-text-secondary);
+  line-height: 20px;
+  font-size: var(--ui-text-body);
+  cursor: pointer;
+}
+
+.choiceLabel strong {
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.choiceLabel > svg,
+.choiceLabel input {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.choiceGrid input {
+  margin-inline: 0;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--ui-accent);
+  cursor: inherit;
+}
+
+.choiceLabel:has(:disabled),
+.cardinalityRow label:has(:disabled) {
+  opacity: .65;
+  cursor: not-allowed;
+}
+
+.choiceLabel:hover:not(:has(:disabled)),
+.choiceCardActive {
+  background: var(--ui-bg-subtle);
+}
+
+.choiceDesc {
+  display: block;
+  margin-top: 3px;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-table);
+}
+
+.choicePreview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  align-items: center;
+  margin: 0 18px 14px 43px;
+  padding: 8px;
+  background: var(--ui-bg);
+  border-radius: var(--ui-radius-sm);
+}
+
+.cardinalityRow,
+.cardinalityRow label {
+  display: flex;
+  align-items: center;
+}
+
+.cardinalityRow {
+  gap: var(--ui-space-5);
+}
+
+.cardinalityRow label {
+  gap: 6px;
+  cursor: pointer;
+  color: var(--ui-text);
+  font-size: var(--ui-text-table);
+}
+
+.lockNotice {
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-subtle);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+/* 第 2 步：两端选择、交换方向与双向数量预览 */
+.keysPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: 18px 20px 22px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-subtle);
+}
+
+.endpointsRow,
+.keyRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr);
+  align-items: end;
+  gap: var(--ui-space-3);
+}
+
+.endpointsRow {
+  margin-top: var(--ui-space-2);
+}
+
+.threeEnds {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.threeEnds .swapWrap {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}
+
+.swapWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.swapWrap .swap {
+  padding: 0;
+  height: var(--ui-control-height-md);
+  width: var(--ui-control-height-md);
+}
+
+.keyRelation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: var(--ui-control-height-md);
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-table);
+}
+
+.loadMoreRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.branchCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+
+.pkReadonlyBox {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--ui-control-height-md);
+  padding: 4px 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-table);
+  overflow-wrap: anywhere;
+}
+
+.typeBadge {
+  padding: 1px 6px;
+  flex: none;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-accent-soft);
+  color: var(--ui-accent);
+  font-size: var(--ui-text-xs);
+}
+
+.incompatBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-status-bad);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-status-bad-soft);
+  color: var(--ui-status-bad);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+}
+
+.incompatFix {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text);
+}
+
+.advisoryBox {
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border-strong);
+  border-left: 3px solid var(--ui-status-warn);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+}
+
+.staleBaselineBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-status-warn);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-subtle);
+  color: var(--ui-text);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+}
+
+.joinTableBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+}
+
+.joinPickerFrame {
+  height: min(460px, 54vh);
+  min-height: 340px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.twoColGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--ui-space-3);
+}
+
+/* 抽样核对折叠区 */
+.sampleDisclosure {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg);
+}
+
+.disclosureTrigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  width: 100%;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--ui-text);
+  font-size: var(--ui-text-table);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.disclosureTrigger:hover {
+  background: var(--ui-bg-subtle);
+}
+
+.disclosureTrigger:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -2px;
+}
+
+.disclosureHeading {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.disclosureBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
+  border-top: 1px solid var(--ui-border);
+}
+
+.attributionField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.sampleCards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.sampleCard {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-left-width: 3px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+}
+
+.sampleOk {
+  border-left-color: var(--ui-status-ok);
+}
+
+.sampleWarn {
+  border-left-color: var(--ui-status-warn);
+}
+
+.sampleIdle {
+  border-left-color: var(--ui-border-strong);
+}
+
+.sampleCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.sampleCardTitle {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.sampleMetricLine {
+  font-size: var(--ui-text-table);
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.sampleDetailLine {
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.sampleWarnLine {
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-status-warn);
+  font-weight: 500;
+}
+
+.sampleMetaLine {
+  font-family: var(--ui-font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  color: var(--ui-text-muted);
+}
+
+.sampleScopeFootnote {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+/* 确认页紧凑抽样块：首屏直接显示命中与提醒，快照等细项按需展开 */
+.sampleConfirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-left-width: 3px;
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg);
+}
+
+.sampleConfirmHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.sampleConfirmHeadMain {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.sampleConfirmTitle {
+  font-size: var(--ui-text-table);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.sampleDetailsBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-accent);
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.sampleDetailsBtn:hover {
+  background: var(--ui-accent-soft);
+}
+
+.sampleDetailsBtn:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.sampleConfirmBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.sampleCompactList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.sampleCompactRow {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sampleCompactLine {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.sampleCompactLabel {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.sampleExtraBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 2px;
+  padding-top: 4px;
+  border-top: 1px dashed var(--ui-border);
+}
+
+/* 第 3 步：双向句式命名卡片 */
+.sentenceList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.sentenceCard {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+}
+
+.sentenceLine:only-child {
+  border-radius: inherit;
+}
+
+.sentenceCardError {
+  border-color: var(--ui-status-bad);
+}
+
+.sentenceLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 21px 12px;
+  border-radius: var(--ui-radius-md) var(--ui-radius-md) 0 0;
+  background: var(--ui-bg-subtle);
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.sentenceDirection {
+  color: var(--ui-text-secondary);
+}
+
+.sentenceNameInput {
+  width: 162px;
+  max-width: 100%;
+  height: 32px;
+  padding: 0 10px;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: inherit;
+  font-size: var(--ui-text-body);
+  line-height: 1.4;
+  transition: border-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.sentenceNameInput:hover:not(:disabled) {
+  border-color: var(--ui-border-hover);
+}
+
+.sentenceNameInput:focus {
+  border-color: var(--ui-accent);
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 0;
+}
+
+.sentenceApiRow {
+  display: flex;
+  overflow-wrap: anywhere;
+  align-items: baseline;
+  gap: var(--ui-space-3);
+  padding: 10px 14px;
+  border-top: 1px solid var(--ui-border);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.sentenceApiRow > span {
+  flex: none;
+}
+
+.apiLink {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text);
+  font: inherit;
+  overflow-wrap: anywhere;
+  text-align: left;
+  cursor: pointer;
+}
+
+.apiLink:hover {
+  text-decoration: underline;
+  color: var(--ui-accent);
+}
+
+.apiLink:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 3px;
+}
+
+.sentenceInputInvalid,
+.sentenceInputInvalid:hover:not(:disabled) {
+  border-color: var(--ui-status-bad);
+}
+
+.sentenceInputInvalid:focus {
+  border-color: var(--ui-status-bad);
+  outline: 2px solid color-mix(in srgb, var(--ui-status-bad) 35%, transparent);
+  outline-offset: 0;
+}
+
+.sentenceError {
+  padding: 0 14px 10px;
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-status-bad);
+}
+
+.sentenceHint {
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+/* 第 4 步：紧凑确认摘要、阻断清单与冲突恢复 */
+.destination {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  background: var(--ui-bg-subtle);
+  border-radius: var(--ui-radius-md);
+  color: var(--ui-text);
+  font-size: var(--ui-text-body);
+  overflow-wrap: anywhere;
+}
+
+.confirmList {
+  margin: 0;
+}
+
+.confirmItem {
+  display: grid;
+  grid-template-columns: minmax(80px, 22%) minmax(0, 1fr);
+  gap: var(--ui-space-3);
+  padding-block: 9px;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+}
+
+.confirmItem + .confirmItem {
+  border-top: 1px solid var(--ui-border);
+}
+
+.confirmList dt {
+  color: var(--ui-text-secondary);
+}
+
+.confirmList dd {
+  margin: 0;
+}
+
+.confirmInlineError {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.issueList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.issueRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-status-bad);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-status-bad-soft);
+  color: var(--ui-status-bad);
+  font-size: var(--ui-text-table);
+}
+
+.pendingNotice {
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border-strong);
+  border-left: 3px solid var(--ui-status-warn);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.endpointSearchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.endpointSearchRow > :first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.endpointSearchMeta {
+  flex-shrink: 0;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+.approvalScopeBox {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border-strong);
+  border-left: 3px solid var(--ui-status-info, var(--ui-accent));
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.approvalScopeLabel {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+.approvalScopeValue {
+  font-weight: 500;
+  color: var(--ui-text);
+  word-break: break-word;
+}
+
+.conflictBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-status-warn);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-subtle);
+}
+
+.conflictActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+@media (max-width: 640px) {
+  .endpointsRow,
+  .keyRow,
+  .twoColGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .threeEnds .swapWrap {
+    grid-row: auto;
+  }
+
+  .choicePreview {
+    margin-left: 18px;
+  }
+
+  .keysPanel {
+    padding: var(--ui-space-3);
+  }
+
+  .sentenceNameInput {
+    width: 100%;
+  }
+
+  .keyRelation {
+    min-height: 18px;
+  }
+}

@@ -1,0 +1,249 @@
+name: ontology-platform
+
+services:
+  executor:
+    profiles: [logic]
+    image: &executor-image python:3.15.3-slim@sha256:edf7a1601bb0a16398470e692a3461bd80d83507b1ca2b7a2715382d867478b4
+    command: ["python", "-I", "-B", "-S", "/opt/executor/supervisor.py"]
+    user: "65532:65532"
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    cpus: 1
+    mem_limit: 320m
+    memswap_limit: 320m
+    pids_limit: 64
+    volumes:
+      - ../../apps/executor:/opt/executor:ro
+      - type: bind
+        source: ${OP_FUNCTION_ARTIFACT_DIR:-./.functions}
+        target: /artifacts
+        read_only: true
+        bind:
+          create_host_path: false
+      - executor-socket:/run/logic
+    healthcheck:
+      test: ["CMD", "test", "-S", "/run/logic/execute.sock"]
+      interval: 3s
+      timeout: 2s
+      retries: 5
+
+  executor-relay:
+    profiles: [logic]
+    image: *executor-image
+    command: ["python", "-I", "-B", "-S", "/opt/relay.py"]
+    user: "65532:65532"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 32m
+    memswap_limit: 32m
+    pids_limit: 16
+    depends_on:
+      executor:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${OP_EXECUTOR_PORT:-7071}:7071"
+    networks: [executor]
+    volumes:
+      - ../../apps/executor/relay.py:/opt/relay.py:ro
+      - executor-socket:/run/logic:ro
+    healthcheck:
+      test: ["CMD", "bash", "-ec", "test -S /run/logic/execute.sock && : </dev/tcp/127.0.0.1/7071"]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+
+  postgres:
+    image: postgres:18.7
+    profiles: [core]
+    mem_limit: 768m
+    ports:
+      - "127.0.0.1:55432:5432"
+    environment:
+      POSTGRES_DB: ontology
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres
+    secrets: [postgres, op_service, op_migrator, op_doris]
+    networks: [default, lake]
+    volumes:
+      - platform-db:/var/lib/postgresql
+      - ./init.sql:/docker-entrypoint-initdb.d/01-platform.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "ontology"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.8.3
+    profiles: [auth]
+    mem_limit: 768m
+    ports:
+      - "127.0.0.1:58080:8080"
+    environment:
+      KC_HOSTNAME: http://127.0.0.1:58080
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/keycloak
+      KC_DB_USERNAME: op_keycloak
+      KC_HEALTH_ENABLED: "true"
+      KC_METRICS_ENABLED: "true"
+    secrets: [op_keycloak, op-web, op-agent, op-app, dev-admin, dev-a, dev-b]
+    volumes:
+      - ./ontology-local-realm.json:/opt/keycloak/data/import/ontology-local-realm.json:ro
+    # 只在容器内为启动和 realm 导入读取密钥，Compose 配置不展开密钥值。
+    entrypoint: ["/bin/bash", "-ec"]
+    command:
+      - |
+        export KC_DB_PASSWORD OP_WEB OP_AGENT OP_APP DEV_ADMIN DEV_A DEV_B
+        KC_DB_PASSWORD=$$(</run/secrets/op_keycloak)
+        OP_WEB=$$(</run/secrets/op-web)
+        OP_AGENT=$$(</run/secrets/op-agent)
+        OP_APP=$$(</run/secrets/op-app)
+        DEV_ADMIN=$$(</run/secrets/dev-admin)
+        DEV_A=$$(</run/secrets/dev-a)
+        DEV_B=$$(</run/secrets/dev-b)
+        exec /opt/keycloak/bin/kc.sh start-dev --import-realm
+    healthcheck:
+      test:
+        - CMD
+        - /bin/bash
+        - -ec
+        - |
+          { printf 'HEAD /health/ready HTTP/1.0\r\n\r\n' >&0; grep -q 'HTTP/1.0 200'; } 0<>/dev/tcp/127.0.0.1/9000
+      interval: 5s
+      timeout: 3s
+      start_period: 45s
+      retries: 24
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:4.58
+    profiles: [lake]
+    mem_limit: 384m
+    networks: [lake]
+    volumes:
+      - lake-objects:/data
+    secrets: [lake-s3]
+    command:
+      - mini
+      - -dir=/data
+      - -ip=seaweedfs
+      - -ip.bind=0.0.0.0
+      - -admin.ui=false
+      - -webdav=false
+      - -bucket=ontology-lake
+      - -s3.config=/run/secrets/lake-s3
+      - -volume.max=8
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:9333/cluster/status"]
+      interval: 3s
+      timeout: 2s
+      retries: 30
+
+  lakekeeper:
+    build: ./lakekeeper
+    profiles: [lake]
+    mem_limit: 384m
+    networks: [default, lake]
+    secrets: [op_lakekeeper, lake-encryption]
+    environment:
+      LAKEKEEPER__BASE_URI: http://lakekeeper:8181
+    healthcheck:
+      test: ["CMD", "/home/nonroot/lakekeeper", "healthcheck"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+
+  doris-fe:
+    image: apache/doris:all-in-one-4.1.5
+    profiles: [lake]
+    entrypoint: ["/usr/bin/tini", "--", "/bin/bash", "/doris-start.sh"]
+    secrets: [doris-root]
+    mem_limit: 2048m
+    ports:
+      - "127.0.0.1:59030:9030"
+    networks:
+      lake:
+        ipv4_address: ${OP_LAKE_PREFIX:-172.29.46}.10
+    environment:
+      DORIS_ROLE: fe
+      FE_HEAP: 1024m
+      FE_CONFIG_EXTRA: |
+        force_olap_table_replication_num = 1
+        disable_balance = true
+    volumes:
+      - ./doris-start.sh:/doris-start.sh:ro
+      - ./.drivers:/opt/apache-doris/fe/plugins/jdbc_drivers:ro
+      - doris-meta:/opt/apache-doris/fe/doris-meta
+
+  doris-be:
+    image: apache/doris:all-in-one-4.1.5
+    profiles: [lake]
+    entrypoint: ["/usr/bin/tini", "--", "/bin/bash", "/doris-start.sh"]
+    secrets: [doris-root]
+    mem_limit: 3488m
+    networks:
+      lake:
+        ipv4_address: ${OP_LAKE_PREFIX:-172.29.46}.11
+    environment:
+      DORIS_ROLE: be
+      FE_MASTER: doris-fe
+      BE_HEAP: 512m
+      BE_CONFIG_EXTRA: |
+        mem_limit = 2560M
+    volumes:
+      - ./doris-start.sh:/doris-start.sh:ro
+      - ./.drivers:/opt/apache-doris/be/plugins/jdbc_drivers:ro
+      - doris-storage:/opt/apache-doris/be/storage
+
+# 单节点开发镜像按 IP 登记成员，重建时要能认回原来的元数据。
+networks:
+  executor:
+  lake:
+    ipam:
+      config:
+        - subnet: ${OP_LAKE_PREFIX:-172.29.46}.0/24
+
+volumes:
+  executor-socket:
+    driver: local
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: uid=65532,gid=65532,mode=0700,size=1m,noexec,nosuid,nodev
+  platform-db:
+  lake-objects:
+  doris-meta:
+  doris-storage:
+
+secrets:
+  doris-root:
+    file: ./.secrets/doris-root
+  op_lakekeeper:
+    file: ./.secrets/op_lakekeeper
+  lake-encryption:
+    file: ./.secrets/lake-encryption
+  lake-s3:
+    file: ./.secrets/lake-s3
+  postgres:
+    file: ./.secrets/postgres
+  op_migrator:
+    file: ./.secrets/op_migrator
+  op_service:
+    file: ./.secrets/op_service
+  op_doris:
+    file: ./.secrets/op_doris
+  op_keycloak:
+    file: ./.secrets/op_keycloak
+  op-web:
+    file: ./.secrets/op-web
+  op-agent:
+    file: ./.secrets/op-agent
+  op-app:
+    file: ./.secrets/op-app
+  dev-admin:
+    file: ./.secrets/dev-admin
+  dev-a:
+    file: ./.secrets/dev-a
+  dev-b:
+    file: ./.secrets/dev-b

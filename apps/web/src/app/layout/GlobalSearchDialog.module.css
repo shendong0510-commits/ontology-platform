@@ -1,0 +1,152 @@
+/* 全局搜索弹窗样式：保持克制留白、清晰筛选栏与带域/粒度区分的命中列表。 */
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.filterRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--ui-space-2);
+}
+
+.scopeLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  min-width: 0;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.resultArea {
+  height: min(320px, 42vh);
+  min-height: 200px;
+  overflow-y: auto;
+  border-top: 1px solid var(--ui-border);
+  padding-top: var(--ui-space-2);
+}
+
+.loading {
+  padding: var(--ui-space-6) var(--ui-space-4);
+  text-align: center;
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.hitList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hitButton {
+  width: 100%;
+  text-align: left;
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.hitButton:hover {
+  background: var(--ui-bg-hover);
+}
+
+.hitButton:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -2px;
+}
+
+.hitTop {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.hitName {
+  font-size: var(--ui-text-body);
+  font-weight: 500;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.kindTag {
+  padding: 1px 7px;
+  border-radius: var(--ui-radius-pill);
+  font-size: var(--ui-text-xs);
+  border: 1px solid var(--ui-border);
+  background: var(--ui-bg-subtle);
+  color: var(--ui-text-secondary);
+}
+
+.hitMeta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+.hitDomain {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.domainSwatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+
+.apiCode {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.hitGrain {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  line-height: var(--ui-leading-body);
+  overflow-wrap: anywhere;
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: var(--ui-space-2);
+  border-top: 1px solid var(--ui-border);
+}
+
+.pageInfo {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .filterRow {
+    grid-template-columns: 1fr;
+  }
+}

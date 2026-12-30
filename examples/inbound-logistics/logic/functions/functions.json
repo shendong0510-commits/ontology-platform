@@ -1,0 +1,126 @@
+{
+  "package": "logistics_rules",
+  "version": "1.0.0",
+  "readOnly": true,
+  "entries": [
+    {
+      "entry": "checkInPunctuality",
+      "implementation": "expression",
+      "objectType": "YardCheckIn",
+      "validFrom": "2026-12-20T00:00:00+08:00",
+      "appliesAt": "asOf",
+      "inputs": {
+        "asOf": {"label": "判断时刻", "type": "timestamp", "source": {"parameter": true}},
+        "windowEnd": {"label": "预约结束时间", "type": "timestamp", "source": {"property": "appointmentEnd"}, "cutoff": "asOf"},
+        "signedAt": {"label": "实际签到时间", "type": "timestamp", "source": {"property": "actualCheckInTime"}, "cutoff": "asOf"}
+      },
+      "outputs": {
+        "windowPassed": {
+          "label": "预约窗是否已过",
+          "type": "boolean",
+          "cases": [
+            {"value": {"op": "lt", "left": {"field": "windowEnd"}, "right": {"field": "asOf"}}}
+          ]
+        },
+        "checkedInByCutoff": {
+          "label": "截至判断时刻是否已签到",
+          "type": "boolean",
+          "cases": [
+            {"value": {"op": "le", "left": {"field": "signedAt"}, "right": {"field": "asOf"}}}
+          ]
+        },
+        "hasLateCheckIn": {
+          "label": "是否有迟到签到记录",
+          "type": "boolean",
+          "cases": [
+            {
+              "value": {
+                "op": "and",
+                "left": {"op": "le", "left": {"field": "signedAt"}, "right": {"field": "asOf"}},
+                "right": {"op": "lt", "left": {"field": "windowEnd"}, "right": {"field": "signedAt"}}
+              }
+            }
+          ]
+        },
+        "lateMinutes": {
+          "label": "签到迟到整分钟数",
+          "type": "duration",
+          "unit": "分钟",
+          "milliseconds": 60000,
+          "cases": [
+            {
+              "when": {
+                "op": "and",
+                "left": {"op": "le", "left": {"field": "signedAt"}, "right": {"field": "asOf"}},
+                "right": {"op": "lt", "left": {"field": "windowEnd"}, "right": {"field": "signedAt"}}
+              },
+              "value": {
+                "op": "elapsed",
+                "from": {"field": "windowEnd"},
+                "to": {"field": "signedAt"},
+                "measure": {"type": "duration", "unit": "分钟", "milliseconds": 60000},
+                "rounding": "truncate"
+              }
+            },
+            {"value": {"constant": 0, "measure": {"type": "duration", "unit": "分钟", "milliseconds": 60000}}}
+          ]
+        }
+      }
+    },
+    {
+      "entry": "etaAfterRequiredTime",
+      "implementation": "expression",
+      "objectType": "AsnLine",
+      "validFrom": "2026-12-20T00:00:00+08:00",
+      "inputs": {
+        "currentEta": {
+          "label": "在途车次预计到厂时间",
+          "type": "timestamp",
+          "source": {
+            "aggregate": {
+              "link": "trip",
+              "op": "max",
+              "value": "currentEta",
+              "where": {"op": "eq", "property": "tripStatus", "value": "在途"}
+            }
+          }
+        },
+        "requiredBy": {
+          "label": "要货批次要求的可用时间",
+          "type": "timestamp",
+          "source": {
+            "aggregate": {"link": "demand", "op": "max", "value": "requiredByTime"}
+          }
+        }
+      },
+      "outputs": {
+        "arrivesAfterDeadline": {
+          "label": "预计到厂是否晚于要求可用时间",
+          "type": "boolean",
+          "cases": [
+            {"value": {"op": "lt", "left": {"field": "requiredBy"}, "right": {"field": "currentEta"}}}
+          ]
+        },
+        "minutesPastDeadline": {
+          "label": "预计超出整分钟数",
+          "type": "duration",
+          "unit": "分钟",
+          "milliseconds": 60000,
+          "cases": [
+            {
+              "when": {"op": "lt", "left": {"field": "requiredBy"}, "right": {"field": "currentEta"}},
+              "value": {
+                "op": "elapsed",
+                "from": {"field": "requiredBy"},
+                "to": {"field": "currentEta"},
+                "measure": {"type": "duration", "unit": "分钟", "milliseconds": 60000},
+                "rounding": "truncate"
+              }
+            },
+            {"value": {"constant": 0, "measure": {"type": "duration", "unit": "分钟", "milliseconds": 60000}}}
+          ]
+        }
+      }
+    }
+  ]
+}

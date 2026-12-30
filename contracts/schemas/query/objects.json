@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/query/objects.json",
+  "description": "候选、查询与统计沿用 REST 的条件树、值类型和分页约束。",
+  "oneOf": [{"$ref": "#/$defs/lookup"}, {"$ref": "#/$defs/query"}, {"$ref": "#/$defs/aggregate"}],
+  "$defs": {
+    "lookup": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ObjectLookup"},
+    "query": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ObjectQuery"},
+    "aggregate": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ObjectAggregate"}
+  }
+}

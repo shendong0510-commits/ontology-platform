@@ -1,0 +1,222 @@
+/* 对象详情内“关系”页签面板样式：舒展列表，支持窄屏折行与当前选中态。 */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  flex-wrap: wrap;
+}
+
+.summaryText {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  width: 100%;
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg);
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    border-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.row:hover {
+  background: var(--ui-bg-hover);
+  border-color: var(--ui-border-strong);
+}
+
+.rowSelected {
+  border-color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+}
+
+.rowMainBtn {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  border-radius: var(--ui-radius-sm);
+}
+
+.rowMainBtn:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.rowMain {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.rowTitleLine {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+}
+
+.endName {
+  font-size: var(--ui-text-body);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.counterpart {
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.apiCode {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  padding: 1px 6px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  border: 1px solid var(--ui-border);
+  color: var(--ui-text-secondary);
+}
+
+.sentence {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.rowMeta {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+.domainInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.domainSwatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: var(--ui-radius-pill);
+  background: var(--ui-bg-selected);
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-xs);
+}
+
+.rowActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-3);
+  flex-shrink: 0;
+}
+
+.graphLink {
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  color: var(--ui-accent);
+  text-decoration: none;
+  white-space: nowrap;
+  padding: 2px 4px;
+  border-radius: var(--ui-radius-sm);
+}
+
+.graphLink:hover {
+  text-decoration: underline;
+}
+
+.graphLink:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.detailActionBtn {
+  padding: 2px 4px;
+  border: none;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.detailActionBtn:hover {
+  color: var(--ui-text);
+  text-decoration: underline;
+}
+
+.detailActionBtn:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.loading {
+  padding: var(--ui-space-5) var(--ui-space-3);
+  text-align: center;
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  padding-top: var(--ui-space-1);
+}
+
+.pageIndicator {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 720px) {
+  .row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,384 @@
+{
+  "$defs": {
+    "input": {
+      "$ref": "#/$defs/ref1"
+    },
+    "ref4": {
+      "additionalProperties": false,
+      "description": "停用必填，指定同类有效替代项或写明无替代的理由。",
+      "properties": {
+        "deadline": {
+          "format": "date",
+          "type": "string"
+        },
+        "noReplacementReason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "replacedBy": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "deadline",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "ref5": {
+      "additionalProperties": false,
+      "description": "标签只在所属域内分组与筛选。未填写主标签时归入未分组。",
+      "properties": {
+        "others": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "primary": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ref6": {
+      "enum": [
+        "trial",
+        "active",
+        "deprecated"
+      ],
+      "type": "string"
+    },
+    "ref7": {
+      "enum": [
+        "prominent",
+        "normal",
+        "hidden"
+      ],
+      "type": "string"
+    },
+    "ref3": {
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "apiName": {
+          "type": "string"
+        },
+        "deprecation": {
+          "$ref": "#/$defs/ref4"
+        },
+        "description": {
+          "type": "string"
+        },
+        "domainId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "labels": {
+          "$ref": "#/$defs/ref5"
+        },
+        "name": {
+          "type": "string"
+        },
+        "stableId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ref6"
+        },
+        "visibility": {
+          "$ref": "#/$defs/ref7"
+        }
+      },
+      "required": [
+        "domainId"
+      ],
+      "type": "object"
+    },
+    "ref8": {
+      "enum": [
+        "string",
+        "integer",
+        "decimal",
+        "boolean",
+        "date",
+        "timestamp"
+      ],
+      "type": "string"
+    },
+    "ref9": {
+      "items": {
+        "additionalProperties": false,
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "value": {
+            "description": "规范文本，数值也使用字符串",
+            "type": "string"
+          }
+        },
+        "required": [
+          "value"
+        ],
+        "type": "object"
+      },
+      "minItems": 1,
+      "type": "array"
+    },
+    "ref10": {
+      "additionalProperties": false,
+      "description": "含端点。文本比较长度，数值、日期和时间比较对应类型的值。",
+      "minProperties": 1,
+      "properties": {
+        "max": {
+          "type": "string"
+        },
+        "min": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ref2": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref3"
+        },
+        {
+          "properties": {
+            "baseType": {
+              "$ref": "#/$defs/ref8"
+            },
+            "kind": {
+              "enum": [
+                "valueType"
+              ],
+              "type": "string"
+            },
+            "namespace": {
+              "type": "string"
+            },
+            "oneOf": {
+              "$ref": "#/$defs/ref9"
+            },
+            "pattern": {
+              "description": "无锚点的整值正则",
+              "type": "string"
+            },
+            "range": {
+              "$ref": "#/$defs/ref10"
+            },
+            "scale": {
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          "required": [
+            "baseType",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "ref12": {
+      "enum": [
+        "code",
+        "name",
+        "status",
+        "plannedTime",
+        "actualTime",
+        "deadline",
+        "quantity",
+        "amount"
+      ],
+      "type": "string"
+    },
+    "ref11": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref3"
+        },
+        {
+          "properties": {
+            "baseType": {
+              "$ref": "#/$defs/ref8"
+            },
+            "displayFormat": {
+              "type": "string"
+            },
+            "kind": {
+              "enum": [
+                "sharedProperty"
+              ],
+              "type": "string"
+            },
+            "role": {
+              "$ref": "#/$defs/ref12"
+            },
+            "unit": {
+              "additionalProperties": false,
+              "properties": {
+                "fixed": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "fixed"
+              ],
+              "type": "object"
+            },
+            "valueType": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "baseType",
+            "kind"
+          ],
+          "type": "object"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "ref14": {
+      "additionalProperties": false,
+      "properties": {
+        "apiName": {
+          "type": "string"
+        },
+        "baseType": {
+          "$ref": "#/$defs/ref8"
+        },
+        "name": {
+          "type": "string"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "role": {
+          "$ref": "#/$defs/ref12"
+        },
+        "sharedProperty": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "stableId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "valueType": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "required"
+      ],
+      "type": "object"
+    },
+    "ref13": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref3"
+        },
+        {
+          "properties": {
+            "kind": {
+              "enum": [
+                "interface"
+              ],
+              "type": "string"
+            },
+            "properties": {
+              "items": {
+                "$ref": "#/$defs/ref14"
+              },
+              "type": "array"
+            }
+          },
+          "required": [
+            "kind",
+            "properties"
+          ],
+          "type": "object"
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "ref1": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ref2"
+        },
+        {
+          "$ref": "#/$defs/ref11"
+        },
+        {
+          "$ref": "#/$defs/ref13"
+        }
+      ]
+    },
+    "ref15": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref1"
+        },
+        {
+          "properties": {
+            "properties": {
+              "items": {
+                "properties": {
+                  "stableId": {
+                    "format": "uuid",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "stableId"
+                ],
+                "type": "object"
+              },
+              "type": "array"
+            },
+            "stableId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ref6"
+            }
+          },
+          "required": [
+            "stableId",
+            "status"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$ref": "#/$defs/ref15",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "分配标识后存储的值类型、共享属性或接口草稿。字段类型与提交文档共用 REST 契约。"
+}

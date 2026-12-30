@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/common/write.json",
+  "title": "MCP 写工具的公共输入",
+  "type": "object",
+  "required": ["idempotencyKey"],
+  "properties": {
+    "idempotencyKey": {
+      "description": "每次写操作生成一个键，重试在两种协议间沿用。",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    }
+  }
+}

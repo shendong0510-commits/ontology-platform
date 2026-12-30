@@ -1,0 +1,19 @@
+/* 发布与历史页面样式：顶层双页签与内容区保持舒展间距。 */
+
+.page {
+  width: min(1120px, 100%);
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.pageTabs {
+  min-width: 0;
+}
+
+.invalidReleaseBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}

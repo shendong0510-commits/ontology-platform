@@ -1,0 +1,110 @@
+/* 左侧步进栏 */
+.wizardSidebar {
+  width: 196px;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--step-top, 20px) 12px 20px;
+  background-color: var(--ui-bg-sidebar, #f6f6f5);
+  border-right: 1px solid var(--ui-border);
+}
+
+.wizardStep {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  height: 34px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--ui-text-muted);
+  font-size: 13.5px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.wizardStep:hover:not(:disabled) {
+  background-color: var(--ui-bg-hover);
+  color: var(--ui-text);
+}
+
+.wizardStep:disabled {
+  cursor: not-allowed;
+}
+
+.wizardStep:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+.wizardStepNum {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--ui-border-strong);
+  background-color: var(--ui-bg);
+  color: var(--ui-text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  flex: none;
+}
+
+.wizardStepLabel {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wizardStepOn,
+.wizardStepOn:hover:not(:disabled) {
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 6%);
+}
+
+.wizardStepOn .wizardStepNum {
+  background-color: var(--ui-primary);
+  border-color: var(--ui-primary);
+  color: var(--ui-text-on-primary);
+}
+
+.wizardStepDone {
+  color: var(--ui-text-secondary);
+}
+
+.wizardStepDone .wizardStepNum {
+  background-color: var(--ui-bg-selected);
+  border-color: transparent;
+  color: var(--ui-text-secondary);
+}
+
+@container object-steps (max-width: 780px) {
+  .wizardSidebar {
+    width: auto;
+    flex-direction: row;
+    overflow-x: auto;
+    padding: 8px 12px;
+    border-right: 0;
+    border-bottom: 1px solid var(--ui-border);
+  }
+
+  .wizardStep {
+    width: auto;
+    flex: none;
+    height: 30px;
+    padding: 0 10px;
+    border-bottom: 0;
+    gap: 6px;
+  }
+}

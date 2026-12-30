@@ -1,0 +1,207 @@
+/* 转交改动单弹窗样式：搜索框、候选分页列表、同名歧义标识与确认区留白分层。 */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.targetBar {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg-subtle);
+  border: 1px solid var(--ui-border);
+  font-size: var(--ui-text-table);
+}
+
+.targetLabel {
+  color: var(--ui-text-secondary);
+}
+
+.targetTitle {
+  font-weight: 600;
+  color: var(--ui-text);
+  word-break: break-word;
+}
+
+.targetMeta {
+  color: var(--ui-text-secondary);
+}
+
+.searchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.searchInputWrap {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.candidateSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.candidateList {
+  display: flex;
+  flex-direction: column;
+  min-height: 168px;
+  max-height: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg);
+}
+
+.candidateItem {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  width: 100%;
+  padding: var(--ui-space-3) var(--ui-space-3);
+  border: 0;
+  border-bottom: 1px solid var(--ui-border);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  color: var(--ui-text);
+  transition: background-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.candidateItem:last-child {
+  border-bottom: 0;
+}
+
+.candidateItem:hover {
+  background-color: var(--ui-bg-subtle);
+}
+
+.candidateItem:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -2px;
+}
+
+.candidateItemSelected {
+  background-color: var(--ui-accent-soft);
+}
+
+.candidateItemSelected:hover {
+  background-color: var(--ui-accent-soft);
+}
+
+.candidateMain {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.candidateName {
+  font-size: var(--ui-text-body);
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.candidateEmail {
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+  word-break: break-all;
+}
+
+.candidateId {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  word-break: break-all;
+}
+
+.selectedMark {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ui-accent);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.listStatus {
+  padding: var(--ui-space-6) var(--ui-space-4);
+  text-align: center;
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.pagerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.confirmBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg-subtle);
+}
+
+.confirmTitle {
+  font-size: var(--ui-text-table);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.confirmMeta {
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  gap: var(--ui-space-1) var(--ui-space-3);
+  font-size: var(--ui-text-table);
+}
+
+.confirmTerm {
+  color: var(--ui-text-secondary);
+}
+
+.confirmValue {
+  color: var(--ui-text);
+  word-break: break-all;
+}
+
+.confirmMono {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text);
+  word-break: break-all;
+}
+
+.consequence {
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  width: 100%;
+}

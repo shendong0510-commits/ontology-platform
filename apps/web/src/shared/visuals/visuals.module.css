@@ -1,0 +1,95 @@
+.mark, .swatch {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  border-radius:5px;
+  vertical-align:middle;
+}
+.mark { color:white; }
+.swatch {
+  width:10px;
+  height:10px;
+  border-radius:3px;
+}
+.picker {
+  display:flex;
+  gap:14px;
+  align-items:flex-start;
+  min-width:0;
+  max-width:100%;
+}
+.picker > .mark {
+  margin-top:1px;
+}
+.options {
+  display:flex;
+  flex-direction:column;
+  min-width:0;
+  gap:7px;
+}
+.buttons {
+  display:flex;
+  gap:4px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.icon,.tone {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  padding:0;
+  border:none;
+  background:none;
+  cursor:pointer;
+}
+.icon {
+  width:28px;
+  height:29px;
+  border-radius:6px;
+  border:1px solid var(--ui-border);
+  color:var(--ui-text-secondary);
+}
+.icon:hover { background:var(--ui-bg-hover); color:var(--ui-text); }
+.icon[aria-pressed="true"] {
+  border-color:var(--ui-accent);
+  color:var(--ui-accent);
+  background:var(--ui-accent-soft);
+}
+.tone { width:22px; height:24px; border-radius:100%; }
+.tone > span {
+  box-sizing:border-box;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:17px;
+  height:17px;
+  border-radius:50%;
+  color:white;
+}
+.tone:hover > span { box-shadow:0 0 0 2px var(--ui-border); }
+.auto {
+  padding: 0 4px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  background: var(--ui-bg);
+  cursor: pointer;
+}
+.auto[aria-pressed="true"] {
+  color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  border-color: var(--ui-accent);
+}
+.tone[aria-pressed="true"] > span { box-shadow:0 0 0 2px var(--ui-bg),0 0 0 3px var(--ui-text-secondary); }
+.buttons button:focus-visible { outline:2px solid var(--ui-focus-ring); outline-offset:2px; }
+.buttons button:disabled { opacity:.6; cursor:default; }
+@media (max-width:520px) {
+  .picker { gap:9px; }
+  .buttons { gap:6px; }
+  .tone { width:25px; height:28px; }
+}
+
+.preview { display:grid; width:40px; height:40px; place-items:center; flex-shrink:0; background:var(--ui-bg-subtle); border-radius:8px; }
+.preview > span { width:18px; height:18px; border-radius:5px; }

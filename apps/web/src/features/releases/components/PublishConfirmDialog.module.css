@@ -1,0 +1,46 @@
+/* 整单发布确认弹窗样式：紧凑两列摘要与直接后果陈述。 */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--ui-space-2) var(--ui-space-4);
+  margin: 0;
+  padding: var(--ui-space-3);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg-subtle);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+}
+
+.term {
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+.detail {
+  margin: 0;
+  color: var(--ui-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.consequence {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  width: 100%;
+}

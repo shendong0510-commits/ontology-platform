@@ -1,0 +1,125 @@
+/* 错误提示样式：主区域仅展示一句人话与恢复动作，请求编号默认折叠在详情内。 */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border-strong);
+  border-left: 3px solid var(--ui-status-bad);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-status-bad-soft);
+  color: var(--ui-text);
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.summary {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.icon {
+  margin-top: 2px;
+  color: var(--ui-status-bad);
+  flex-shrink: 0;
+}
+
+.message {
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  flex-shrink: 0;
+}
+
+.detailsToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-1) var(--ui-space-2);
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-table);
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.detailsToggle:hover {
+  background-color: rgba(29, 29, 31, 0.06);
+  color: var(--ui-text);
+}
+
+.detailsToggle:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.chevron {
+  transition: transform var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.chevronOpen {
+  transform: rotate(90deg);
+}
+
+.details {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-top: 1px solid var(--ui-border);
+  background-color: var(--ui-bg);
+  border-radius: var(--ui-radius-sm);
+}
+
+.requestMeta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.requestLabel {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+.requestId {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+.copyGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.copyFeedback {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}

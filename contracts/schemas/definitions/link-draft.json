@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/definitions/link-draft.json",
+  "description": "两个方向共用同一份草稿。外键指向对端对象定义中的主键。",
+  "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/SavedLinkDraft",
+  "$defs": {
+    "input": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/LinkDraft"}
+  }
+}

@@ -1,0 +1,186 @@
+/* 对象类型工作区主布局样式：按需提示条 + 单一空态 / 目录与详情切换 */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--ui-bg);
+}
+
+.noticeStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-6);
+  background: var(--ui-bg-subtle);
+  border-bottom: 1px solid var(--ui-border);
+  flex-shrink: 0;
+}
+
+.noticeText {
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.noticeActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+/* 仅从健康检查进入时吸顶保留返回入口与问题标题，置于工作台页头下方且低于右侧信息栏与弹层 */
+.healthReturnBanner {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  flex-wrap: nowrap;
+  background: var(--ui-bg-subtle);
+  border-bottom-color: var(--ui-border-strong);
+}
+
+.healthReturnText {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.healthReturnActions {
+  flex-shrink: 0;
+}
+
+.emptyWorkspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-8) var(--ui-space-6);
+}
+
+.headerActionGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.emptyActions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.workspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.crumbBack {
+  flex: none;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  padding: 4px 0;
+  border: 0;
+  cursor: pointer;
+}
+
+.crumbBack:hover {
+  color: var(--ui-accent);
+}
+
+.crumbBack:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -1px;
+}
+
+.crumbDivider {
+  color: var(--ui-border-strong);
+  font-weight: normal;
+}
+
+.detailName {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.listCol {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.detailCol {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  background: var(--ui-bg);
+}
+
+.detailPlaceholder,
+.detailLoading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ui-space-3);
+  min-height: 280px;
+  padding: var(--ui-space-8) var(--ui-space-6);
+  font-size: var(--ui-text-body);
+  color: var(--ui-text-secondary);
+}
+
+.placeholderText {
+  margin: 0;
+  font-size: var(--ui-text-body);
+  color: var(--ui-text-muted);
+}
+
+.detailError {
+  padding: var(--ui-space-6) var(--ui-space-8);
+  max-width: 720px;
+}
+
+@media (max-width: 720px) {
+  .noticeStrip {
+    padding: var(--ui-space-2) var(--ui-space-4);
+  }
+
+  .detailError {
+    padding: var(--ui-space-4);
+  }
+}
+
+@media (max-width: 950px) {
+  .crumbs {
+    gap: 6px;
+  }
+
+  .crumbs > [data-tone] {
+    display: none;
+  }
+}

@@ -1,0 +1,36 @@
+/* 改动单影响清单单项撤回确认弹窗样式：简洁明晰，不叠加装饰框。 */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.lead {
+  margin: 0;
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.note {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.loadingText {
+  padding: var(--ui-space-2) 0;
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  width: 100%;
+}

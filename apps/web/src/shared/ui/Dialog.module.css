@@ -1,0 +1,142 @@
+/* 模态弹窗样式：半透明遮罩与居中卡片，统一圆角、细边框和减弱动效支持。 */
+
+/* 仅在弹窗 Portal 容器内局部抬高下拉与弹层层级至模态框之上，保持焦点约束且不影响全局层级。 */
+.portal {
+  --ui-z-dropdown: calc(var(--ui-z-modal) + 20);
+  --ui-z-popover: calc(var(--ui-z-modal) + 30);
+}
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ui-z-modal);
+  background-color: var(--ui-bg-backdrop);
+  opacity: 1;
+  transition: opacity var(--ui-duration-normal) var(--ui-ease-standard);
+}
+
+.backdrop[data-starting-style],
+.backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--ui-z-modal);
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-lg);
+  background-color: var(--ui-bg-elevated);
+  box-shadow: var(--ui-shadow-lg);
+  color: var(--ui-text);
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  outline: none;
+  transition:
+    opacity var(--ui-duration-normal) var(--ui-ease-standard),
+    transform var(--ui-duration-normal) var(--ui-ease-standard);
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.98);
+}
+
+.sm {
+  width: 400px;
+}
+
+.md {
+  width: 520px;
+}
+
+.lg {
+  width: 680px;
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-4);
+  padding: var(--ui-space-4) var(--ui-space-5) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--ui-text-title);
+  font-weight: 600;
+  line-height: var(--ui-leading-tight);
+  color: var(--ui-text);
+}
+
+.description {
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.closeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ui-control-height-sm);
+  height: var(--ui-control-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.closeButton:hover {
+  background-color: var(--ui-bg-hover);
+  color: var(--ui-text);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.body {
+  padding: var(--ui-space-4) var(--ui-space-5);
+  overflow-y: auto;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-5);
+  border-top: 1px solid var(--ui-border);
+  background-color: var(--ui-bg-subtle);
+  border-bottom-left-radius: var(--ui-radius-lg);
+  border-bottom-right-radius: var(--ui-radius-lg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    transform: translate(-50%, -50%);
+  }
+}

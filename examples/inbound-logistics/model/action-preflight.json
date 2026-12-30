@@ -1,0 +1,41 @@
+{
+  "CreateRemediationTicket": {
+    "demand": [
+      {
+        "name": "同一要货已有相同处置",
+        "mode": "empty",
+        "link": "remediationTickets",
+        "where": [
+          {"property": "RemediationTicket.ticketStatus", "values": ["已发起", "跟进中"]},
+          {"property": "RemediationTicket.remediationType", "parameter": "remediationType"},
+          {"property": "RemediationTicket.tripId", "parameter": "trip", "ignoreMissing": true}
+        ]
+      },
+      {
+        "name": "车次承运这条要货",
+        "mode": "nonempty",
+        "link": "shipmentLines",
+        "whenProvided": "trip",
+        "where": [{"property": "AsnLine.tripId", "parameter": "trip"}]
+      },
+      {
+        "name": "本车分配量",
+        "mode": "limit",
+        "link": "shipmentLines",
+        "whenProvided": "trip",
+        "where": [{"property": "AsnLine.tripId", "parameter": "trip"}],
+        "parameter": "targetRecoverQty",
+        "amount": "AsnLine.shippedQty",
+        "same": [{"property": "AsnLine.materialCode", "subjectProperty": "MaterialDemand.materialCode"}]
+      },
+      {
+        "name": "要货未交接量",
+        "mode": "limit",
+        "parameter": "targetRecoverQty",
+        "measure": "HandedOverReceipts"
+      }
+    ]
+  },
+  "UpdateRemediationTicket": {"ticket": []},
+  "CloseRemediationTicket": {"ticket": []}
+}

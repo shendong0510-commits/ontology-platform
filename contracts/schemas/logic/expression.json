@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/logic/expression.json",
+  "description": "规则节点只引用声明输入和有类型的常量。各运算的度量及分支按登记规则进一步核验。",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "field": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/FunctionName"},
+    "constant": {"type": ["string", "integer", "boolean"]},
+    "measure": {
+      "type": "object", "required": ["type"], "additionalProperties": false,
+      "properties": {
+        "type": {"enum": ["integer", "decimal", "timestamp", "boolean", "duration"]},
+        "unit": {"type": "string", "minLength": 1},
+        "milliseconds": {"type": "integer", "minimum": 1}
+      }
+    },
+    "op": {"enum": ["add", "subtract", "lt", "le", "eq", "and", "or", "if", "within", "elapsed"]},
+    "left": {"$ref": "#"}, "right": {"$ref": "#"},
+    "value": {"$ref": "#"}, "start": {"$ref": "#"}, "endExclusive": {"$ref": "#"},
+    "when": {"$ref": "#"}, "then": {"$ref": "#"}, "otherwise": {"$ref": "#"},
+    "from": {"$ref": "#"}, "to": {"$ref": "#"},
+    "rounding": {"enum": ["floor", "truncate", "half_up"]}
+  },
+  "oneOf": [
+    {"required": ["field"], "maxProperties": 1},
+    {"required": ["constant", "measure"], "maxProperties": 2},
+    {"required": ["op", "left", "right"], "maxProperties": 3,
+     "properties": {"op": {"enum": ["add", "subtract", "lt", "le", "eq", "and", "or"]}}},
+    {"required": ["op", "when", "then", "otherwise"], "maxProperties": 4, "properties": {"op": {"const": "if"}}},
+    {"required": ["op", "value", "start", "endExclusive"], "maxProperties": 4, "properties": {"op": {"const": "within"}}},
+    {"required": ["op", "from", "to", "measure", "rounding"], "maxProperties": 5, "properties": {"op": {"const": "elapsed"}}}
+  ]
+}

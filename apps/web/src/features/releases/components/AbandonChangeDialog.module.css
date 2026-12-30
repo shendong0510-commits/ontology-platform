@@ -1,0 +1,42 @@
+/* 放弃改动单确认弹窗样式：明确展示目标单信息与终态后果。 */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: var(--ui-space-2) var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg-subtle);
+  font-size: var(--ui-text-table);
+}
+
+.term {
+  color: var(--ui-text-secondary);
+}
+
+.detail {
+  color: var(--ui-text);
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.consequence {
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  width: 100%;
+}

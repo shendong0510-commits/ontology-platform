@@ -1,0 +1,82 @@
+/* 开关样式：使用强调蓝区分开启状态，保留清晰键盘焦点环并支持减弱动效。 */
+
+.wrapper {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  cursor: pointer;
+  user-select: none;
+}
+
+.wrapperDisabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 20px;
+  padding: 2px;
+  border: 1px solid var(--ui-border-hover);
+  border-radius: var(--ui-radius-pill);
+  background-color: var(--ui-bg-selected);
+  cursor: pointer;
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    border-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.root[data-checked],
+.root[aria-checked='true'] {
+  background-color: var(--ui-accent);
+  border-color: var(--ui-accent);
+}
+
+.root:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.root[data-disabled] {
+  cursor: not-allowed;
+}
+
+.thumb {
+  display: block;
+  width: 14px;
+  height: 14px;
+  border-radius: var(--ui-radius-pill);
+  background-color: var(--ui-bg);
+  box-shadow: var(--ui-shadow-sm);
+  transform: translateX(0);
+  transition: transform var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.thumb[data-checked],
+.root[data-checked] .thumb,
+.root[aria-checked='true'] .thumb {
+  transform: translateX(14px);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 1px;
+}
+
+.label {
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-tight);
+  color: var(--ui-text);
+}
+
+.description {
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-tight);
+  color: var(--ui-text-secondary);
+}

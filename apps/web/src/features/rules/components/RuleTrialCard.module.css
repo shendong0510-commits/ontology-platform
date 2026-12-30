@@ -1,0 +1,754 @@
+/* 规则与口径详情试算卡片样式：沿用原型 .card/.run-form/.run-bar/.run-value/.run-table/.run-fail 布局与留白。 */
+
+.card {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: 10px var(--ui-space-4);
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-bg);
+}
+
+.cardTitleGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.cardTitle {
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  color: var(--ui-text);
+  margin: 0;
+}
+
+.modeSwitch {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+}
+
+.modeTab {
+  border: none;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font: inherit;
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  padding: 4px 10px;
+  border-radius: calc(var(--ui-radius-sm) - 2px);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.modeTab:hover {
+  color: var(--ui-text);
+}
+
+.modeTab:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+.modeTabActive {
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.cardBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4) var(--ui-space-4);
+  min-width: 0;
+}
+
+.gateRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.gateText {
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+  min-width: 0;
+}
+
+/* ── 试算输入表单（对应原型 .run-form / .run-bar） ── */
+
+.runForm {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--ui-space-3) var(--ui-space-4);
+  align-items: start;
+  min-width: 0;
+}
+
+.runFormInlinePair {
+  grid-template-columns: minmax(260px, 1.35fr) minmax(200px, 1fr);
+}
+
+.runFormInlinePair .fieldHeader {
+  min-height: 28px;
+  align-items: center;
+}
+
+.subjectField {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.subjectFieldInline {
+  grid-column: auto;
+}
+
+.subjectHeaderActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+}
+
+.fieldBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.fieldLabel {
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.fieldRequired {
+  color: var(--ui-status-bad);
+  margin-left: 2px;
+}
+
+.fieldMeta {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+.fieldError {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-status-bad);
+}
+
+.subjectControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.subjectSelectWrap {
+  flex: 1 1 240px;
+  max-width: 440px;
+  min-width: 0;
+}
+
+.subjectFieldInline .subjectSelectWrap {
+  max-width: none;
+  flex: 1 1 auto;
+}
+
+.selectedChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.selectedChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text);
+  max-width: 100%;
+}
+
+.chipKey {
+  font-family: var(--ui-font-mono);
+  color: var(--ui-text-muted);
+}
+
+.chipRemove {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  background: transparent;
+  color: var(--ui-text-muted);
+  cursor: pointer;
+  padding: 2px;
+  border-radius: var(--ui-radius-sm);
+}
+
+.chipRemove:hover {
+  color: var(--ui-text);
+  background: var(--ui-bg);
+}
+
+.chipRemove:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+}
+
+/* ── 按需对象查找抽屉行 ── */
+
+.lookupPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+}
+
+.lookupSearchRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.lookupInputWrap {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+
+.lookupList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 200px;
+  overflow-y: auto;
+}
+
+.lookupItem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: 6px var(--ui-space-2);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  font-size: var(--ui-text-xs);
+}
+
+.lookupItemInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.lookupItemTitle {
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.lookupStatus {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+.emptyObjectsRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: 10px var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+/* ── 手填样例组与对象列表行内编辑器 ── */
+
+.sampleGroups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+
+.sampleGroupCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  min-width: 0;
+}
+
+.sampleGroupHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.sampleGroupTitle {
+  font-size: var(--ui-text-xs);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.sampleObjectListBlock {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.sampleObjectHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.sampleObjectActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.inlineTableScroller {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+}
+
+.inlineTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-text-xs);
+  text-align: left;
+}
+
+.inlineTable th {
+  padding: 6px 8px;
+  font-weight: 500;
+  color: var(--ui-text-muted);
+  background: var(--ui-bg-subtle);
+  border-bottom: 1px solid var(--ui-border);
+  white-space: nowrap;
+}
+
+.inlineTable td {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ui-border);
+  vertical-align: top;
+  min-width: 110px;
+}
+
+.inlineTable td.inlineActionCell {
+  min-width: 56px;
+  width: 56px;
+  text-align: right;
+  vertical-align: middle;
+}
+
+.inlineTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.emptyRowsHint {
+  padding: 8px var(--ui-space-3);
+  border: 1px dashed var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+/* ── 运行动作栏（对应原型 .run-bar） ── */
+
+.runBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+}
+
+.runBarLeft {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.runBarMeta {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+/* ── 错误字段列表 ── */
+
+.fieldErrorList {
+  margin: var(--ui-space-2) 0 0;
+  padding-left: var(--ui-space-4);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* ── 试算结果展示区（对应原型 .run-result / .run-value / .run-table / .run-fail） ── */
+
+.runResult {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding-top: var(--ui-space-2);
+  border-top: 1px solid var(--ui-border);
+  min-width: 0;
+}
+
+.singleResultBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.tagChanged {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  color: var(--ui-accent);
+  background: var(--ui-accent-soft);
+  border: 1px solid rgba(0, 95, 204, 0.22);
+  white-space: nowrap;
+}
+
+.tagCase {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  background: var(--ui-bg-subtle);
+  border: 1px solid var(--ui-border);
+  white-space: nowrap;
+}
+
+.missingBox {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px var(--ui-space-3);
+  border: 1px solid rgba(138, 90, 0, 0.25);
+  border-radius: var(--ui-radius-sm);
+  background: rgba(138, 90, 0, 0.06);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text);
+}
+
+.missingList {
+  margin: 0;
+  padding-left: var(--ui-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.resultItem {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  min-width: 0;
+}
+
+.resultItemHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+}
+
+.resultItemTitle {
+  font-size: var(--ui-text-table);
+  font-weight: 600;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.runFail {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px var(--ui-space-3);
+  border: 1px solid rgba(185, 28, 28, 0.25);
+  border-radius: var(--ui-radius-sm);
+  background: rgba(185, 28, 28, 0.05);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-status-bad);
+  overflow-wrap: anywhere;
+}
+
+.runFailType {
+  font-family: var(--ui-font-mono);
+  font-weight: 600;
+}
+
+.runFailMsg {
+  color: var(--ui-text);
+}
+
+.runTableScroller {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.runTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-text-table);
+  text-align: left;
+}
+
+.runTable th {
+  padding: 6px var(--ui-space-2);
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  color: var(--ui-text-muted);
+  border-bottom: 1px solid var(--ui-border);
+  white-space: nowrap;
+}
+
+.runTable td {
+  padding: 8px var(--ui-space-2);
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-text);
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+
+.runTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.rowChanged td {
+  background: var(--ui-accent-soft);
+}
+
+.outputLabelCell {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+}
+
+.outputValueCell {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.outputPrimary {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.outputUnknown {
+  font-weight: 500;
+  color: var(--ui-status-warn);
+}
+
+.outputSubMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+/* ── 按需展开的输入依据与执行回执 ── */
+
+.basisDetails {
+  border-top: 1px solid var(--ui-border);
+  padding-top: var(--ui-space-2);
+}
+
+.metaDetails {
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+}
+
+.detailsSummary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: 6px var(--ui-space-2);
+  cursor: pointer;
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  color: var(--ui-text-secondary);
+  list-style: none;
+  user-select: none;
+}
+
+.detailsSummary::-webkit-details-marker {
+  display: none;
+}
+
+.detailsSummaryLeft {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.detailsChevron {
+  transition: transform var(--ui-duration-fast) var(--ui-ease-standard);
+  color: var(--ui-text-muted);
+}
+
+.basisDetails[open] .detailsChevron,
+.metaDetails[open] .detailsChevron {
+  transform: rotate(90deg);
+}
+
+.detailsBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3) var(--ui-space-3);
+  border-top: 1px solid var(--ui-border);
+  font-size: var(--ui-text-xs);
+}
+
+.kvList {
+  display: grid;
+  grid-template-columns: minmax(90px, 120px) minmax(0, 1fr);
+  gap: 6px var(--ui-space-3);
+  margin: 0;
+}
+
+.kvList dt {
+  color: var(--ui-text-muted);
+}
+
+.kvList dd {
+  margin: 0;
+  color: var(--ui-text);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.codeRow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.monoCode {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-xs);
+  padding: 2px 6px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.plainList {
+  margin: 0;
+  padding-left: var(--ui-space-4);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+@media (max-width: 680px) {
+  .runForm,
+  .runFormInlinePair {
+    grid-template-columns: 1fr;
+  }
+
+  .kvList {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

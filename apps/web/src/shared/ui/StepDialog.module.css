@@ -1,0 +1,269 @@
+/* 分步弹窗样式：左侧步骤导航、保活内容区与底部分步操作栏。 */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--ui-z-modal);
+  background-color: var(--ui-bg-backdrop);
+  opacity: 1;
+  transition: opacity var(--ui-duration-normal) var(--ui-ease-standard);
+}
+
+.backdrop[data-starting-style],
+.backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+.popup {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: var(--ui-z-modal);
+  display: grid;
+  grid-template-columns: 196px minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 48px);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-lg);
+  background-color: var(--ui-bg-elevated);
+  box-shadow: var(--ui-shadow-lg);
+  color: var(--ui-text);
+  transform: translate(-50%, -50%) scale(1);
+  opacity: 1;
+  outline: none;
+  transition:
+    opacity var(--ui-duration-normal) var(--ui-ease-standard),
+    transform var(--ui-duration-normal) var(--ui-ease-standard);
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.98);
+}
+
+.md {
+  width: 810px;
+  height: min(575px, 100dvh - 48px);
+}
+
+.lg {
+  width: 940px;
+  height: min(660px, 100dvh - 48px);
+}
+
+.header {
+  grid-column: 1;
+  padding: 22px 20px 12px;
+  background: var(--ui-bg-sidebar);
+  border-right: 1px solid var(--ui-border);
+}
+
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--ui-text-table);
+  font-weight: 600;
+  line-height: var(--ui-leading-tight);
+  color: var(--ui-text);
+}
+
+.description {
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.closeButton {
+  position: absolute;
+  top: 24px;
+  right: 14px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--ui-control-height-sm);
+  height: var(--ui-control-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.closeButton:hover {
+  background-color: var(--ui-bg-hover);
+  color: var(--ui-text);
+}
+
+.closeButton:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.stepBar {
+  grid-column: 1;
+  grid-row: 2 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 4px 12px 20px;
+  border-right: 1px solid var(--ui-border);
+  background-color: var(--ui-bg-sidebar);
+  overflow: auto;
+}
+
+.stepButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  min-height: 34px;
+  text-align: left;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  background: transparent;
+  color: var(--ui-text-muted);
+  font-size: 13.5px;
+  line-height: 1.3;
+  white-space: normal;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.stepButton:hover {
+  background-color: var(--ui-bg-hover);
+  color: var(--ui-text);
+}
+
+.stepButton:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.stepButtonActive,
+.stepButtonActive:hover {
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-weight: 500;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+}
+
+.stepIndex {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 1px solid var(--ui-border-strong);
+  background-color: var(--ui-bg);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.stepButtonActive .stepIndex {
+  border-color: var(--ui-primary);
+  background-color: var(--ui-primary);
+  color: var(--ui-text-on-primary);
+}
+
+.stepButtonCompleted .stepIndex {
+  border-color: transparent;
+  background-color: var(--ui-bg-selected);
+  color: var(--ui-text-secondary);
+}
+
+.body {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  /* 给固定的关闭按钮留出独立点击区域，滚动时不遮住表单。 */
+  padding: 24px 52px 24px 28px;
+  overflow: auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.stepPanel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.stepPanel[hidden] {
+  display: none;
+}
+
+.stepHeading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stepTitle {
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.stepDesc {
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.footer {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-5);
+  border-top: 1px solid var(--ui-border);
+  background-color: var(--ui-bg);
+  border-bottom-left-radius: var(--ui-radius-lg);
+  border-bottom-right-radius: var(--ui-radius-lg);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+@media (max-width: 760px) {
+  .popup {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+    max-width: calc(100vw - 16px);
+  }
+  .header { padding: 14px 48px 6px 16px; border: 0; }
+  .closeButton { top: 8px; right: 12px; }
+  .stepBar {
+    grid-row: auto;
+    flex-direction: row;
+    padding: 7px 10px;
+    border: 0;
+    border-bottom: 1px solid var(--ui-border);
+  }
+  .stepButton { white-space: nowrap; padding: 6px; }
+  .body { grid-area: auto; padding: 16px; }
+  .footer { grid-column: 1; padding: 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    transform: translate(-50%, -50%);
+  }
+}

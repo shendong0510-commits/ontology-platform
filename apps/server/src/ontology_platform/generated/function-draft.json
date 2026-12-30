@@ -1,0 +1,728 @@
+{
+  "$defs": {
+    "input": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ref1"
+        },
+        {
+          "$ref": "#/$defs/ref17"
+        }
+      ]
+    },
+    "ref3": {
+      "pattern": "^[A-Za-z_][A-Za-z0-9_]{0,99}$",
+      "type": "string"
+    },
+    "ref4": {
+      "additionalProperties": false,
+      "description": "停用必填，指定同类有效替代项或写明无替代的理由。",
+      "properties": {
+        "deadline": {
+          "format": "date",
+          "type": "string"
+        },
+        "noReplacementReason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "replacedBy": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "deadline",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "ref5": {
+      "additionalProperties": false,
+      "properties": {
+        "defaultMetric": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "mandatory": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "preferences": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        }
+      },
+      "required": [
+        "defaultMetric",
+        "mandatory",
+        "preferences"
+      ],
+      "type": "object"
+    },
+    "ref7": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+          "type": "string"
+        },
+        "version": {
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.+!-]*$",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "version"
+      ],
+      "type": "object"
+    },
+    "ref8": {
+      "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_-]{0,99}$",
+      "type": "string"
+    },
+    "ref9": {
+      "maxLength": 80,
+      "pattern": "^(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)\\.(0|[1-9][0-9]*)(-[0-9A-Za-z]+([.-][0-9A-Za-z]+)*)?$",
+      "type": "string"
+    },
+    "ref6": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "dependencies": {
+          "items": {
+            "$ref": "#/$defs/ref7"
+          },
+          "type": "array"
+        },
+        "entry": {
+          "$ref": "#/$defs/ref3"
+        },
+        "function": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "expression",
+            "python"
+          ],
+          "type": "string"
+        },
+        "manifest": {
+          "pattern": "^[0-9a-f]{64}$",
+          "type": "string"
+        },
+        "module": {
+          "type": "string"
+        },
+        "package": {
+          "$ref": "#/$defs/ref8"
+        },
+        "version": {
+          "$ref": "#/$defs/ref9"
+        }
+      },
+      "required": [
+        "dependencies",
+        "entry",
+        "kind",
+        "manifest",
+        "package",
+        "version"
+      ],
+      "type": "object"
+    },
+    "ref12": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "start": {
+          "enum": [
+            "from",
+            "to"
+          ],
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "start"
+      ],
+      "type": "object"
+    },
+    "ref11": {
+      "additionalProperties": false,
+      "maxProperties": 1,
+      "minProperties": 1,
+      "properties": {
+        "aggregate": {
+          "additionalProperties": false,
+          "properties": {
+            "link": {
+              "$ref": "#/$defs/ref12"
+            },
+            "objectType": {
+              "description": "统计终点",
+              "format": "uuid",
+              "type": "string"
+            },
+            "op": {
+              "enum": [
+                "count",
+                "countDistinct",
+                "sum",
+                "avg",
+                "min",
+                "max"
+              ],
+              "type": "string"
+            },
+            "value": {
+              "oneOf": [
+                {
+                  "format": "uuid",
+                  "type": "string"
+                },
+                {
+                  "description": "按起止属性的稳定标识计算时差",
+                  "type": "object"
+                }
+              ]
+            },
+            "where": {
+              "description": "筛选中的属性使用稳定标识",
+              "type": "object"
+            }
+          },
+          "required": [
+            "link",
+            "objectType",
+            "op"
+          ],
+          "type": "object"
+        },
+        "objects": {
+          "additionalProperties": false,
+          "properties": {
+            "link": {
+              "$ref": "#/$defs/ref12"
+            },
+            "objectType": {
+              "description": "选取属性的终点",
+              "format": "uuid",
+              "type": "string"
+            },
+            "select": {
+              "additionalProperties": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "minProperties": 1,
+              "type": "object"
+            },
+            "where": {
+              "type": "object"
+            }
+          },
+          "required": [
+            "link",
+            "objectType",
+            "select"
+          ],
+          "type": "object"
+        },
+        "parameter": {
+          "enum": [
+            true
+          ],
+          "type": "boolean"
+        },
+        "property": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ref10": {
+      "additionalProperties": false,
+      "properties": {
+        "cutoff": {
+          "$ref": "#/$defs/ref3"
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/ref11"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "decimal",
+            "boolean",
+            "date",
+            "timestamp",
+            "objects"
+          ],
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "source",
+        "type"
+      ],
+      "type": "object"
+    },
+    "ref13": {
+      "additionalProperties": false,
+      "description": "标签只在所属域内分组与筛选。未填写主标签时归入未分组。",
+      "properties": {
+        "others": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "primary": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ref15": {
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "description": "expression.json 约束的输出表达式",
+          "type": "object"
+        },
+        "when": {
+          "description": "expression.json 约束的布尔表达式",
+          "type": "object"
+        }
+      },
+      "required": [
+        "value"
+      ],
+      "type": "object"
+    },
+    "ref14": {
+      "additionalProperties": false,
+      "properties": {
+        "cases": {
+          "items": {
+            "$ref": "#/$defs/ref15"
+          },
+          "minItems": 1,
+          "type": "array"
+        },
+        "label": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "metric": {
+          "additionalProperties": false,
+          "properties": {
+            "direction": {
+              "enum": [
+                "min",
+                "max"
+              ],
+              "type": "string"
+            },
+            "forecast": {
+              "type": "boolean"
+            },
+            "standard": {
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "direction",
+            "forecast",
+            "standard"
+          ],
+          "type": "object"
+        },
+        "milliseconds": {
+          "minimum": 1,
+          "type": "integer"
+        },
+        "type": {
+          "enum": [
+            "string",
+            "integer",
+            "decimal",
+            "boolean",
+            "date",
+            "timestamp",
+            "duration"
+          ],
+          "type": "string"
+        },
+        "unit": {
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "type"
+      ],
+      "type": "object"
+    },
+    "ref16": {
+      "enum": [
+        "trial",
+        "active",
+        "deprecated"
+      ],
+      "type": "string"
+    },
+    "ref2": {
+      "additionalProperties": false,
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "apiName": {
+          "type": "string"
+        },
+        "appliesAt": {
+          "$ref": "#/$defs/ref3"
+        },
+        "category": {
+          "enum": [
+            "rule",
+            "metric"
+          ],
+          "type": "string"
+        },
+        "deprecation": {
+          "$ref": "#/$defs/ref4"
+        },
+        "description": {
+          "type": "string"
+        },
+        "domainId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "group": {
+          "$ref": "#/$defs/ref5"
+        },
+        "implementation": {
+          "$ref": "#/$defs/ref6"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ref10"
+          },
+          "type": "object"
+        },
+        "kind": {
+          "enum": [
+            "function"
+          ],
+          "type": "string"
+        },
+        "labels": {
+          "$ref": "#/$defs/ref13"
+        },
+        "name": {
+          "type": "string"
+        },
+        "objectType": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "outputs": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ref14"
+          },
+          "minProperties": 1,
+          "type": "object"
+        },
+        "stableId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ref16"
+        },
+        "validFrom": {
+          "format": "date-time",
+          "type": "string"
+        },
+        "validUntil": {
+          "format": "date-time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "category",
+        "implementation",
+        "inputs",
+        "kind",
+        "objectType",
+        "outputs",
+        "validFrom"
+      ],
+      "type": "object"
+    },
+    "ref1": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref2"
+        },
+        {
+          "properties": {
+            "domainId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "domainId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref19": {
+      "description": "均摊，或中间对象上数值属性的稳定编号",
+      "oneOf": [
+        {
+          "enum": [
+            "even"
+          ],
+          "type": "string"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "property": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "property"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref18": {
+      "additionalProperties": false,
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "apiName": {
+          "type": "string"
+        },
+        "basis": {
+          "$ref": "#/$defs/ref19"
+        },
+        "category": {
+          "enum": [
+            "rule"
+          ],
+          "type": "string"
+        },
+        "deprecation": {
+          "$ref": "#/$defs/ref4"
+        },
+        "description": {
+          "type": "string"
+        },
+        "domainId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "implementation": {
+          "additionalProperties": false,
+          "properties": {
+            "dependencies": {
+              "items": {
+                "$ref": "#/$defs/ref7"
+              },
+              "type": "array"
+            },
+            "entry": {
+              "$ref": "#/$defs/ref3"
+            },
+            "kind": {
+              "enum": [
+                "attribution"
+              ],
+              "type": "string"
+            },
+            "manifest": {
+              "pattern": "^[0-9a-f]{64}$",
+              "type": "string"
+            },
+            "package": {
+              "$ref": "#/$defs/ref8"
+            },
+            "version": {
+              "$ref": "#/$defs/ref9"
+            }
+          },
+          "required": [
+            "dependencies",
+            "entry",
+            "kind",
+            "manifest",
+            "package",
+            "version"
+          ],
+          "type": "object"
+        },
+        "kind": {
+          "enum": [
+            "function"
+          ],
+          "type": "string"
+        },
+        "labels": {
+          "$ref": "#/$defs/ref13"
+        },
+        "name": {
+          "type": "string"
+        },
+        "stableId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ref16"
+        }
+      },
+      "required": [
+        "basis",
+        "category",
+        "implementation",
+        "kind"
+      ],
+      "type": "object"
+    },
+    "ref17": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref18"
+        },
+        {
+          "properties": {
+            "domainId": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          "required": [
+            "domainId"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref20": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref1"
+        },
+        {
+          "properties": {
+            "stableId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ref16"
+            }
+          },
+          "required": [
+            "stableId",
+            "status"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref21": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref17"
+        },
+        {
+          "properties": {
+            "stableId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ref16"
+            }
+          },
+          "required": [
+            "stableId",
+            "status"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "规则和口径的登记文档。计算部分由清单解析，保存时复验。",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/ref20"
+    },
+    {
+      "$ref": "#/$defs/ref21"
+    }
+  ]
+}

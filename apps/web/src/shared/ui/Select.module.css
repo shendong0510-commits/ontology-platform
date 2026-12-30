@@ -1,0 +1,193 @@
+/* 下拉选择样式：与输入框对齐高度和细边框，下拉浮层带轻微阴影和清晰高亮项。 */
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+}
+
+.label {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+  line-height: var(--ui-leading-tight);
+  cursor: pointer;
+}
+
+.trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  width: 100%;
+  height: var(--ui-control-height-md);
+  padding: 0 var(--ui-space-3);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg);
+  color: var(--ui-text);
+  font-size: var(--ui-text-body);
+  line-height: 1;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease-standard),
+    background-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.sm {
+  height: var(--ui-control-height-sm);
+  padding: 0 var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-text-table);
+}
+
+.trigger:hover:not([data-disabled]):not(:disabled) {
+  border-color: var(--ui-border-hover);
+}
+
+.trigger:focus-visible {
+  border-color: var(--ui-accent);
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+.trigger[data-disabled],
+.trigger:disabled {
+  background-color: var(--ui-bg-sidebar);
+  color: var(--ui-text-muted);
+  cursor: not-allowed;
+}
+
+.invalid {
+  border-color: var(--ui-status-bad);
+}
+
+.invalid:focus-visible {
+  border-color: var(--ui-status-bad);
+  outline-color: var(--ui-status-bad);
+}
+
+.value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.placeholder {
+  color: var(--ui-text-muted);
+}
+
+.icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--ui-text-secondary);
+  flex-shrink: 0;
+}
+
+.positioner {
+  z-index: var(--ui-z-dropdown);
+}
+
+/* 模态或分步弹窗内的下拉选项层级高于弹窗本体，普通页面下拉保持 --ui-z-dropdown。 */
+.positionerInDialog {
+  z-index: calc(var(--ui-z-modal) + 20);
+}
+
+.popup {
+  min-width: max(var(--anchor-width, 160px), 160px);
+  max-width: min(360px, calc(100vw - 16px));
+  padding: var(--ui-space-1);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg-elevated);
+  box-shadow: var(--ui-shadow-md);
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity var(--ui-duration-fast) var(--ui-ease-standard),
+    transform var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.popup[data-starting-style],
+.popup[data-ending-style] {
+  opacity: 0;
+  transform: translateY(-2px);
+}
+
+.list {
+  max-height: 260px;
+  overflow-y: auto;
+  outline: none;
+}
+
+.item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2);
+  border-radius: var(--ui-radius-sm);
+  color: var(--ui-text);
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-tight);
+  cursor: pointer;
+  user-select: none;
+  outline: none;
+}
+
+.item[data-highlighted] {
+  background-color: var(--ui-bg-hover);
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -2px;
+}
+
+.item[data-selected],
+.item[aria-selected='true'] {
+  color: var(--ui-accent);
+  font-weight: 500;
+}
+
+.item[data-disabled] {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.indicatorSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 18px;
+  color: var(--ui-accent);
+  flex-shrink: 0;
+}
+
+.itemBody {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.itemText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.itemDesc {
+  font-size: var(--ui-text-xs);
+  font-weight: 400;
+  color: var(--ui-text-secondary);
+}
+
+.error {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-status-bad);
+  line-height: var(--ui-leading-tight);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .popup[data-starting-style],
+  .popup[data-ending-style] {
+    transform: none;
+  }
+}

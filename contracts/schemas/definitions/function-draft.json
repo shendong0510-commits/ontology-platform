@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/definitions/function-draft.json",
+  "description": "规则和口径的登记文档。计算部分由清单解析，保存时复验。",
+  "oneOf": [
+    {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/SavedFunctionDraft"},
+    {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/SavedAttributionDraft"}
+  ],
+  "$defs": {
+    "input": {"oneOf": [
+      {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/FunctionDraft"},
+      {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/AttributionDraft"}
+    ]}
+  }
+}

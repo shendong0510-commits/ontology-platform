@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/definitions/query-draft.json",
+  "description": "视图查询的登记文档。计算部分由清单解析，保存时复验。",
+  "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/SavedQueryDraft",
+  "$defs": {
+    "input": {"$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/QueryDraft"}
+  }
+}

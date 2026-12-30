@@ -1,0 +1,241 @@
+/* 历史回退预览确认弹窗样式：清晰的直接反向清单、按需展开字段表与区分开的间接影响区。 */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.targetTitle {
+  font-size: var(--ui-text-body);
+  font-weight: 500;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.sectionHeading {
+  font-size: var(--ui-text-table);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.emptyDirect {
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.itemList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--ui-border);
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.itemRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) 0;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.itemMain {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.itemIdentity {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  min-width: 0;
+}
+
+.kindBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-border-strong);
+  background-color: var(--ui-bg-subtle);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.itemName {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.reverseBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 7px;
+  border-radius: var(--ui-radius-pill);
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.reverseAdded {
+  color: var(--ui-status-ok);
+  background-color: #eef7f0;
+}
+
+.reverseRemoved {
+  color: var(--ui-status-bad);
+  background-color: var(--ui-status-bad-soft);
+}
+
+.reverseChanged {
+  color: var(--ui-accent);
+  background-color: var(--ui-accent-soft);
+}
+
+.fieldsToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-accent);
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.fieldsToggle:hover {
+  background-color: var(--ui-accent-soft);
+}
+
+.fieldsToggle:focus-visible,
+.indirectToggle:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.fieldsWrap {
+  overflow-x: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+}
+
+.fieldsTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-text-xs);
+  line-height: 1.45;
+}
+
+.fieldsTable th {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--ui-border);
+  background-color: var(--ui-bg-subtle);
+  color: var(--ui-text-secondary);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.fieldsTable td {
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--ui-border);
+  vertical-align: top;
+  word-break: break-word;
+}
+
+.fieldsTable tr:last-child td {
+  border-bottom: 0;
+}
+
+.fieldCol {
+  min-width: 108px;
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.beforeCol {
+  color: var(--ui-text-secondary);
+}
+
+.afterCol {
+  color: var(--ui-text);
+}
+
+.indirectSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-bg-subtle);
+}
+
+.indirectToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-table);
+  text-align: left;
+  cursor: pointer;
+}
+
+.indirectToggle:hover {
+  color: var(--ui-text);
+}
+
+.indirectList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.indirectItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-1);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.consequence {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  width: 100%;
+}

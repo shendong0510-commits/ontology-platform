@@ -1,0 +1,47 @@
+/* 类型图原地新建对象弹窗样式：宽裕编辑空间、展开属性栏时自然加宽、底部状态与收口操作分明 */
+
+.manualDialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: min(86vh, 840px);
+}
+
+.manualDialogWide {
+  width: min(1040px, calc(100vw - 32px));
+}
+
+.manualBodyWrap {
+  min-height: 0;
+}
+
+.manualFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  width: 100%;
+}
+
+.guardNotice {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.guardText {
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.footerActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  margin-left: auto;
+}

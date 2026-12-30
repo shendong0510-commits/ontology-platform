@@ -1,0 +1,16 @@
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--ui-space-3);
+}
+
+.actions a {
+  color: var(--ui-accent);
+  text-decoration: none;
+}
+
+.actions a:hover {
+  text-decoration: underline;
+}

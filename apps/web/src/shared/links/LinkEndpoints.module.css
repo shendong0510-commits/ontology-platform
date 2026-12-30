@@ -1,0 +1,88 @@
+.endpoint {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+  font-weight: 500;
+  color: var(--ui-text);
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  min-width: 0;
+}
+
+.group {
+  min-width: 0;
+  max-width: max(5em, 45%);
+  padding: 1px 5px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-hover);
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  font-weight: 400;
+}
+
+.pattern {
+  position: relative;
+  width: min(74%, 400px);
+  min-width: min(100%, 200px);
+  height: 100px;
+  margin: 0 auto;
+  color: var(--ui-text-secondary);
+}
+
+.pattern > svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--ui-border-strong);
+  stroke-width: 1.6;
+}
+
+.node,
+.mapping {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  display: grid;
+  place-items: center;
+}
+
+.node {
+  width: 26px;
+  height: 26px;
+}
+
+.mapping {
+  top: 50%;
+  left: 50%;
+  width: 30%;
+  height: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1px;
+  overflow: hidden;
+  background: var(--ui-border);
+}
+
+.mapping > span {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  background: var(--ui-bg);
+}
+
+.mapping > span::before {
+  content: '';
+  width: 65%;
+  height: 6px;
+  background: var(--ui-border-strong);
+  border-radius: var(--ui-radius-pill);
+}

@@ -1,0 +1,42 @@
+/* 草稿基线更新与冲突入口条样式：中性平铺细边，与送审反馈区保持同一视觉节奏。 */
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.row,
+.okRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-border);
+  background-color: var(--ui-bg-subtle);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text);
+}
+
+.okRow {
+  border-color: rgba(24, 121, 78, 0.28);
+  background-color: #f3faf4;
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  min-width: 0;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}

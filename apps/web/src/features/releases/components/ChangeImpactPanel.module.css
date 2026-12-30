@@ -1,0 +1,217 @@
+/* 可见影响清单样式：平铺信息行、细分隔线按需展开应用明细与表格，保留判断必需信息，无卡片堆叠。 */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.heading {
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  line-height: var(--ui-leading-tight);
+  color: var(--ui-text);
+}
+
+.changedNote {
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  color: var(--ui-status-warn);
+  padding: 2px 8px;
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid rgba(138, 90, 0, 0.25);
+  background-color: #fdf8ec;
+}
+
+.loadingText {
+  padding: var(--ui-space-4) 0;
+  font-size: var(--ui-text-body);
+  color: var(--ui-text-secondary);
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3) var(--ui-space-6);
+  padding: var(--ui-space-3) 0;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.factItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 140px;
+}
+
+.factTerm {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.factValue {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--ui-text-body);
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.appCountRow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.appsToggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 6px;
+  border: 0;
+  border-radius: var(--ui-radius-sm);
+  background: transparent;
+  color: var(--ui-accent);
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  line-height: var(--ui-leading-tight);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--ui-duration-fast) var(--ui-ease-standard),
+    background-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.appsToggle:hover {
+  color: var(--ui-accent-hover);
+  background-color: var(--ui-accent-soft);
+}
+
+.appsToggle:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+.factSub {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+.appsDetail {
+  margin-top: calc(-1 * var(--ui-space-3));
+  background-color: var(--ui-bg-subtle);
+}
+
+.appsList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-4);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+}
+
+.appName {
+  font-weight: 500;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.appOwner {
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.emptyNotice {
+  padding: var(--ui-space-3) 0;
+  font-size: var(--ui-text-body);
+  color: var(--ui-text-secondary);
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--ui-text-table);
+}
+
+.table th {
+  text-align: left;
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  color: var(--ui-text-secondary);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+  background-color: var(--ui-bg-subtle);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+  color: var(--ui-text);
+  vertical-align: top;
+}
+
+.nameCell {
+  font-weight: 500;
+}
+
+.definitionLink {
+  color: var(--ui-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.definitionLink:hover {
+  color: var(--ui-accent-hover);
+}
+
+.definitionLink:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.effectiveCell {
+  color: var(--ui-status-warn);
+  font-weight: 500;
+}
+
+.actionCol {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.mutedDash {
+  color: var(--ui-text-muted);
+}
+
+.mutedStatus {
+  color: var(--ui-text-secondary);
+}

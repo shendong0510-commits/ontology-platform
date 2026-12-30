@@ -1,0 +1,43 @@
+{
+  "TransportTrip": [
+    {
+      "apiName": "tripStatus",
+      "filterable": true,
+      "constraints": {
+        "oneOf": [
+          {"value": "在途"},
+          {"value": "已签到排队"},
+          {"value": "卸货中"},
+          {"value": "已卸货"},
+          {"value": "验收中"},
+          {"value": "已完成"}
+        ]
+      }
+    }
+  ],
+  "MaterialStock": [
+    {
+      "apiName": "warehouseType",
+      "filterable": true,
+      "constraints": {
+        "oneOf": [
+          {"value": "厂内主仓"},
+          {"value": "线边仓"},
+          {"value": "周边 VMI 仓"}
+        ]
+      }
+    }
+  ],
+  "Material": [
+    {
+      "apiName": "supplyMode",
+      "filterable": true,
+      "constraints": {
+        "oneOf": [
+          {"value": "JIT"},
+          {"value": "JIS"}
+        ]
+      }
+    }
+  ]
+}

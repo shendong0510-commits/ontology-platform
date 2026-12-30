@@ -1,0 +1,119 @@
+/* 合并冲突处理工作区样式：平铺顶栏与按资源归组的细分隔容器，克制留白便于横向对照。 */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.topBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  padding-bottom: var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.topLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  min-width: 0;
+}
+
+.heading {
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.meta,
+.progress {
+  font-family: var(--ui-font-sans);
+  font-size: var(--ui-text-table);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text-secondary);
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.loadingBlock {
+  padding: var(--ui-space-5) 0;
+  font-size: var(--ui-text-body);
+  color: var(--ui-text-secondary);
+}
+
+.inlineActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.terminalBox {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg-subtle);
+}
+
+.groupList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.resourceBlock {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg);
+  overflow: hidden;
+}
+
+.resourceHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-4);
+  background-color: var(--ui-bg-subtle);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.kindBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 7px;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid var(--ui-border-strong);
+  background-color: var(--ui-bg);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.resourceName {
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.conflictList {
+  display: flex;
+  flex-direction: column;
+}

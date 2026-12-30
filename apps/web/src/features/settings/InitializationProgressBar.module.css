@@ -1,0 +1,130 @@
+/* 管理员五步初始化进度窄条：单行横滑、只突出一个下一步，当前页步骤以按钮聚焦对应输入而非重复自链接。 */
+
+.bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--ui-space-3);
+  min-height: 40px;
+  padding: var(--ui-space-2) var(--ui-space-6);
+  border-bottom: 1px solid var(--ui-border);
+  background-color: var(--ui-bg-subtle);
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.barEmbedded {
+  flex-direction: column;
+  align-items: stretch;
+  padding: var(--ui-space-4) 0 0;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.lead {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.title {
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  color: var(--ui-text);
+  white-space: nowrap;
+}
+
+.ratio {
+  font-size: var(--ui-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+.stepList {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--ui-space-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  flex: 0 0 auto;
+}
+
+.stepListEmbedded {
+  flex-wrap: wrap;
+}
+
+.stepItem {
+  flex: 0 0 auto;
+}
+
+.stepLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 var(--ui-space-2);
+  border: 1px solid transparent;
+  border-radius: var(--ui-radius-pill);
+  background: transparent;
+  font-family: inherit;
+  font-size: var(--ui-text-xs);
+  line-height: 1;
+  color: var(--ui-text-secondary);
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color var(--ui-duration-fast) var(--ui-ease-standard),
+    border-color var(--ui-duration-fast) var(--ui-ease-standard),
+    color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.stepLink:not(.stepStatic):hover {
+  background-color: var(--ui-bg-hover);
+  color: var(--ui-text);
+}
+
+.stepLink:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.stepStatic {
+  cursor: default;
+}
+
+.stepDone {
+  color: var(--ui-text-muted);
+}
+
+.stepDoneIcon {
+  color: var(--ui-status-ok);
+  flex-shrink: 0;
+}
+
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  border-radius: var(--ui-radius-pill);
+  border: 1px solid var(--ui-border-strong);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--ui-text-secondary);
+  flex-shrink: 0;
+}
+
+@media (max-width: 960px) {
+  .bar:not(.barEmbedded) {
+    padding: var(--ui-space-2) var(--ui-space-4);
+  }
+}

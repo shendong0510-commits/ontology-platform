@@ -1,0 +1,46 @@
+/* 平台设置页面样式：中性底左对齐单栏表单，克制留白、无多余外框装饰。 */
+
+.page {
+  max-width: 680px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-5);
+}
+
+.loadingText {
+  padding: var(--ui-space-4) 0;
+  font-size: var(--ui-text-body);
+  color: var(--ui-text-secondary);
+}
+
+.form {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-5);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  padding-top: var(--ui-space-4);
+  border-top: 1px solid var(--ui-border);
+}
+
+.heading {
+  margin: 0;
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+}
+.timezone {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+}
+.timezone > :first-child { flex: 1 1 280px; min-width: 0; }
+.timezone > button { margin-top: 24px; }
+@media (max-width: 850px) {
+  .timezone > button { margin-top: 0; }
+}

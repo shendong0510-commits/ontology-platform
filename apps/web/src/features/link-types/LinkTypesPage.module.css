@@ -1,0 +1,248 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  background: var(--ui-bg);
+}
+
+.noticeStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-2) var(--ui-space-6);
+  background: var(--ui-bg-subtle);
+  border-bottom: 1px solid var(--ui-border);
+  flex-shrink: 0;
+}
+
+.noticeText {
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.noticeActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.emptyWorkspace {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ui-space-8) var(--ui-space-6);
+}
+
+/* 与对象列表沿用同一工作区宽度，表头固定，切换到详情时保留列表。 */
+.workspace {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  min-width: 0;
+  width: min(1120px, 100%);
+  margin-inline: auto;
+}
+
+.filterWrap,
+.searchBar,
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}
+
+.filterWrap {
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.searchBar {
+  max-width: 100%;
+}
+
+.searchField {
+  width: 280px;
+  min-width: 0;
+}
+
+.filterWrap .labelFilter {
+  width: min(160px, 100%);
+}
+
+.scrollArea {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scroll-padding-top: 34px;
+}
+
+.stale {
+  opacity: 0.72;
+}
+
+.table {
+  width: 100%;
+  min-width: 770px;
+  border-spacing: 0;
+  table-layout: fixed;
+  font-size: var(--ui-text-table);
+  color: var(--ui-text);
+  line-height: var(--ui-leading-body);
+}
+
+.table th,
+.table td {
+  text-align: left;
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--ui-border);
+  overflow-wrap: anywhere;
+}
+
+.table th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  height: 32px;
+  background: var(--ui-bg);
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+}
+
+.table td {
+  height: 46px;
+}
+
+.table .arrow {
+  width: 28px;
+  padding-inline: 0;
+  text-align: center;
+  color: var(--ui-text-muted);
+  font-size: 16px;
+}
+
+.table .status {
+  width: 90px;
+}
+
+.table .relation {
+  width: clamp(114px, 12vw, 150px);
+}
+
+.relation span,
+.group {
+  color: var(--ui-text-secondary);
+}
+
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  vertical-align: middle;
+}
+
+.row {
+  position: relative;
+}
+
+.row:hover,
+.row:focus-within {
+  background-color: var(--ui-bg-hover);
+}
+
+.rowButton {
+  display: block;
+  width: 100%;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* 表格保留原生行列语义，整行共用一个可回焦的详情入口。 */
+.rowButton::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.rowButton:focus-visible {
+  outline: none;
+}
+
+.rowButton:focus-visible::after {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -2px;
+}
+
+.pagination {
+  justify-content: flex-end;
+  padding: var(--ui-space-3) 0;
+  border-top: 1px solid var(--ui-border);
+}
+
+.pageInfo {
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-table);
+  font-variant-numeric: tabular-nums;
+}
+
+.detailPlaceholder,
+.detailLoading,
+.loadingBox {
+  padding: var(--ui-space-8) var(--ui-space-4);
+  text-align: center;
+  font-size: var(--ui-text-body);
+  color: var(--ui-text-secondary);
+}
+
+.errorWrap,
+.detailError {
+  padding: var(--ui-space-4);
+}
+
+.workspace[hidden],
+.emptyWorkspace[hidden] {
+  display: none;
+}
+
+.detail {
+  width: min(1120px, 100%);
+  padding: 2px 2px 28px;
+  margin-inline: auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+.detail > button {
+  margin: 0 0 16px;
+}
+
+@media (max-width: 720px) {
+  .noticeStrip {
+    padding-inline: var(--ui-space-4);
+  }
+
+  .table {
+    min-width: 680px;
+  }
+
+  .table th,
+  .table td {
+    padding-inline: 5px;
+  }
+
+  .table .status {
+    width: 78px;
+  }
+}

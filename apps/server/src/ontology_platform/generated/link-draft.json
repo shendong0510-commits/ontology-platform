@@ -1,0 +1,397 @@
+{
+  "$defs": {
+    "input": {
+      "$ref": "#/$defs/ref1"
+    },
+    "ref3": {
+      "enum": [
+        "oneToOne",
+        "oneToMany",
+        "manyToMany"
+      ],
+      "type": "string"
+    },
+    "ref4": {
+      "additionalProperties": false,
+      "description": "停用必填，指定同类有效替代项或写明无替代的理由。",
+      "properties": {
+        "deadline": {
+          "format": "date",
+          "type": "string"
+        },
+        "noReplacementReason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
+          "maxLength": 1000,
+          "minLength": 1,
+          "type": "string"
+        },
+        "replacedBy": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "deadline",
+        "reason"
+      ],
+      "type": "object"
+    },
+    "ref6": {
+      "additionalProperties": false,
+      "properties": {
+        "apiName": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "sentence": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ref5": {
+      "additionalProperties": false,
+      "description": "from 表示从 from 对象看 to 对象，to 反向。同一条链接只有一个稳定编号。",
+      "properties": {
+        "from": {
+          "$ref": "#/$defs/ref6"
+        },
+        "to": {
+          "$ref": "#/$defs/ref6"
+        }
+      },
+      "required": [
+        "from",
+        "to"
+      ],
+      "type": "object"
+    },
+    "ref7": {
+      "additionalProperties": false,
+      "description": "标签只在所属域内分组与筛选。未填写主标签时归入未分组。",
+      "properties": {
+        "others": {
+          "items": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
+        "primary": {
+          "maxLength": 100,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "ref9": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "fk"
+          ],
+          "type": "string"
+        },
+        "property": {
+          "description": "to 端外键属性，目标固定为 from 端主键",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "property"
+      ],
+      "type": "object"
+    },
+    "ref11": {
+      "additionalProperties": false,
+      "properties": {
+        "fieldId": {
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "column"
+          ],
+          "type": "string"
+        },
+        "name": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "nativeType": {
+          "description": "完整原生类型，含小数精度和标度",
+          "minLength": 1,
+          "type": "string"
+        },
+        "sourceTimezone": {
+          "minLength": 1,
+          "type": "string"
+        },
+        "tableId": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "name",
+        "nativeType",
+        "tableId"
+      ],
+      "type": "object"
+    },
+    "ref12": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "namespace": {
+          "type": "string"
+        },
+        "schemaId": {
+          "type": "string"
+        },
+        "tableId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "tableUuid": {
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "namespace",
+        "schemaId",
+        "tableId"
+      ],
+      "type": "object"
+    },
+    "ref10": {
+      "additionalProperties": false,
+      "properties": {
+        "fromColumn": {
+          "$ref": "#/$defs/ref11"
+        },
+        "kind": {
+          "enum": [
+            "joinTable"
+          ],
+          "type": "string"
+        },
+        "table": {
+          "$ref": "#/$defs/ref12"
+        },
+        "toColumn": {
+          "$ref": "#/$defs/ref11"
+        }
+      },
+      "required": [
+        "fromColumn",
+        "kind",
+        "table",
+        "toColumn"
+      ],
+      "type": "object"
+    },
+    "ref13": {
+      "additionalProperties": false,
+      "properties": {
+        "fromLink": {
+          "description": "由 from 端到中间对象的外键链接",
+          "format": "uuid",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "via"
+          ],
+          "type": "string"
+        },
+        "objectType": {
+          "description": "持有两个外键的中间对象类型",
+          "format": "uuid",
+          "type": "string"
+        },
+        "toLink": {
+          "description": "由 to 端到中间对象的外键链接",
+          "format": "uuid",
+          "type": "string"
+        }
+      },
+      "required": [
+        "fromLink",
+        "kind",
+        "objectType",
+        "toLink"
+      ],
+      "type": "object"
+    },
+    "ref8": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/ref9"
+        },
+        {
+          "$ref": "#/$defs/ref10"
+        },
+        {
+          "$ref": "#/$defs/ref13"
+        }
+      ]
+    },
+    "ref14": {
+      "enum": [
+        "trial",
+        "active",
+        "deprecated"
+      ],
+      "type": "string"
+    },
+    "ref15": {
+      "enum": [
+        "prominent",
+        "normal",
+        "hidden"
+      ],
+      "type": "string"
+    },
+    "ref2": {
+      "additionalProperties": false,
+      "properties": {
+        "aliases": {
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "apiName": {
+          "type": "string"
+        },
+        "attribution": {
+          "description": "多对多链接使用的分摊规则",
+          "format": "uuid",
+          "type": "string"
+        },
+        "cardinality": {
+          "$ref": "#/$defs/ref3"
+        },
+        "deprecation": {
+          "$ref": "#/$defs/ref4"
+        },
+        "description": {
+          "type": "string"
+        },
+        "domainId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "ends": {
+          "$ref": "#/$defs/ref5"
+        },
+        "from": {
+          "description": "起点对象类型，外键链接的主键端",
+          "format": "uuid",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "linkType"
+          ],
+          "type": "string"
+        },
+        "labels": {
+          "$ref": "#/$defs/ref7"
+        },
+        "name": {
+          "type": "string"
+        },
+        "source": {
+          "$ref": "#/$defs/ref8"
+        },
+        "stableId": {
+          "format": "uuid",
+          "type": "string"
+        },
+        "status": {
+          "$ref": "#/$defs/ref14"
+        },
+        "to": {
+          "description": "终点对象类型，外键链接的外键端",
+          "format": "uuid",
+          "type": "string"
+        },
+        "visibility": {
+          "$ref": "#/$defs/ref15"
+        }
+      },
+      "required": [
+        "cardinality",
+        "domainId",
+        "ends",
+        "from",
+        "kind",
+        "to"
+      ],
+      "type": "object"
+    },
+    "ref1": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref2"
+        },
+        {
+          "properties": {
+            "source": {
+              "$ref": "#/$defs/ref8"
+            }
+          },
+          "required": [
+            "source"
+          ],
+          "type": "object"
+        }
+      ]
+    },
+    "ref16": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/ref1"
+        },
+        {
+          "properties": {
+            "stableId": {
+              "format": "uuid",
+              "type": "string"
+            },
+            "status": {
+              "$ref": "#/$defs/ref14"
+            }
+          },
+          "required": [
+            "stableId",
+            "status"
+          ],
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$ref": "#/$defs/ref16",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "两个方向共用同一份草稿。外键指向对端对象定义中的主键。"
+}

@@ -1,0 +1,127 @@
+/* 停用信息轻量提示块：中性灰底与克制左侧状态线，不抢占主表单层级，适配只读详情与抽屉窄列。 */
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-status-warn);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg-subtle);
+}
+
+.compact {
+  padding: var(--ui-space-2) var(--ui-space-3);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-3);
+}
+
+.headerLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  min-width: 0;
+}
+
+.deadlineText {
+  font-size: var(--ui-text-table);
+  font-variant-numeric: tabular-nums;
+  color: var(--ui-text);
+  font-weight: 500;
+}
+
+.tzNote {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  font-weight: 400;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.metaList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  margin: 0;
+}
+
+.metaRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-2);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+}
+
+.metaRow dt {
+  flex-shrink: 0;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+.metaRow dd {
+  margin: 0;
+  color: var(--ui-text);
+  word-break: break-word;
+  white-space: pre-wrap;
+}
+
+.replacementLink {
+  color: var(--ui-accent);
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.replacementLink:hover {
+  color: var(--ui-accent-hover, var(--ui-accent));
+}
+
+.replacementLink:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--ui-radius-sm);
+}
+
+.replacementButton {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ui-accent);
+  font-size: inherit;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.replacementButton:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+  border-radius: var(--ui-radius-sm);
+}
+
+.mutedText {
+  color: var(--ui-text-secondary);
+}
+
+.inlineRetry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+}

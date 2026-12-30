@@ -1,0 +1,40 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+  line-height: var(--ui-leading-tight);
+}
+
+.trigger {
+  display: grid;
+  place-items: center;
+  width: var(--ui-control-height-md);
+  height: var(--ui-control-height-md);
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: var(--ui-radius-md);
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger:focus-visible,
+.trigger[aria-expanded='true'] {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+.trigger:disabled {
+  cursor: default;
+  opacity: .65;
+}
+
+.chooser.chooser {
+  width: min(486px, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: min(450px, var(--available-height));
+  overflow-y: auto;
+}

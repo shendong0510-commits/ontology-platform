@@ -1,0 +1,52 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "ontology",
+    "action",
+    "version",
+    "object",
+    "parameters",
+    "confirmation",
+    "intentId",
+    "attemptId",
+    "run",
+    "evidence",
+    "idempotencyKey"
+  ],
+  "properties": {
+    "ontology": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/ontology"
+    },
+    "action": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/action"
+    },
+    "version": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/version"
+    },
+    "object": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/object"
+    },
+    "parameters": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/parameters"
+    },
+    "confirmation": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/confirmation"
+    },
+    "intentId": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/intentId"
+    },
+    "attemptId": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/attemptId"
+    },
+    "run": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/run"
+    },
+    "evidence": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionSubmissionInput/properties/evidence"
+    },
+    "idempotencyKey": {
+      "$ref": "https://ontology.invalid/schemas/common/write.json#/properties/idempotencyKey"
+    }
+  }
+}

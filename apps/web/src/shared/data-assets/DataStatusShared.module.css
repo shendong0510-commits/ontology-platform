@@ -1,0 +1,624 @@
+/* 数据状态、快照核验历史、精确计数与表级水位设置共享样式：中性底色、层次舒展、克制色彩、窄屏不缩字号。 */
+
+.statusCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+  min-width: 0;
+}
+
+.statusCardBordered {
+  gap: var(--ui-space-3);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg);
+}
+
+.statusCardBordered .factsGrid {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--ui-space-2) var(--ui-space-4);
+  padding: var(--ui-space-2) 0;
+}
+
+.statusCardBordered .notInReleaseBox {
+  padding: var(--ui-space-2) 0 0;
+  border-bottom: 0;
+}
+
+.statusTopRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  flex-wrap: wrap;
+}
+
+.statusHeadingGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  min-width: 0;
+  flex: 1 1 220px;
+}
+
+.statusTitleLine {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-3);
+}
+
+.statusTitle {
+  margin: 0;
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  line-height: var(--ui-leading-tight);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.rolePill,
+.emptyVerifiedPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px var(--ui-space-2);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-pill);
+  background-color: var(--ui-bg-subtle);
+  font-size: var(--ui-text-xs);
+  line-height: 1.4;
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+.statusSubtitle,
+.statusMetaLine {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.statusActions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+  flex-shrink: 0;
+}
+
+/* ── 首屏核心事实网格（当前读取版、业务覆盖至、最近检查/最新快照） ── */
+
+.factsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: var(--ui-space-3) var(--ui-space-5);
+  margin: 0;
+  padding: var(--ui-space-3) 0;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.factItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.factTerm {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.factValue {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--ui-text-body);
+  font-weight: 500;
+  line-height: var(--ui-leading-tight);
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.factValueMuted {
+  color: var(--ui-text-secondary);
+  font-weight: 400;
+}
+
+.factSub {
+  font-size: var(--ui-text-table);
+  font-weight: 400;
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.factSubRow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-2);
+}
+
+/* ── 异常诊断与任务进度横条 ── */
+
+.guidanceBanner {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-3) var(--ui-space-4);
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-status-warn);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-bg-subtle);
+}
+
+.guidanceBannerInfo {
+  border-left-color: var(--ui-status-info);
+}
+
+.guidanceBannerBad {
+  border-color: var(--ui-border);
+  border-left-color: var(--ui-status-bad);
+  background-color: var(--ui-status-bad-soft);
+}
+
+.guidanceReason {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.guidanceNextStep {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.jobStatusStrip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  flex-wrap: wrap;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-left: 3px solid var(--ui-status-info);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-bg-subtle);
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+}
+
+.notInReleaseBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-3) 0;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.notInReleaseText {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+/* ── 按需展开区（快照号与核验诊断、快照核验历史） ── */
+
+.disclosureBlock {
+  min-width: 0;
+}
+
+.disclosureSummary {
+  width: fit-content;
+  padding: 2px 0;
+  border-radius: var(--ui-radius-sm);
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+  cursor: pointer;
+  user-select: none;
+}
+
+.disclosureSummary:hover {
+  color: var(--ui-text);
+}
+
+.disclosureSummary:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.disclosureBlock[open] .disclosureSummary {
+  margin-bottom: var(--ui-space-2);
+}
+
+.diagGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--ui-space-2) var(--ui-space-5);
+  margin: 0;
+  padding: var(--ui-space-3) 0;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.diagItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.diagTerm {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.diagValue {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.monoCode {
+  font-family: var(--ui-font-mono);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+/* ── 快照核验历史分页表 ── */
+
+.historyPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid var(--ui-border);
+  border-bottom: 1px solid var(--ui-border);
+  background-color: var(--ui-bg);
+}
+
+.historyToolbar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+  background-color: var(--ui-bg-subtle);
+}
+
+.historyHint {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.historyList {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-1);
+  padding: var(--ui-space-3);
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.historyRow:last-child {
+  border-bottom: 0;
+}
+
+.historyRowTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2) var(--ui-space-3);
+  flex-wrap: wrap;
+}
+
+.historyTime {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.historyBadges {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2);
+}
+
+.historyMeta {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-1) var(--ui-space-3);
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.historyReason {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.historyPagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border-top: 1px solid var(--ui-border);
+  background-color: var(--ui-bg-subtle);
+}
+
+.historyStatusBox {
+  padding: var(--ui-space-4);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+/* ── 管理员工具区（精确物理行数计数、表水位/时区设置摘要） ── */
+
+.adminToolSection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3) 0 0;
+  border-top: 1px solid var(--ui-border);
+}
+
+.adminToolHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  flex-wrap: wrap;
+}
+
+.adminToolTitle {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  font-weight: 600;
+  color: var(--ui-text);
+}
+
+.exactCountValueRow {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--ui-space-2) var(--ui-space-4);
+}
+
+.exactCountNumber {
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.mutedText {
+  margin: 0;
+  font-size: var(--ui-text-table);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+/* ── 表级设置表单与控制表分页选择器 ── */
+
+.settingsForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.formGroup {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+}
+
+.fieldLabel {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.fieldHint {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}
+
+.fieldError {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-status-bad);
+}
+
+.tzRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--ui-space-2);
+}
+
+.tzInputWrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.tzClearBtn {
+  margin-top: 25px;
+  flex-shrink: 0;
+}
+
+.controlPickerBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-3);
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg-subtle);
+}
+
+.controlSelectedBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 1px solid var(--ui-accent);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-accent-soft);
+}
+
+.controlSelectedText {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.controlList {
+  display: flex;
+  flex-direction: column;
+  max-height: 220px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background-color: var(--ui-bg);
+}
+
+.controlOptionBtn {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-2) var(--ui-space-3);
+  border: 0;
+  border-bottom: 1px solid var(--ui-border);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-size: var(--ui-text-table);
+  color: var(--ui-text);
+}
+
+.controlOptionBtn:last-child {
+  border-bottom: 0;
+}
+
+.controlOptionBtn:hover {
+  background-color: var(--ui-bg-subtle);
+}
+
+.controlOptionBtn:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -2px;
+}
+
+.controlOptionSelected {
+  background-color: var(--ui-accent-soft);
+  font-weight: 500;
+}
+
+.controlOptionMeta {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  flex-shrink: 0;
+}
+
+.controlPagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-2);
+  flex-wrap: wrap;
+}
+
+.dialogFooter {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ui-space-2);
+  width: 100%;
+}
+
+/* ── 对象只读详情“数据”页签容器 ── */
+
+.objectStatusStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-3);
+  min-width: 0;
+}
+
+.objectStatusHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ui-space-3);
+  flex-wrap: wrap;
+}
+
+.releaseMismatchBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-2);
+  padding: var(--ui-space-4);
+  border: 1px solid var(--ui-border-strong);
+  border-radius: var(--ui-radius-md);
+  background-color: var(--ui-bg-subtle);
+}
+
+.releaseMismatchActions {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  margin-top: var(--ui-space-1);
+}
+
+.compactDot {
+  font-size: var(--ui-text-table);
+}

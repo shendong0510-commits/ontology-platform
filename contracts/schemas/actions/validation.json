@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://ontology.invalid/schemas/actions/validation.json",
+  "description": "行动说明、授权候选和只读预检。对象以主键传递，选项键仅标识行动、参数及对象。",
+  "$defs": {
+    "describe": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionDescriptionInput"
+    },
+    "validate": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionValidationInput"
+    },
+    "candidates": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionCandidatePageInput"
+    },
+    "batch": {
+      "$ref": "https://ontology.invalid/rest/openapi.yaml#/components/schemas/ActionBatchValidationInput"
+    }
+  },
+  "anyOf": [
+    {
+      "$ref": "#/$defs/describe"
+    },
+    {
+      "$ref": "#/$defs/validate"
+    },
+    {
+      "$ref": "#/$defs/candidates"
+    },
+    {
+      "$ref": "#/$defs/batch"
+    }
+  ]
+}

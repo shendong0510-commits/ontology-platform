@@ -1,0 +1,33 @@
+/* 全屏状态页样式：用于全局出错页与会话加载占位。 */
+
+.screen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: var(--ui-space-6);
+  background-color: var(--ui-bg);
+}
+
+.card {
+  width: 100%;
+  max-width: 520px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--ui-space-4);
+}
+
+.brandRow {
+  display: flex;
+  align-items: center;
+  gap: var(--ui-space-2);
+  color: var(--ui-text);
+  font-size: var(--ui-text-subhead);
+  font-weight: 600;
+}
+
+.message {
+  font-size: var(--ui-text-body);
+  line-height: var(--ui-leading-body);
+  color: var(--ui-text-secondary);
+}

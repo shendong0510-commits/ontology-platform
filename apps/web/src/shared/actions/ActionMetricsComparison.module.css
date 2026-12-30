@@ -1,0 +1,515 @@
+/* 候选指标比较局部样式：沿用原型浅色克制表格、细分隔线与字重层次，保证桌面与窄窗可横向滚动且无遮挡。 */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  min-width: 0;
+}
+
+.titleGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.titleIcon {
+  display: inline-grid;
+  place-items: center;
+  color: var(--ui-text-secondary);
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ui-text);
+  line-height: 1.35;
+}
+
+.standardSummary {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.headerActions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+}
+
+/* ── 口径参数补填区（仅在有待填项或用户展开调整时出现） ── */
+
+.paramForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0;
+  min-width: 0;
+}
+
+.paramInlineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 8px 10px;
+  min-width: 0;
+}
+
+.paramInlineHead {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 32px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.paramInlineControl {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.paramInlineControlWide {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.paramInlineAction {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-left: auto;
+  flex: none;
+}
+
+.paramGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 10px 12px;
+  min-width: 0;
+}
+
+.paramField {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.paramHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.paramLabelGroup {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.paramLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.paramUnit {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+.paramRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.paramGrow {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.paramActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.inlineLinkBtn {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inlineLinkBtn:hover:not(:disabled) {
+  color: var(--ui-text);
+  text-decoration: underline;
+}
+
+.inlineLinkBtn:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.inlineLinkBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* ── 范围与状态提示 ── */
+
+.scopeBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  line-height: 1.45;
+}
+
+.scopeWarn {
+  color: var(--ui-status-warn);
+}
+
+.statusMessage {
+  padding: 12px 0;
+  font-size: var(--ui-text-table);
+  color: var(--ui-text-secondary);
+}
+
+.calloutWarn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 9px 12px;
+  border: 1px solid rgba(180, 115, 0, 0.28);
+  border-radius: var(--ui-radius-sm);
+  background: rgba(180, 115, 0, 0.06);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text);
+  line-height: 1.45;
+}
+
+/* ── 紧凑指标比较表（窄窗口横向滚动） ── */
+
+.tableWrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+}
+
+.table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--ui-text-table);
+}
+
+.table thead th {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-bg-subtle);
+  text-align: left;
+  vertical-align: top;
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  color: var(--ui-text-secondary);
+  white-space: nowrap;
+}
+
+.table tbody td,
+.table tbody th {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--ui-border);
+  vertical-align: top;
+  text-align: left;
+  font-weight: 400;
+}
+
+.table tbody tr:last-child td,
+.table tbody tr:last-child th {
+  border-bottom: 0;
+}
+
+.dataRow:hover td,
+.dataRow:hover th {
+  background: var(--ui-bg-subtle);
+}
+
+.optionCol {
+  min-width: 152px;
+  max-width: 240px;
+}
+
+.metricCol {
+  min-width: 124px;
+}
+
+.evidenceCol {
+  width: 68px;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.colHeadMain {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--ui-text);
+  font-weight: 600;
+}
+
+.colHeadUnit {
+  font-weight: 400;
+  color: var(--ui-text-muted);
+}
+
+.colHeadMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 400;
+  color: var(--ui-text-muted);
+}
+
+.roleTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0 5px;
+  height: 17px;
+  border-radius: 4px;
+  background: var(--ui-bg-hover);
+  color: var(--ui-text-secondary);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.roleTagStrong {
+  color: var(--ui-accent);
+  background: rgba(0, 113, 227, 0.08);
+}
+
+.optionCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.optionTitle {
+  font-weight: 500;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.optionSub {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.metricCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.metricValue {
+  font-weight: 500;
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.metricUnitInline {
+  margin-left: 3px;
+  font-size: var(--ui-text-xs);
+  font-weight: 400;
+  color: var(--ui-text-secondary);
+}
+
+.metricNull {
+  color: var(--ui-text-muted);
+}
+
+.metricSub {
+  font-size: 11.5px;
+  color: var(--ui-text-muted);
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.metricWarnText {
+  font-size: 11.5px;
+  color: var(--ui-status-warn);
+  overflow-wrap: anywhere;
+  line-height: 1.35;
+}
+
+.evidenceBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 6px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.evidenceBtn:hover {
+  background: var(--ui-bg-hover);
+  color: var(--ui-text);
+}
+
+.evidenceBtn:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+/* ── 行内展开的单项计算依据 ── */
+
+.detailRow td {
+  padding: 10px 12px;
+  background: var(--ui-bg-subtle);
+}
+
+.detailBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.detailSectionTitle {
+  font-weight: 600;
+  color: var(--ui-text);
+  margin-bottom: 4px;
+}
+
+.detailList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.detailItem {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.detailKey {
+  color: var(--ui-text-muted);
+}
+
+.detailVal {
+  color: var(--ui-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* ── 表底折叠的读取依据与回执 ── */
+
+.receiptDetails {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.receiptDetails summary {
+  cursor: pointer;
+  color: var(--ui-text-muted);
+  user-select: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.receiptDetails summary:hover {
+  color: var(--ui-text);
+}
+
+.receiptGrid {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 5px 12px;
+  margin: 8px 0 0;
+  padding: 9px 11px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+}
+
+.receiptGrid dt {
+  color: var(--ui-text-muted);
+}
+
+.receiptGrid dd {
+  margin: 0;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--ui-font-mono);
+}
+
+@media (max-width: 640px) {
+  .paramGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .receiptGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

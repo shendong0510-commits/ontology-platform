@@ -1,0 +1,820 @@
+/* 已发布行动触发条与 520px 单窗执行样式：沿用原型布局与留白，采用现有浅色设计变量，兼顾桌面与窄窗。 */
+
+/* ── 对象详情抽屉行动按钮行（位于属性区块之前，与原型 .action-bar 一致） ── */
+
+.actionBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+/* ── 520px 单窗尺寸覆盖 ── */
+
+.dialogPopup {
+  width: min(520px, calc(100vw - 32px));
+}
+
+.dialogPopupCompare {
+  width: min(680px, calc(100vw - 32px));
+}
+
+/* ── 纵向业务表单 ── */
+
+.formBody {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.disambigBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  border: 1px solid var(--ui-border);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.disambigActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fieldHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 10px;
+  min-width: 0;
+}
+
+.fieldLabelGroup {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.fieldLabel {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.fieldMeta {
+  font-size: var(--ui-text-xs);
+  font-weight: 400;
+  color: var(--ui-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.fieldDesc {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  line-height: 1.45;
+}
+
+.inlineActionBtn {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-xs);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.inlineActionBtn:hover:not(:disabled) {
+  color: var(--ui-text);
+  text-decoration: underline;
+}
+
+.inlineActionBtn:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.inlineActionBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.controlRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.controlGrow {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.fieldError {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-status-bad);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+/* ── 已选对象 / 清空态单行条 ── */
+
+.selectedChip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  min-width: 0;
+}
+
+.selectedChipTitle {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.selectedChipMain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 8px;
+  min-width: 0;
+}
+
+.selectedChipSub {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.fieldActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex: 0 0 auto;
+}
+
+.clearedChip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px dashed var(--ui-border-strong);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.chipActions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* ── 对象查找区（无技术编号输入框） ── */
+
+.lookupBox {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  min-width: 0;
+}
+
+.prereqBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--ui-border);
+}
+
+.prereqLabel {
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  color: var(--ui-text-secondary);
+}
+
+.candidateList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 176px;
+  overflow-y: auto;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.candidateBtn {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 7px 9px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease-standard),
+    background-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.candidateBtn:hover:not(:disabled) {
+  border-color: var(--ui-border-strong);
+  background: var(--ui-bg-hover);
+}
+
+.candidateBtn:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 1px;
+}
+
+.candidateTitle {
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+.candidateSummary {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  overflow-wrap: anywhere;
+  line-height: 1.4;
+}
+
+.lookupNote {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  line-height: 1.4;
+}
+
+/* ── 候选范围选择与批量预检（嵌入 520px 单窗） ── */
+
+.candidateOriginBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  min-width: 0;
+}
+
+.candidateToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+  min-width: 0;
+}
+
+.candidateToolbarMeta {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.candidateToolbarActions {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.candidatePickerList {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.candidateCheckRow {
+  display: flex;
+  align-items: stretch;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  transition:
+    border-color var(--ui-duration-fast) var(--ui-ease-standard),
+    background-color var(--ui-duration-fast) var(--ui-ease-standard);
+}
+
+.candidateCheckRow:hover {
+  border-color: var(--ui-border-strong);
+  background: var(--ui-bg-hover);
+}
+
+.candidateCheckboxWrap {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px 0 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.candidateCheckbox {
+  width: 15px;
+  height: 15px;
+  margin: 0;
+  accent-color: var(--ui-accent);
+  cursor: pointer;
+}
+
+.candidateCheckbox:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: 2px;
+}
+
+.candidateSelectMain {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 10px 6px 2px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.candidateSelectMain:focus-visible {
+  outline: 2px solid var(--ui-focus-ring);
+  outline-offset: -2px;
+  border-radius: var(--ui-radius-sm);
+}
+
+.candidateSelectMain:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.candidateRowTop {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 8px;
+}
+
+.candidatePager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 4px;
+  border-top: 1px solid var(--ui-border);
+}
+
+.batchResultView {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.batchResultList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.batchResultItem {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+}
+
+.batchResultTop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 8px;
+}
+
+.batchResultIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-width: 0;
+}
+
+.batchFilledValues {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.batchReasonBad {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-status-bad);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.batchReasonMuted {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+/* ── 预检确认与生效结果区块 ── */
+
+.sectionBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.sectionHeading {
+  margin: 0;
+  font-size: var(--ui-text-xs);
+  font-weight: 600;
+  color: var(--ui-text-muted);
+}
+
+.contextList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  border: 1px solid var(--ui-border);
+}
+
+.contextRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 12px;
+  font-size: var(--ui-text-table);
+}
+
+.contextKey {
+  color: var(--ui-text-secondary);
+}
+
+.contextVal {
+  color: var(--ui-text);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.diffCard {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-md);
+  background: var(--ui-bg);
+  overflow: hidden;
+}
+
+.diffCardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ui-border);
+  background: var(--ui-bg-subtle);
+  font-size: var(--ui-text-table);
+  font-weight: 500;
+  color: var(--ui-text);
+}
+
+.diffRows {
+  display: flex;
+  flex-direction: column;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.diffRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--ui-border);
+  font-size: var(--ui-text-table);
+}
+
+.diffRow:last-child {
+  border-bottom: none;
+}
+
+.diffFieldLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ui-text-secondary);
+  font-weight: 500;
+  min-width: 0;
+}
+
+.autoBadge {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--ui-text-muted);
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--ui-bg-subtle);
+  border: 1px solid var(--ui-border);
+  white-space: nowrap;
+}
+
+.diffValueFlow {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.diffOldPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--ui-status-bad-soft);
+  color: var(--ui-status-bad);
+  text-decoration: line-through;
+  font-size: var(--ui-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.diffArrow {
+  color: var(--ui-text-muted);
+  font-size: var(--ui-text-xs);
+}
+
+.diffNewPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: rgba(22, 114, 49, 0.1);
+  color: var(--ui-status-ok);
+  font-size: var(--ui-text-xs);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.diffNeutralPill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 4px;
+  background: var(--ui-bg-subtle);
+  border: 1px solid var(--ui-border);
+  color: var(--ui-text-secondary);
+  font-size: var(--ui-text-xs);
+  overflow-wrap: anywhere;
+}
+
+.diffEmptyNote {
+  padding: 10px 12px;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+/* ── 条件结论与异常提示 ── */
+
+.condList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.condItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 7px 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg);
+  font-size: var(--ui-text-table);
+}
+
+.condLine {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.condExpr {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--ui-text);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.condStatus {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  margin-left: auto;
+  text-align: right;
+}
+
+.condFailMsg {
+  color: var(--ui-status-bad);
+  font-size: var(--ui-text-table);
+  line-height: 1.45;
+  overflow-wrap: break-word;
+}
+
+.calloutWarn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid rgba(180, 115, 0, 0.28);
+  background: rgba(180, 115, 0, 0.06);
+  font-size: var(--ui-text-table);
+  color: var(--ui-text);
+  line-height: 1.45;
+}
+
+.calloutBad {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: var(--ui-radius-sm);
+  border: 1px solid rgba(205, 58, 58, 0.28);
+  background: var(--ui-status-bad-soft);
+  font-size: var(--ui-text-table);
+  color: var(--ui-status-bad);
+  line-height: 1.45;
+}
+
+.calloutActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.withheldNote {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+  line-height: 1.45;
+}
+
+/* ── 生效回执（单一成功状态，不指向未实现的记录页） ── */
+
+.appliedBanner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--ui-radius-md);
+  border: 1px solid rgba(22, 114, 49, 0.24);
+  background: rgba(22, 114, 49, 0.06);
+}
+
+.appliedTime {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.receiptDetails {
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-secondary);
+}
+
+.receiptDetails summary {
+  cursor: pointer;
+  color: var(--ui-text-muted);
+  user-select: none;
+}
+
+.receiptGrid {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  gap: 4px 10px;
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: var(--ui-radius-sm);
+  background: var(--ui-bg-subtle);
+  border: 1px solid var(--ui-border);
+}
+
+.receiptGrid dt {
+  color: var(--ui-text-muted);
+}
+
+.receiptGrid dd {
+  margin: 0;
+  font-family: var(--ui-font-mono);
+  color: var(--ui-text);
+  overflow-wrap: anywhere;
+}
+
+/* ── 弹窗底栏 ── */
+
+.footerRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  width: 100%;
+}
+
+.footerStatus {
+  margin-right: auto;
+  font-size: var(--ui-text-xs);
+  color: var(--ui-text-muted);
+}
+
+@media (max-width: 560px) {
+  .diffRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .receiptGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
