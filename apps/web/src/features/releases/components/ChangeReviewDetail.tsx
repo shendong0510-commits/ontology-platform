@@ -70,6 +70,7 @@ import {
 } from '../hooks/usePublishChangeFlow';
 import { useRebaseChangeAction } from '../hooks/useRebaseChangeAction';
 import { useSubmitReviewFlow } from '../hooks/useSubmitReviewFlow';
+import { publishedExplorePath } from '../model/releaseFormatters';
 import {
   formatDefinitionKindLabel,
   formatFieldPointerLabel,
@@ -589,19 +590,15 @@ function ChangeReviewDetailLoaded({
     [navigate, onOpenReleaseDetail, workspace],
   );
 
-  // 发布完成后跳往对象浏览，仅携带可见目标分组，不混入已发布改动单参数
-  const handleOpenExploreAfterPublish = useCallback(() => {
-    const query = new URLSearchParams();
-    const visibleMainDomain = session.domains.some((d) => d.id === change.mainDomainId)
-      ? change.mainDomainId
-      : null;
-    const domainParam = visibleMainDomain ?? workspace.selectedDomainValue;
-    if (domainParam) {
-      query.set('domain', domainParam);
-    }
-    const suffix = query.toString();
-    void navigate(suffix ? `/explore?${suffix}` : '/explore');
-  }, [change.mainDomainId, navigate, session.domains, workspace.selectedDomainValue]);
+  // 只使用已发布单据当前送审版的可见改动，不复用旧版或草稿清单。
+  const handleOpenExploreAfterPublish = () => {
+    const mainDomain = session.domains.find((domain) => domain.id === change.mainDomainId);
+    void navigate(publishedExplorePath(
+      isCurrentSubmissionView && submissionQuery.isSuccess ? submission.items : [],
+      session.domains,
+      mainDomain?.id ?? workspace.selectedDomainValue,
+    ));
+  };
 
   const handlePublished = useCallback(
     (receipt: PublishReceipt, meta: PublishSuccessMeta) => {
@@ -1072,6 +1069,7 @@ function ChangeReviewDetailLoaded({
                   size="sm"
                   kind="primary"
                   data-testid="review-open-explore-link"
+                  disabled={viewingVersion !== null && submissionQuery.isPending}
                   onClick={handleOpenExploreAfterPublish}
                 >
                   去对象浏览

@@ -1,12 +1,12 @@
 // 左侧已发布对象类型栏：复用原型 232px 单行紧凑列表，支持域内按词搜索、选中切换与游标续页。
-import type { ReactElement, RefObject } from 'react';
+import { type KeyboardEvent, type ReactElement, type RefObject, useLayoutEffect, useRef } from 'react';
 import type { DefinitionSummary } from '../../../shared/api/definitions';
 import { Button, cx, ErrorNotice, GObject, GSearch, IconClose, Input } from '../../../shared/ui';
 import type { ClassifiedReadError } from '../model/exploreQuery';
 import styles from '../ExplorePage.module.css';
 
 export interface TypeListPaneProps {
-  items: readonly DefinitionSummary[];
+  items: readonly Pick<DefinitionSummary, 'id' | 'name' | 'status'>[];
   selectedId: string | null;
   search: string;
   loading: boolean;
@@ -17,7 +17,7 @@ export interface TypeListPaneProps {
   searchInputRef?: RefObject<HTMLInputElement | null>;
   onSearchChange: (value: string) => void;
   onClearSearch: () => void;
-  onSelect: (item: DefinitionSummary) => void;
+  onSelect: (id: string) => void;
   onLoadMore: () => void;
   onRetry: () => void;
 }
@@ -40,6 +40,31 @@ export function TypeListPane({
   onRetry,
 }: TypeListPaneProps): ReactElement {
   const hasSearch = search.trim().length > 0;
+  const listRef = useRef<HTMLUListElement>(null);
+  const selectedRef = useRef<HTMLButtonElement>(null);
+  const selectedIndex = items.findIndex((item) => item.id === selectedId);
+
+  // 后退和续页可能让当前项移到可见区外。只跟随左栏已有的键盘焦点，不抢占搜索框。
+  useLayoutEffect(() => {
+    const button = selectedRef.current;
+    if (!button) return;
+    if (listRef.current?.contains(document.activeElement)) button.focus({ preventScroll: true });
+    button.scrollIntoView({ block: 'nearest' });
+  }, [selectedId, selectedIndex, hiddenOnMobile, error]);
+
+  function moveFocus(event: KeyboardEvent<HTMLUListElement>): void {
+    if (!(event.target instanceof HTMLButtonElement)) return;
+    const buttons = Array.from(event.currentTarget.querySelectorAll('button'));
+    const current = buttons.indexOf(event.target);
+    const next = event.key === 'ArrowDown' ? current + 1
+      : event.key === 'ArrowUp' ? current - 1
+      : event.key === 'Home' ? 0
+      : event.key === 'End' ? buttons.length - 1 : null;
+    if (next === null) return;
+    event.preventDefault();
+    // 方向键只移动焦点，Enter 和空格沿用按钮自身行为，避免逐项发起查询。
+    buttons[next]?.focus();
+  }
 
   return (
     <aside
@@ -93,7 +118,13 @@ export function TypeListPane({
         </div>
       ) : (
         <>
-          <ul className={styles.typeList} role="listbox" aria-label="对象类型列表">
+          <ul
+            ref={listRef}
+            className={styles.typeList}
+            role="listbox"
+            aria-label="对象类型列表"
+            onKeyDown={moveFocus}
+          >
             {items.map((item) => {
               const isSelected = item.id === selectedId;
               const isDeprecated = item.status === 'deprecated';
@@ -102,12 +133,13 @@ export function TypeListPane({
                 <li key={item.id} role="option" aria-selected={isSelected}>
                   <button
                     type="button"
+                    ref={isSelected ? selectedRef : undefined}
                     className={cx(
                       styles.typeItemButton,
                       isSelected && styles.typeItemButtonActive,
                     )}
                     aria-current={isSelected ? 'true' : undefined}
-                    onClick={() => onSelect(item)}
+                    onClick={() => onSelect(item.id)}
                   >
                     <GObject size={16} className={styles.typeItemIcon} aria-hidden="true" />
                     <span className={styles.typeItemName}>{item.name}</span>

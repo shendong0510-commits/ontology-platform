@@ -1,5 +1,4 @@
 // 关联对象发现、单步遍历与按需统计纯逻辑模型：从目录解析可见关系与目标类型元数据，构造并校验聚合统计请求与结果格式化。
-import type { DefinitionStatus } from '../../../shared/api/definitions';
 import {
   type AggregateMetric,
   type CatalogDefinition,
@@ -16,13 +15,13 @@ import {
 } from '../../../shared/api/objects';
 import type { RequestClient } from '../../../shared/api/requests';
 import {
-  extractPropertyApiName,
+  buildResolvedObjectTypeMeta,
   findOneOfLabel,
-  formatTimestampLocalMinute,
   objectKeyToString,
   type ResolvedObjectTypeMeta,
   type ResolvedPropertyMeta,
 } from './exploreQuery';
+import { formatTimestampDisplay } from './exploreTime';
 
 export const LINKED_PREVIEW_PAGE_SIZE = 6;
 export const LINKED_LIST_PAGE_SIZE = 20;
@@ -97,79 +96,6 @@ export const UNLINKED_REASON_LABELS: Record<UnlinkedObject['reason'], string> = 
   unresolved: '无法确认（受数据权限限制）',
 };
 
-function mapCatalogStatus(status: CatalogStatus): DefinitionStatus {
-  if (status === 'deprecated') {
-    return 'deprecated';
-  }
-  if (status === 'trial') {
-    return 'trial';
-  }
-  return 'active';
-}
-
-/** 仅依据目录对象定义与目录属性定义构建目标类型元数据，支持跨业务域与纯业务只读成员。 */
-export function buildCatalogOnlyObjectTypeMeta(
-  catalogObject: CatalogDefinition,
-  catalogProperties: readonly CatalogDefinition[],
-): ResolvedObjectTypeMeta {
-  const apiName = catalogObject.id.trim();
-  const rawPk = catalogObject.primaryKey?.property?.trim();
-  const primaryKeyApiName = rawPk ? extractPropertyApiName(rawPk, apiName) : null;
-  const rawDisplay = catalogObject.displayProperty?.trim();
-  const titleFromCatalog = rawDisplay ? extractPropertyApiName(rawDisplay, apiName) : null;
-  const titleApiName = titleFromCatalog || primaryKeyApiName;
-
-  const properties: ResolvedPropertyMeta[] = [];
-  const seen = new Set<string>();
-
-  for (const cat of catalogProperties) {
-    if (cat.kind !== 'property') {
-      continue;
-    }
-    const propApiName = extractPropertyApiName(cat.id, apiName);
-    if (!propApiName || seen.has(propApiName)) {
-      continue;
-    }
-    seen.add(propApiName);
-    properties.push({
-      apiName: propApiName,
-      name: cat.name?.trim() || propApiName,
-      description: cat.description?.trim() || undefined,
-      baseType: cat.baseType,
-      role: cat.role,
-      unitFixed: cat.unit?.trim() || undefined,
-      visibility: cat.status === 'recommended' ? 'prominent' : 'normal',
-      searchable: cat.searchable ?? false,
-      filterable: cat.filterable ?? false,
-      aggregatable: cat.aggregatable ?? false,
-      oneOf: cat.oneOf,
-      isPrimaryKey: primaryKeyApiName === propApiName,
-      isTitle: titleApiName === propApiName,
-    });
-  }
-
-  const propertyByApiName = new Map<string, ResolvedPropertyMeta>();
-  for (const prop of properties) {
-    propertyByApiName.set(prop.apiName, prop);
-  }
-
-  return {
-    id: apiName,
-    apiName,
-    catalogVersion: catalogObject.version?.trim() || undefined,
-    name: catalogObject.name?.trim() || apiName,
-    description: catalogObject.description?.trim() || undefined,
-    grain: catalogObject.grain?.trim() || undefined,
-    status: mapCatalogStatus(catalogObject.status),
-    showApiNames: false,
-    primaryKeyApiName,
-    titleApiName,
-    properties,
-    propertyByApiName,
-    lookupRequires: [],
-  };
-}
-
 /** 按起点类型 API 名从目录链接定义提取可查询方向，自环关系两端均可查询时分别列出。 */
 export function extractLinkDirections(
   startTypeApiName: string,
@@ -237,7 +163,7 @@ export function extractLinkDirections(
 export async function fetchCatalogItemsInBatches(
   requestClient: RequestClient,
   ontology: string,
-  release: number | undefined,
+  release: number,
   refs: readonly CatalogRef[],
   signal: AbortSignal,
 ): Promise<CatalogResult['items']> {
@@ -246,12 +172,13 @@ export async function fetchCatalogItemsInBatches(
   }
   const collected: CatalogResult['items'] = [];
   for (let offset = 0; offset < refs.length; offset += CATALOG_GET_BATCH_SIZE) {
+    signal.throwIfAborted();
     const batch = refs.slice(offset, offset + CATALOG_GET_BATCH_SIZE);
     const res = await getCatalogDefinitions(
       requestClient,
       {
         ontology,
-        ...(release !== undefined ? { release } : {}),
+        release,
         refs: batch,
       },
       signal,
@@ -263,12 +190,42 @@ export async function fetchCatalogItemsInBatches(
   return collected;
 }
 
+/** 稳定 ID 只用于选择对象。首个目录结果的发布号贯穿所有属性、查找前提和首查。 */
+export async function resolveCatalogObjectTypeMeta(
+  requestClient: RequestClient,
+  ontology: string,
+  id: string,
+  timeZone: string | null,
+  signal: AbortSignal,
+): Promise<ResolvedObjectTypeMeta | null> {
+  const catalog = await getCatalogDefinitions(
+    requestClient,
+    { ontology, refs: [{ kind: 'objectType', id }] },
+    signal,
+  );
+  signal.throwIfAborted();
+  const item = catalog.items[0];
+  if (catalog.items.length !== 1 || item.definition.kind !== 'objectType' || !item.definition.id) {
+    return null;
+  }
+  const prerequisites = new Set((item.definition.lookupRequires ?? []).map((req) => req.objectType));
+  const refs: CatalogRef[] = (item.related ?? [])
+    .filter((ref) => ref.kind === 'property')
+    .map(({ kind, id }) => ({ kind, id }));
+  for (const target of prerequisites) refs.push({ kind: 'objectType', id: target });
+  const entries = await fetchCatalogItemsInBatches(requestClient, ontology, catalog.release, refs, signal);
+  return buildResolvedObjectTypeMeta(
+    item.definition, entries.map((entry) => entry.definition), catalog.release, timeZone, id,
+  );
+}
+
 /** 通过已发布目录发现当前对象类型在指定发布下的可见关系方向，并批量补齐目标对象类型与属性元数据。 */
 export async function discoverObjectRelationsFromCatalog(
   requestClient: RequestClient,
   ontology: string,
-  release: number | undefined,
+  release: number,
   startTypeApiName: string,
+  timeZone: string | null,
   signal: AbortSignal,
 ): Promise<DiscoveredRelationMeta[]> {
   const startItems = await fetchCatalogItemsInBatches(
@@ -375,7 +332,7 @@ export async function discoverObjectRelationsFromCatalog(
     const props = propsByTargetType.get(targetApiName) ?? [];
     targetMetaByApiName.set(
       targetApiName,
-      buildCatalogOnlyObjectTypeMeta(catalogObject, props),
+      buildResolvedObjectTypeMeta(catalogObject, props, release, timeZone),
     );
   }
 
@@ -669,7 +626,7 @@ export function formatAggregateUnit(unit: string | undefined): string {
   return unit;
 }
 
-/** 格式化分组键值展示，日期型原样保留，时间型按当地到分展示。 */
+/** 格式化分组键值展示，日期型原样保留，时间型按业务时区展示。 */
 export function formatAggregateGroupKeyValue(
   raw: string | number | boolean | null | undefined,
   prop: ResolvedPropertyMeta | undefined,
@@ -685,7 +642,7 @@ export function formatAggregateGroupKeyValue(
     return text;
   }
   if (prop?.baseType === 'timestamp' && typeof raw === 'string') {
-    return formatTimestampLocalMinute(raw);
+    return formatTimestampDisplay(raw, prop.timeZone);
   }
   const label = findOneOfLabel(prop?.oneOf, text);
   if (label) {
@@ -694,7 +651,7 @@ export function formatAggregateGroupKeyValue(
   return text;
 }
 
-/** 格式化单个聚合指标标量值（保留服务端原始十进制与计数精度，时间型按当地到分展示）。 */
+/** 格式化单个聚合指标标量值（保留服务端原始十进制与计数精度，时间型按业务时区展示）。 */
 export function formatAggregateScalarValue(
   value: MetricResult['value'],
   prop?: ResolvedPropertyMeta,
@@ -706,7 +663,7 @@ export function formatAggregateScalarValue(
     return value ? '是' : '否';
   }
   if (typeof value === 'string' && prop?.baseType === 'timestamp') {
-    return formatTimestampLocalMinute(value);
+    return formatTimestampDisplay(value, prop.timeZone);
   }
   return String(value);
 }

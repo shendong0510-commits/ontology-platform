@@ -61,7 +61,7 @@ export interface ObjectDetailDrawerProps {
   actionsNode?: ReactNode;
   /** 紧接在“属性”下方的关联对象区块，由外层在对象详情就绪时注入。 */
   relationsNode?: ReactNode;
-  onRetryFreshByKey: (key: ObjectKey, title: string) => void;
+  onRestart: () => void;
 }
 
 /** 渲染右侧详情面板内的对象业务属性；主标题与主键各留一处，同屏相同范围、快照与隐藏集合不重复显示。 */
@@ -71,7 +71,7 @@ export function ObjectDetailDrawer({
   visibleTableStatus,
   actionsNode,
   relationsNode,
-  onRetryFreshByKey,
+  onRestart,
 }: ObjectDetailDrawerProps): ReactElement | null {
   const activeResult =
     state.status === 'ready' || state.status === 'missing' ? state.result : null;
@@ -95,8 +95,8 @@ export function ObjectDetailDrawer({
   );
 
   const freshnessInfo = useMemo(
-    () => formatFreshnessSummary(activeResult?.freshness, meta.apiName),
-    [activeResult?.freshness, meta.apiName],
+    () => formatFreshnessSummary(activeResult?.freshness, meta.apiName, meta.timeZone),
+    [activeResult?.freshness, meta.apiName, meta.timeZone],
   );
 
   const issueIndex = useMemo(
@@ -177,9 +177,9 @@ export function ObjectDetailDrawer({
               <Button
                 kind="primary"
                 size="sm"
-                onClick={() => onRetryFreshByKey(state.originalKey, state.title)}
+                onClick={onRestart}
               >
-                按最新清单重查
+                重新查询对象列表
               </Button>
             ) : undefined
           }
@@ -218,10 +218,11 @@ export function ObjectDetailDrawer({
               ? item.title
               : undefined;
       const issue = issueIndex.get(`${keyStr}::${prop.apiName}`);
-      const formatted = formatPropertyValue(rawVal, prop, item.properties, Boolean(issue));
-      const fixedUnitSuffix =
-        !formatted.isEmpty && prop.unitFixed && !issue ? ` ${prop.unitFixed}` : '';
-      const displayText = `${formatted.text}${fixedUnitSuffix}`;
+      const formatted = formatPropertyValue(rawVal, prop, item.properties, Boolean(issue), {
+        withheld: withheldSet,
+        detail: true,
+      });
+      const displayText = formatted.text;
 
       const duplicatesHeaderTitle =
         prop.isTitle &&
@@ -304,7 +305,7 @@ export function ObjectDetailDrawer({
                       </span>
                     )}
                   </span>
-                  {formatted.exactText && (
+                  {formatted.exactText && formatted.exactText !== displayText && (
                     <details className={styles.exactTimeDetails}>
                       <summary>精确时刻</summary>
                       <code className={styles.monoCode}>{formatted.exactText}</code>

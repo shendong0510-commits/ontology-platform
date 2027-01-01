@@ -20,6 +20,7 @@ import {
   parseFilterInputValue,
   type ResolvedPropertyMeta,
 } from '../model/exploreQuery';
+import { TimeFilterInput } from './TimeFilterInput';
 import styles from '../ExplorePage.module.css';
 
 export interface DrawerFilterControlsProps {
@@ -320,23 +321,16 @@ export function DrawerFilterControls({
                   }}
                 />
               ) : activeProp.baseType === 'timestamp' ? (
-                <div>
-                  <Input
-                    size="sm"
-                    label="时间"
-                    type="datetime-local"
-                    step="1"
-                    value={rawValue}
-                    error={formError ?? undefined}
-                    onChange={(event) => {
-                      setRawValue(event.target.value);
-                      setFormError(null);
-                    }}
-                  />
-                  <span className={styles.timezoneLabel}>
-                    时区：{businessTimezone || '浏览器本地时区'}
-                  </span>
-                </div>
+                <TimeFilterInput
+                  key={activeProp.apiName}
+                  timeZone={businessTimezone}
+                  value={rawValue}
+                  error={formError}
+                  onChange={(value) => {
+                    setRawValue(value);
+                    setFormError(null);
+                  }}
+                />
               ) : (
                 <Input
                   size="sm"

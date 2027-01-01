@@ -58,18 +58,17 @@ export function ReceiptRereadView({
   );
 
   const rereadFreshness = useMemo(
-    () => (parsed ? formatFreshnessSummary(parsed.freshness, target.objectTypeApiName) : null),
-    [parsed, target.objectTypeApiName],
+    () => (parsed ? formatFreshnessSummary(parsed.freshness, target.objectTypeApiName, meta?.timeZone ?? null) : null),
+    [parsed, target.objectTypeApiName, meta?.timeZone],
   );
 
-  const rereadWithheldNames = useMemo(() => {
-    if (!parsed) {
-      return [];
-    }
-    return Array.from(getWithheldPropertySet(parsed.withheld, target.objectTypeApiName)).map(
-      (propApi) => meta?.propertyByApiName.get(propApi)?.name ?? propApi,
-    );
-  }, [meta?.propertyByApiName, parsed, target.objectTypeApiName]);
+  const withheld = useMemo(
+    () => getWithheldPropertySet(parsed?.withheld, target.objectTypeApiName),
+    [parsed?.withheld, target.objectTypeApiName],
+  );
+  const rereadWithheldNames = Array.from(withheld).map(
+    (api) => meta?.propertyByApiName.get(api)?.name ?? api,
+  );
 
   const rereadIssueIndex = useMemo<Map<string, ObjectValueIssue>>(
     () => (parsed ? indexValueIssues(parsed.issues, target.objectTypeApiName) : new Map()),
@@ -80,12 +79,11 @@ export function ReceiptRereadView({
     if (!parsed || parsed.kind !== 'objects') {
       return [];
     }
-    const withheldSet = getWithheldPropertySet(parsed.withheld, target.objectTypeApiName);
     const orderedKeys: string[] = [];
     const seen = new Set<string>();
 
     for (const prop of meta?.properties ?? []) {
-      if (withheldSet.has(prop.apiName)) {
+      if (withheld.has(prop.apiName)) {
         continue;
       }
       if (parsed.items.some((row) => prop.apiName in row.properties) && !seen.has(prop.apiName)) {
@@ -95,7 +93,7 @@ export function ReceiptRereadView({
     }
     for (const row of parsed.items) {
       for (const propKey of Object.keys(row.properties)) {
-        if (!seen.has(propKey) && !withheldSet.has(propKey)) {
+        if (!seen.has(propKey) && !withheld.has(propKey)) {
           seen.add(propKey);
           orderedKeys.push(propKey);
         }
@@ -104,7 +102,7 @@ export function ReceiptRereadView({
     return orderedKeys.filter(
       (colApi) => colApi !== meta?.titleApiName && colApi !== meta?.primaryKeyApiName,
     );
-  }, [meta?.primaryKeyApiName, meta?.properties, meta?.titleApiName, parsed, target.objectTypeApiName]);
+  }, [meta?.primaryKeyApiName, meta?.properties, meta?.titleApiName, parsed, withheld]);
 
   const outOfDomainCount = useMemo(
     () => (parsed ? parsed.issues.filter((item) => item.kind === 'out_of_domain').length : 0),
@@ -242,14 +240,18 @@ export function ReceiptRereadView({
                 {parsed.groups.map((group, rowIdx) => (
                   <tr key={rowIdx}>
                     {group.key.map((keyVal, keyIdx) => (
-                      <td key={`k-${keyIdx}`}>{formatAggregateGroupKeyValue(keyVal, undefined)}</td>
+                      <td key={`k-${keyIdx}`}>
+                        {formatAggregateGroupKeyValue(keyVal,
+                          meta?.propertyByApiName.get(target.aggregateLabels?.groupBy[keyIdx] ?? ''))}
+                      </td>
                     ))}
                     {group.metrics.map((metric, mIdx) => {
+                      const prop = meta?.propertyByApiName.get(target.aggregateLabels?.metrics[mIdx] ?? '');
                       const unitText = formatAggregateUnit(metric.unit);
                       const byUnitParts = Array.isArray(metric.byUnit)
                         ? metric.byUnit.map(
                             (entry) =>
-                              `${formatAggregateScalarValue(entry.value)} ${entry.unit}`,
+                              `${formatAggregateScalarValue(entry.value, prop)} ${entry.unit}`,
                           )
                         : null;
                       const missingUnitText =
@@ -259,7 +261,7 @@ export function ReceiptRereadView({
                       const mainText = byUnitParts
                         ? [...byUnitParts, ...(missingUnitText ? [missingUnitText] : [])].join('；') ||
                           '—'
-                        : `${formatAggregateScalarValue(metric.value)}${
+                        : `${formatAggregateScalarValue(metric.value, prop)}${
                             metric.value !== null && unitText ? ` ${unitText}` : ''
                           }`;
                       const extras: string[] = [];
@@ -294,7 +296,7 @@ export function ReceiptRereadView({
               const keyStr = objectKeyToString(row.key);
               const matchLabel = row.match ? MATCH_KIND_LABELS[row.match] ?? row.match : null;
               const visibleEntries = Object.entries(row.properties).filter(
-                ([propApi]) => propApi !== meta?.titleApiName && propApi !== meta?.primaryKeyApiName,
+                ([propApi]) => !withheld.has(propApi) && propApi !== meta?.titleApiName && propApi !== meta?.primaryKeyApiName,
               );
               return (
                 <li key={`${keyStr}-${rowIdx}`} className={styles.receiptCandidateItem}>
@@ -323,13 +325,14 @@ export function ReceiptRereadView({
                           propMeta,
                           row.properties,
                           Boolean(issue),
+                          { withheld },
                         );
                         return (
                           <span key={propApi} className={styles.lookupCandidatePropPair}>
                             <span className={styles.lookupCandidatePropName}>
                               {propMeta?.name ?? propApi}：
                             </span>
-                            <span className={styles.lookupCandidatePropVal}>{formatted.text}</span>
+                            <span className={styles.lookupCandidatePropVal} title={formatted.exactText}>{formatted.text}</span>
                           </span>
                         );
                       })}
@@ -379,18 +382,14 @@ export function ReceiptRereadView({
                         propMeta,
                         row.properties,
                         Boolean(issue),
+                        { withheld },
                       );
-                      const fixedUnit =
-                        !formatted.isEmpty && propMeta?.unitFixed && !issue
-                          ? ` ${propMeta.unitFixed}`
-                          : '';
                       return (
                         <td
                           key={colApi}
                           title={formatted.exactText ?? formatted.rawText ?? undefined}
                         >
                           {formatted.text}
-                          {fixedUnit}
                           {issue ? '（值域外）' : ''}
                         </td>
                       );

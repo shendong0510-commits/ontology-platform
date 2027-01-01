@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import {
+  getCatalogDefinitions,
   type ObjectItem,
   type ObjectOrder,
   type ObjectQuery,
@@ -74,6 +75,7 @@ export interface LinkedRelationViewProps {
   readonly scopeKey: string;
   readonly requestClient: RequestClient;
   readonly onBack: () => void;
+  readonly onRestart: () => void;
   readonly onUpdateFrame: (frameId: string, patch: RelationFramePatch) => void;
   readonly onSelectTargetObject: (
     item: ObjectItem,
@@ -94,6 +96,7 @@ export function LinkedRelationView({
   scopeKey,
   requestClient,
   onBack,
+  onRestart,
   onUpdateFrame,
   onSelectTargetObject,
   onActiveReceiptChange,
@@ -133,7 +136,11 @@ export function LinkedRelationView({
     abortRef.current = null;
   }, []);
 
-  useEffect(() => abortInFlight, [abortInFlight]);
+  useEffect(() => () => {
+    // 严格模式会在挂载后立即清理再重跑，已取消的首查须重发，恢复的原页无需重查。
+    if (abortRef.current) initialLoadedKeyRef.current = '';
+    abortInFlight();
+  }, [abortInFlight]);
 
   // 进组立即可用预览 withheld，明细返回后切换为真实明细 withheld；失败时不回退旧授权
   const authzReady = !queryError && listResult !== null;
@@ -232,7 +239,7 @@ export function LinkedRelationView({
       nextFilters: readonly ExploreFilterClause[],
       nextOrderBy: readonly ObjectOrder[],
       knownWithheld: ReadonlySet<string>,
-      options?: { readonly useLatestManifest?: boolean },
+      refresh = false,
     ) => {
       if (!ontology) {
         return;
@@ -244,11 +251,16 @@ export function LinkedRelationView({
 
       const where = buildWhereFilter(nextFilters, knownWithheld);
       const validOrderBy = nextOrderBy.filter((rule) => !knownWithheld.has(rule.property));
-      const useLatest = Boolean(options?.useLatestManifest);
+      if (where === null) {
+        setQueryError({ kind: 'changed_filters', message: '筛选条件已失效，请重新设置。', retryable: false });
+        setLoading(false);
+        return;
+      }
 
       const baseRequest: ObjectQuery = {
         ontology,
-        ...(!useLatest ? { release: frame.release, dataSnapshot: frame.dataSnapshot } : {}),
+        release: frame.release,
+        dataSnapshot: frame.dataSnapshot,
         objectSet: {
           objectType: sourceMeta.apiName,
           keys: [sourceKey],
@@ -266,20 +278,26 @@ export function LinkedRelationView({
       setQueryError(null);
 
       try {
+        if (refresh) {
+          // 切版后原关系端与对象键未必仍有相同含义，须连同起点一起重开。
+          const current = await getCatalogDefinitions(requestClient, {
+            ontology, refs: [{ kind: 'objectType', id: sourceMeta.id }],
+          }, controller.signal);
+          if (controller.signal.aborted || mySeq !== seqRef.current) return;
+          if (current.release !== frame.release || current.items[0]?.definition.id !== sourceMeta.apiName) {
+            onRestart();
+            return;
+          }
+        }
         const res = await queryObjects(requestClient, baseRequest, controller.signal);
         if (controller.signal.aborted || mySeq !== seqRef.current) {
           return;
         }
-        const nextPageStack: RelationPageEntry[] = [
-          {
-            baseRequest: {
-              ...baseRequest,
-              release: res.release,
-              dataSnapshot: res.dataSnapshot,
-            },
-            cursor: undefined,
-          },
-        ];
+        const returnedWithheld = getWithheldPropertySet(res.withheld, targetMeta.apiName);
+        if (nextFilters.some((clause) => returnedWithheld.has(clause.property))) {
+          throw new Error('筛选属性已不可用，请移除受限条件。');
+        }
+        const nextPageStack: RelationPageEntry[] = [{ baseRequest, cursor: undefined }];
         const snapshot: SavedRelationListSnapshot = {
           listResult: res,
           displayTotal: res.total,
@@ -294,27 +312,11 @@ export function LinkedRelationView({
         setPageIndex(0);
         setPageStack(nextPageStack);
 
-        const returnedWithheld = getWithheldPropertySet(res.withheld, targetMeta.apiName);
-        const prunedFilters =
-          returnedWithheld.size > 0
-            ? nextFilters.filter((clause) => !returnedWithheld.has(clause.property))
-            : nextFilters;
-        const prunedOrder =
-          returnedWithheld.size > 0
-            ? nextOrderBy.filter((rule) => !returnedWithheld.has(rule.property))
-            : nextOrderBy;
-
-        if (returnedWithheld.size > 0) {
-          setFilters([...prunedFilters]);
-          setOrderBy([...prunedOrder]);
-        }
-
+        const allowedOrder = validOrderBy.filter((rule) => !returnedWithheld.has(rule.property));
+        setOrderBy(allowedOrder);
         onUpdateFrame(frame.id, {
-          ...(useLatest && (res.release !== frame.release || res.dataSnapshot !== frame.dataSnapshot)
-            ? { release: res.release, dataSnapshot: res.dataSnapshot }
-            : {}),
-          savedFilters: prunedFilters,
-          savedOrderBy: prunedOrder,
+          savedFilters: nextFilters,
+          savedOrderBy: allowedOrder,
           savedListSnapshot: snapshot,
         });
       } catch (err: unknown) {
@@ -348,6 +350,8 @@ export function LinkedRelationView({
       requestClient,
       sourceKey,
       sourceMeta.apiName,
+      sourceMeta.id,
+      onRestart,
       targetMeta.apiName,
     ],
   );
@@ -647,15 +651,6 @@ export function LinkedRelationView({
     [frame.id, onUpdateFrame],
   );
 
-  const handleManifestRenewed = useCallback(
-    (release: number, dataSnapshot: string) => {
-      listNeedsRefreshOnReturnRef.current = true;
-      setSourceListStale(true);
-      onUpdateFrame(frame.id, { release, dataSnapshot, savedListSnapshot: null });
-    },
-    [frame.id, onUpdateFrame],
-  );
-
   const handleSourceListInvalidated = useCallback(
     (reason: 'authz' | 'stale') => {
       listNeedsRefreshOnReturnRef.current = true;
@@ -677,8 +672,8 @@ export function LinkedRelationView({
     [listResult?.rowScope, targetMeta.apiName],
   );
   const freshnessInfo = useMemo(
-    () => formatFreshnessSummary(listResult?.freshness, targetMeta.apiName),
-    [listResult?.freshness, targetMeta.apiName],
+    () => formatFreshnessSummary(listResult?.freshness, targetMeta.apiName, targetMeta.timeZone),
+    [listResult?.freshness, targetMeta.apiName, targetMeta.timeZone],
   );
   const withheldNames = useMemo(
     () =>
@@ -766,7 +761,7 @@ export function LinkedRelationView({
           loading={loading}
           onAddFilter={handleAddFilter}
           onChangeOrderBy={handleChangeOrderBy}
-          onRefresh={() => void executeListQuery(filters, orderBy, withheldSet)}
+          onRefresh={() => void executeListQuery(filters, orderBy, withheldSet, true)}
         />
 
         <ObjectFilterChips
@@ -820,13 +815,9 @@ export function LinkedRelationView({
                 <Button
                   kind="primary"
                   size="sm"
-                  onClick={() =>
-                    void executeListQuery(filters, orderBy, withheldSet, {
-                      useLatestManifest: true,
-                    })
-                  }
+                  onClick={onRestart}
                 >
-                  按最新清单重查
+                  重新查询对象列表
                 </Button>
               ) : queryError.retryable ? (
                 <Button
@@ -916,6 +907,7 @@ export function LinkedRelationView({
                               col,
                               item.properties,
                               Boolean(issue),
+                              { withheld: withheldSet, fixedUnitInHeader: true },
                             );
                             return (
                               <td
@@ -987,7 +979,7 @@ export function LinkedRelationView({
           requestClient={requestClient}
           onSaveConfig={handleSaveAggregateConfig}
           leadingControls={relationNavControls}
-          onManifestRenewed={handleManifestRenewed}
+          onRestart={onRestart}
           onSourceListInvalidated={handleSourceListInvalidated}
           onActiveEvidenceChange={setAggEvidence}
         />

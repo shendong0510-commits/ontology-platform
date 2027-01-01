@@ -83,6 +83,25 @@ export const OBJECT_AGGREGATE_ENDPOINT = `${OBJECTS_API_PREFIX}/aggregate`;
 export const OBJECT_LOOKUP_ENDPOINT = `${OBJECTS_API_PREFIX}/lookup`;
 export const CATALOG_GET_ENDPOINT = `${CATALOG_API_PREFIX}/get`;
 
+/** 目录返回的 release 是本次读取发布号，与单个定义的修订号分开核对。 */
+function checkRelease(expected: number | undefined, actual: number): void {
+  if (!Number.isSafeInteger(actual) || actual < 0 || (expected !== undefined && actual !== expected)) {
+    throw new Error('返回的发布与本次查询不一致，请重新查询。');
+  }
+}
+
+/** 翻页请求仍按原参数发送。游标内的读取清单在返回后按上一页核对。 */
+export function assertReadContext(
+  expected: { release?: number; dataSnapshot?: string },
+  actual: { release: number; dataSnapshot: string },
+): void {
+  checkRelease(expected.release, actual.release);
+  if (!actual.dataSnapshot?.trim() ||
+      (expected.dataSnapshot !== undefined && actual.dataSnapshot !== expected.dataSnapshot)) {
+    throw new Error('返回的读取清单与本次查询不一致，请重新查询。');
+  }
+}
+
 /** 按发布与读取清单执行对象集查询（只读 POST，附带会话防跨站头，不附带幂等键）。 */
 export async function queryObjects(
   requestClient: RequestClient,
@@ -94,6 +113,7 @@ export async function queryObjects(
     signal,
   });
   const data = response.data;
+  assertReadContext(body, data);
   return {
     ...data,
     rowScope: Array.isArray(data.rowScope) ? data.rowScope : [],
@@ -118,6 +138,7 @@ export async function aggregateObjects(
     signal,
   });
   const data = response.data;
+  assertReadContext(body, data);
   return {
     ...data,
     rowScope: Array.isArray(data.rowScope) ? data.rowScope : [],
@@ -144,6 +165,7 @@ export async function lookupObjects(
     signal,
   });
   const data = response.data;
+  assertReadContext(body, data);
   return {
     ...data,
     rowScope: Array.isArray(data.rowScope) ? data.rowScope : [],
@@ -168,6 +190,7 @@ export async function getCatalogDefinitions(
     signal,
   });
   const data = response.data;
+  checkRelease(body.release, data.release);
   return {
     ...data,
     items: Array.isArray(data.items) ? data.items : [],

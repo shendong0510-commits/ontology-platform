@@ -71,8 +71,6 @@ export type DrawerFrame = ObjectDrawerFrame | RelationDrawerFrame;
 export type RelationFramePatch = Partial<
   Pick<
     RelationDrawerFrame,
-    | 'release'
-    | 'dataSnapshot'
     | 'viewMode'
     | 'savedFilters'
     | 'savedOrderBy'
@@ -104,7 +102,6 @@ export interface UseDrawerNavigationResult {
     params: {
       readonly objectKey: ObjectKey;
       readonly fallbackTitle: string;
-      readonly release?: number;
       readonly dataSnapshot?: string;
     },
   ) => void;
@@ -113,7 +110,6 @@ export interface UseDrawerNavigationResult {
     params: {
       readonly objectKey: ObjectKey;
       readonly fallbackTitle: string;
-      readonly release?: number;
       readonly dataSnapshot?: string;
     },
   ) => void;
@@ -190,7 +186,6 @@ export function useDrawerNavigation({
       params: {
         readonly objectKey: ObjectKey;
         readonly fallbackTitle: string;
-        readonly release?: number;
         readonly dataSnapshot?: string;
       },
     ) => {
@@ -228,7 +223,7 @@ export function useDrawerNavigation({
           requestClient,
           {
             ontology,
-            ...(params.release !== undefined ? { release: params.release } : {}),
+            release: meta.release,
             ...(params.dataSnapshot ? { dataSnapshot: params.dataSnapshot } : {}),
             objectSet: {
               objectType: meta.apiName,
@@ -243,6 +238,9 @@ export function useDrawerNavigation({
         }
         const matchedItem = res.items[0];
         if (matchedItem) {
+          if (matchedItem.objectType !== meta.apiName || objectKeyToString(matchedItem.key) !== keyStr) {
+            throw new Error('返回的对象与所选记录不一致，请重新查询。');
+          }
           patchFrameState({
             status: 'ready',
             key: objectKeyToString(matchedItem.key),
@@ -354,7 +352,6 @@ export function useDrawerNavigation({
       params: {
         readonly objectKey: ObjectKey;
         readonly fallbackTitle: string;
-        readonly release?: number;
         readonly dataSnapshot?: string;
       },
     ) => {
@@ -384,7 +381,6 @@ export function useDrawerNavigation({
       params: {
         readonly objectKey: ObjectKey;
         readonly fallbackTitle: string;
-        readonly release?: number;
         readonly dataSnapshot?: string;
       },
     ) => {

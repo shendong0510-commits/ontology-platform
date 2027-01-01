@@ -3,10 +3,13 @@ import {
   type ReactElement,
   useCallback,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
 } from 'react';
+import { useNavigate, useSearchParams } from 'react-router';
+import { buildExplorePath, readExploreType } from '../../app/router/explorePath';
 import { useAuthenticatedSession, useRequestClient } from '../../app/session/SessionContext';
 import { useWorkspace } from '../../app/WorkspaceContext';
 import {
@@ -21,13 +24,10 @@ import {
 } from '../../shared/api/actionExecution';
 import {
   type DefinitionSummary,
-  getDefinition,
   listDefinitions,
 } from '../../shared/api/definitions';
 import {
-  type CatalogDefinition,
-  type CatalogRef,
-  getCatalogDefinitions,
+  assertReadContext,
   type LookupResult,
   type ObjectCandidate,
   type ObjectItem,
@@ -36,7 +36,7 @@ import {
   type ObjectResult,
   queryObjects,
 } from '../../shared/api/objects';
-import { isAbortOrStaleError, type RequestClient } from '../../shared/api/requests';
+import { isAbortOrStaleError } from '../../shared/api/requests';
 import {
   Button,
   cx,
@@ -62,7 +62,6 @@ import { useDrawerNavigation } from './hooks/useDrawerNavigation';
 import type { RelationPreviewGroup } from './hooks/useObjectRelations';
 import {
   buildFilterableProperties,
-  buildResolvedObjectTypeMeta,
   buildSortableProperties,
   buildVisibleTableColumns,
   buildWhereFilter,
@@ -72,10 +71,12 @@ import {
   type ExploreFilterClause,
   getWithheldPropertySet,
   objectKeyToString,
+  reconcileConditions,
   type ResolvedObjectTypeMeta,
   toggleColumnOrderBy,
 } from './model/exploreQuery';
-import { buildCatalogOnlyObjectTypeMeta } from './model/exploreRelations';
+import { resolveCatalogObjectTypeMeta } from './model/exploreRelations';
+import { resolveExploreTarget } from './model/exploreTarget';
 import {
   buildAggregateReceiptTarget,
   buildDetailReceiptTarget,
@@ -104,62 +105,7 @@ interface ActiveExploreActionState {
   readonly launchContext: ActionLaunchContext;
 }
 
-const CATALOG_GET_BATCH_SIZE = 50;
 const TYPE_LIST_PAGE_SIZE = 50;
-
-/** 按外部 API 名经已发布目录装配目标对象类型元数据，供行动生效后在抽屉直接读取新建/目标对象。 */
-async function resolveCatalogObjectTypeMeta(
-  requestClient: RequestClient,
-  ontology: string,
-  objectTypeApiName: string,
-  signal: AbortSignal,
-): Promise<ResolvedObjectTypeMeta | null> {
-  const catRes = await getCatalogDefinitions(
-    requestClient,
-    {
-      ontology,
-      refs: [{ kind: 'objectType', id: objectTypeApiName }],
-    },
-    signal,
-  );
-  const entry = catRes.items.find(
-    (item) => item.definition.kind === 'objectType' && item.definition.id === objectTypeApiName,
-  );
-  if (!entry) {
-    return null;
-  }
-  const propRefs: CatalogRef[] = (entry.related ?? [])
-    .filter((rel) => rel.kind === 'property' && rel.id.trim().length > 0)
-    .map((rel) => ({ kind: 'property', id: rel.id.trim() }));
-  const catalogProps = await fetchCatalogDefinitionsInBatches(
-    requestClient,
-    ontology,
-    propRefs,
-    signal,
-  );
-  return buildCatalogOnlyObjectTypeMeta(entry.definition, catalogProps);
-}
-
-/** 按每批最多 50 项分批补取目录定义，避免超出目录接口单次上限。 */
-async function fetchCatalogDefinitionsInBatches(
-  requestClient: RequestClient,
-  ontology: string,
-  refs: readonly CatalogRef[],
-  signal: AbortSignal,
-): Promise<CatalogDefinition[]> {
-  if (refs.length === 0) {
-    return [];
-  }
-  const collected: CatalogDefinition[] = [];
-  for (let offset = 0; offset < refs.length; offset += CATALOG_GET_BATCH_SIZE) {
-    const batch = refs.slice(offset, offset + CATALOG_GET_BATCH_SIZE);
-    const res = await getCatalogDefinitions(requestClient, { ontology, refs: batch }, signal);
-    for (const entry of res.items) {
-      collected.push(entry.definition);
-    }
-  }
-  return collected;
-}
 
 /** 判断按键事件目标是否处于可输入控件中，防止快捷键干扰正常键入。 */
 function isEditableTarget(target: EventTarget | null): boolean {
@@ -173,19 +119,26 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return target.isContentEditable;
 }
 
-/** 渲染对象浏览与详情工作台页面。 */
+/** 身份、授权或范围变化时整页替换，已排队的旧更新也无法写入新页面。 */
 export function ExplorePage(): ReactElement {
   const session = useAuthenticatedSession();
-  const requestClient = useRequestClient();
-  const { setHeaderSlots, activeDomain, isAllDomainsSelected, selectedDomainValue } =
-    useWorkspace();
+  const { selectedDomainValue, activeDomain, isAllDomainsSelected } = useWorkspace();
+  const scopeKey = JSON.stringify([
+    session.member.id, session.authzGeneration, selectedDomainValue, activeDomain?.id,
+    isAllDomainsSelected, session.settings.ontology, session.settings.businessTimezone,
+  ]);
+  return <ExploreWorkspace key={scopeKey} scopeKey={scopeKey} />;
+}
 
+function ExploreWorkspace({ scopeKey }: { scopeKey: string }): ReactElement {
+  const session = useAuthenticatedSession();
+  const requestClient = useRequestClient();
+  const { setHeaderSlots, selectedDomainValue, activeDomain, isAllDomainsSelected } = useWorkspace();
+  const navigate = useNavigate();
+  const [params] = useSearchParams();
   const ontology = session.settings.ontology?.trim() || '';
   const businessTimezone = session.settings.businessTimezone ?? null;
   const domainFilterId = isAllDomainsSelected ? undefined : activeDomain?.id;
-
-  // 严格按成员、授权代次、所选域和本体隔离；忽略工作台改动单，始终读取已发布数据
-  const scopeKey = `${session.member.id}|${session.authzGeneration}|${selectedDomainValue ?? ''}|${ontology}`;
 
   // 左侧对象类型列表状态（绑定 scopeKey 避免切域首帧沿用旧搜索词）
   const [typeSearchState, setTypeSearchState] = useState<{
@@ -207,13 +160,10 @@ export function ExplorePage(): ReactElement {
   const [typesLoadingMore, setTypesLoadingMore] = useState(false);
   const [typesError, setTypesError] = useState<ClassifiedReadError | null>(null);
   const [typesLoadedOnce, setTypesLoadedOnce] = useState(false);
-  const [selectedTypeState, setSelectedTypeState] = useState<{
-    scopeKey: string;
-    summary: DefinitionSummary | null;
-  }>({ scopeKey, summary: null });
-  const selectedSummary =
-    selectedTypeState.scopeKey === scopeKey ? selectedTypeState.summary : null;
-  const [activeScopeKey, setActiveScopeKey] = useState(scopeKey);
+  // 只有普通入口才沿用首项。搜索、分页或后到的列表都无权替换地址里指定的目标。
+  const [defaultTypeId, setDefaultTypeId] = useState<string | null>(null);
+  const requestedTypeId = readExploreType(params, selectedDomainValue);
+  const selectedTypeId = requestedTypeId ?? defaultTypeId;
   const [narrowShowTypeList, setNarrowShowTypeList] = useState(false);
 
   // 当前已发布对象类型的定义与目录元数据
@@ -225,6 +175,7 @@ export function ExplorePage(): ReactElement {
   const [filters, setFilters] = useState<ExploreFilterClause[]>([]);
   const [orderBy, setOrderBy] = useState<ObjectOrder[]>([]);
   const [queryResult, setQueryResult] = useState<ObjectResult | null>(null);
+  const [withheldSet, setWithheldSet] = useState<ReadonlySet<string>>(() => new Set());
   const [displayTotal, setDisplayTotal] = useState<number | undefined>(undefined);
   const [queryLoading, setQueryLoading] = useState(false);
   const [queryError, setQueryError] = useState<ClassifiedReadError | null>(null);
@@ -278,19 +229,19 @@ export function ExplorePage(): ReactElement {
   const lookupInputRef = useRef<HTMLInputElement | null>(null);
 
   const abortTypeWork = useCallback(() => {
+    metaSeqRef.current += 1;
+    querySeqRef.current += 1;
+    objectActionsSeqRef.current += 1;
     metaAbortRef.current?.abort();
-    metaAbortRef.current = null;
     queryAbortRef.current?.abort();
-    queryAbortRef.current = null;
+    objectActionsAbortRef.current?.abort();
+    openAppliedAbortRef.current?.abort();
+    objectActionsCacheRef.current.clear();
   }, []);
 
   const abortAll = useCallback(() => {
+    typeListSeqRef.current += 1;
     typeListAbortRef.current?.abort();
-    typeListAbortRef.current = null;
-    objectActionsAbortRef.current?.abort();
-    objectActionsAbortRef.current = null;
-    openAppliedAbortRef.current?.abort();
-    openAppliedAbortRef.current = null;
     abortTypeWork();
   }, [abortTypeWork]);
 
@@ -347,42 +298,6 @@ export function ExplorePage(): ReactElement {
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
   }, []);
 
-  // 切域、切换成员、授权代次变化或本体配置变化时彻底重置页面状态并阻断旧响应
-  useEffect(() => {
-    abortAll();
-    typeListSeqRef.current += 1;
-    metaSeqRef.current += 1;
-    querySeqRef.current += 1;
-
-    setTypeSearchState({ scopeKey, raw: '', debounced: '' });
-    setTypes([]);
-    setTypesNextCursor(undefined);
-    setTypesError(null);
-    setTypesLoadedOnce(false);
-    setSelectedTypeState({ scopeKey, summary: null });
-    setActiveScopeKey(scopeKey);
-    setNarrowShowTypeList(false);
-
-    setResolvedMeta(null);
-    setMetaError(null);
-    setMetaLoading(false);
-
-    setFilters([]);
-    setOrderBy([]);
-    setQueryResult(null);
-    setDisplayTotal(undefined);
-    setQueryError(null);
-    setQueryLoading(false);
-    setPageStack([]);
-    setPageIndex(0);
-    setActiveRelationReceiptState(null);
-    setReceiptModal(null);
-    objectActionsSeqRef.current += 1;
-    objectActionsCacheRef.current.clear();
-    setObjectActionsState({ scopeKey, targetKey: '', actions: [] });
-    setActiveAction(null);
-  }, [scopeKey, abortAll]);
-
   // 按关联帧 ID 隔离活跃回执，防止跨帧串用且不覆写已缓存原页返回时上报的回执
   const handleActiveRelationReceiptChange = useCallback(
     (frameId: string, receipt: ActiveRelationDrawerReceipt | null) => {
@@ -433,17 +348,8 @@ export function ExplorePage(): ReactElement {
         setTypesError(null);
         setTypesLoadedOnce(true);
 
-        if (!cursor) {
-          setSelectedTypeState((prev) => {
-            const currentSummary = prev.scopeKey === scopeKey ? prev.summary : null;
-            if (currentSummary) {
-              const exists = page.items.some((item) => item.id === currentSummary.id);
-              if (exists || debouncedTypeSearch) {
-                return { scopeKey, summary: currentSummary };
-              }
-            }
-            return { scopeKey, summary: page.items[0] ?? null };
-          });
+        if (!cursor && !debouncedTypeSearch) {
+          setDefaultTypeId(page.items[0]?.id ?? null);
         }
       } catch (err: unknown) {
         if (
@@ -476,6 +382,24 @@ export function ExplorePage(): ReactElement {
     void loadTypeList();
   }, [ontology, scopeKey, debouncedTypeSearch, loadTypeList]);
 
+  // 读失败时不能保留旧总数和游标。类型已撤权时同时撤下其名称、入口和详情。
+  const handleReadFailure = useCallback((error: unknown, meta: ResolvedObjectTypeMeta) => {
+    const classified = classifyReadError(error);
+    setQueryResult(null);
+    setDisplayTotal(undefined);
+    setPageStack([]);
+    setPageIndex(0);
+    if (classified.kind === 'forbidden' || classified.kind === 'not_found') {
+      closeDrawer();
+      setReceiptModal(null);
+      setResolvedMeta(null);
+      setTypes((items) => items.filter((item) => item.id !== meta.id));
+      setMetaError({ ...classified, message: '当前无法浏览此类型，请重新选择。' });
+    } else {
+      setQueryError(classified);
+    }
+  }, [closeDrawer]);
+
   // 发起新的首页对象集查询（新开读取清单，严格按当前筛选与排序）
   const executeFreshQuery = useCallback(
     async (
@@ -493,10 +417,16 @@ export function ExplorePage(): ReactElement {
       const reqSeq = ++querySeqRef.current;
 
       const where = buildWhereFilter(nextFilters, knownWithheld);
+      if (where === null) {
+        setQueryError({ kind: 'changed_filters', message: '筛选条件已失效，请重新设置。', retryable: false });
+        setQueryLoading(false);
+        return;
+      }
       const validOrderBy = nextOrderBy.filter((rule) => !knownWithheld.has(rule.property));
 
       const baseRequest: ObjectQuery = {
         ontology,
+        release: meta.release,
         objectSet: {
           objectType: meta.apiName,
           ...(where ? { where } : {}),
@@ -506,6 +436,10 @@ export function ExplorePage(): ReactElement {
         pageSize: DEFAULT_EXPLORE_PAGE_SIZE,
       };
 
+      setQueryResult(null);
+      setDisplayTotal(undefined);
+      setPageStack([]);
+      setPageIndex(0);
       setQueryLoading(true);
       setQueryError(null);
 
@@ -514,18 +448,20 @@ export function ExplorePage(): ReactElement {
         if (controller.signal.aborted || reqSeq !== querySeqRef.current) {
           return;
         }
+        const returnedWithheld = getWithheldPropertySet(res.withheld, meta.apiName);
+        setWithheldSet(returnedWithheld);
+        if (returnedWithheld.size) {
+          const usable = reconcileConditions(meta, meta, nextFilters, nextOrderBy, returnedWithheld);
+          setFilters(usable.filters);
+          setOrderBy(usable.orderBy);
+          if (usable.needsCorrection) {
+            setQueryError({ kind: 'changed_filters', message: '部分筛选属性已不可用，请核对条件后再查询。', retryable: false });
+            return;
+          }
+        }
         setQueryResult(res);
         setDisplayTotal(res.total);
-        setQueryError(null);
-        setPageIndex(0);
         setPageStack([{ baseRequest, cursor: undefined }]);
-
-        // 服务端返回 withheld 时，同步清理界面残留的受限筛选或排序
-        const returnedWithheld = getWithheldPropertySet(res.withheld, meta.apiName);
-        if (returnedWithheld.size > 0) {
-          setFilters((prev) => prev.filter((clause) => !returnedWithheld.has(clause.property)));
-          setOrderBy((prev) => prev.filter((rule) => !returnedWithheld.has(rule.property)));
-        }
       } catch (err: unknown) {
         if (
           controller.signal.aborted ||
@@ -534,36 +470,42 @@ export function ExplorePage(): ReactElement {
         ) {
           return;
         }
-        setQueryResult(null);
-        setDisplayTotal(undefined);
-        setQueryError(classifyReadError(err));
+        handleReadFailure(err, meta);
       } finally {
         if (reqSeq === querySeqRef.current) {
           setQueryLoading(false);
         }
       }
     },
-    [ontology, requestClient],
+    [handleReadFailure, ontology, requestClient],
   );
 
-  // 选中已发布对象类型后：读取定义、补取目录 lookupRequires 并执行首次对象集查询
+  // 选类型和显式重查都从当前目录开始。刷新失败时保留上次条件供重试核对，不以空条件重开。
   const loadSelectedTypeContext = useCallback(
-    async (summary: DefinitionSummary) => {
-      if (!ontology) {
-        return;
-      }
+    async (
+      typeId: string,
+      previous?: {
+        meta: ResolvedObjectTypeMeta;
+        filters: ExploreFilterClause[];
+        orderBy: ObjectOrder[];
+        withheld: ReadonlySet<string>;
+      },
+      listed?: DefinitionSummary,
+    ) => {
+      if (!ontology) return;
       abortTypeWork();
       closeDrawer();
       const controller = new AbortController();
       metaAbortRef.current = controller;
       const reqSeq = ++metaSeqRef.current;
-      querySeqRef.current += 1;
-
-      setResolvedMeta(null);
-      setMetaError(null);
       setMetaLoading(true);
-      setFilters([]);
-      setOrderBy([]);
+      setMetaError(null);
+      if (!previous) {
+        setResolvedMeta(null);
+        setFilters([]);
+        setOrderBy([]);
+        setWithheldSet(new Set());
+      }
       setQueryResult(null);
       setDisplayTotal(undefined);
       setQueryError(null);
@@ -572,124 +514,76 @@ export function ExplorePage(): ReactElement {
       setPageIndex(0);
       setActiveRelationReceiptState(null);
       setReceiptModal(null);
+      setObjectActionsState({ scopeKey, targetKey: '', actions: [] });
       setActiveAction(null);
 
       try {
-        // 严格读取已发布定义（不传 change），并统一以类型稳定 ID 调用 POST /api/v1/catalog/get 获取外部 API 名与 lookupRequires
-        const [detailRecord, catalogRes] = await Promise.all([
-          getDefinition(requestClient, summary.id, {
-            signal: controller.signal,
-          }),
-          getCatalogDefinitions(
-            requestClient,
-            {
-              ontology,
-              refs: [{ kind: 'objectType', id: summary.id }],
-            },
-            controller.signal,
-          ),
-        ]);
-        if (controller.signal.aborted || reqSeq !== metaSeqRef.current) {
-          return;
-        }
-
-        const catalogItem =
-          catalogRes.items.find((entry) => entry.definition.kind === 'objectType') ?? null;
-        const catalogObject = catalogItem?.definition ?? null;
-        const apiName = catalogObject?.id?.trim() || '';
-
-        if (!catalogObject || !apiName) {
+        const meta = await resolveExploreTarget(requestClient, ontology, businessTimezone, {
+          id: typeId, domain: selectedDomainValue, domains: session.domains, listed,
+        }, controller.signal);
+        if (controller.signal.aborted || reqSeq !== metaSeqRef.current) return;
+        if (!meta) {
+          setResolvedMeta(null);
+          setTypes((items) => items.filter((item) => item.id !== typeId));
           setMetaError({
             kind: 'not_found',
-            message: '未能从已发布目录读取该对象类型，可能尚未发布或当前身份无权浏览。',
+            message: '当前无法浏览此类型，请重新选择。',
             retryable: false,
           });
-          setMetaLoading(false);
           return;
         }
-
-        // 补取目录关联属性（获取权威的 filterable/searchable/oneOf 及纯只读视角所需属性外部名）
-        let catalogProperties: CatalogDefinition[] = [];
-        if (catalogItem?.related && catalogItem.related.length > 0) {
-          const propRefs: CatalogRef[] = catalogItem.related
-            .filter((rel) => rel.kind === 'property')
-            .map((rel) => ({ kind: 'property', id: rel.id }));
-          catalogProperties = await fetchCatalogDefinitionsInBatches(
-            requestClient,
-            ontology,
-            propRefs,
-            controller.signal,
-          );
-          if (controller.signal.aborted || reqSeq !== metaSeqRef.current) {
-            return;
-          }
-        }
-
-        // 补取查找前提目标类型的目录定义，获取中文名与嵌套前提
-        const prereqCatalogMap = new Map<string, CatalogDefinition>();
-        const rawRequires = catalogObject?.lookupRequires ?? [];
-        if (rawRequires.length > 0) {
-          const uniqueTargetTypes = Array.from(
-            new Set(rawRequires.map((req) => req.objectType).filter(Boolean)),
-          );
-          const prereqDefs = await fetchCatalogDefinitionsInBatches(
-            requestClient,
-            ontology,
-            uniqueTargetTypes.map((id) => ({ kind: 'objectType' as const, id })),
-            controller.signal,
-          );
-          if (controller.signal.aborted || reqSeq !== metaSeqRef.current) {
-            return;
-          }
-          for (const def of prereqDefs) {
-            prereqCatalogMap.set(def.id, def);
-          }
-        }
-
-        const meta = buildResolvedObjectTypeMeta({
-          summary,
-          detail: detailRecord.data,
-          apiName,
-          catalogObject,
-          catalogProperties,
-          prereqCatalogMap,
-        });
-
         setResolvedMeta(meta);
-        setMetaError(null);
-        setMetaLoading(false);
-
-        void executeFreshQuery(meta, [], [], new Set<string>());
-      } catch (err: unknown) {
-        if (
-          controller.signal.aborted ||
-          reqSeq !== metaSeqRef.current ||
-          isAbortOrStaleError(err)
-        ) {
+        const withheld = previous?.withheld ?? new Set<string>();
+        const conditions = previous
+          ? reconcileConditions(previous.meta, meta, previous.filters, previous.orderBy, withheld)
+          : { filters: [], orderBy: [], needsCorrection: false };
+        setFilters(conditions.filters);
+        setOrderBy(conditions.orderBy);
+        if (conditions.needsCorrection) {
+          setQueryError({
+            kind: 'changed_filters',
+            message: '部分筛选条件已失效，尚未查询。请重新添加筛选或核对保留条件。',
+            retryable: false,
+          });
           return;
         }
-        setResolvedMeta(null);
-        setMetaError(classifyReadError(err));
-        setMetaLoading(false);
+        void executeFreshQuery(meta, conditions.filters, conditions.orderBy, withheld);
+      } catch (err: unknown) {
+        if (controller.signal.aborted || reqSeq !== metaSeqRef.current || isAbortOrStaleError(err)) return;
+        const error = classifyReadError(err);
+        if (error.kind === 'forbidden' || error.kind === 'not_found') {
+          setResolvedMeta(null);
+          setTypes((items) => items.filter((item) => item.id !== typeId));
+          setMetaError({ ...error, message: '当前无法浏览此类型，请重新选择。' });
+        } else {
+          setMetaError(error);
+        }
+      } finally {
+        if (reqSeq === metaSeqRef.current) setMetaLoading(false);
       }
     },
-    [abortTypeWork, closeDrawer, executeFreshQuery, ontology, requestClient],
+    [abortTypeWork, businessTimezone, closeDrawer, executeFreshQuery, ontology, requestClient,
+      scopeKey, selectedDomainValue, session.domains],
   );
 
+  // 只在地址目标改变时读取一次最新列表。列表续页、搜索词和目录名称变化都不重发实例查询。
+  const openSelectedType = useEffectEvent((id: string) => {
+    const listed = types.find((item) => item.id === id);
+    if (!listed && typeSearch) setTypeSearchState({ scopeKey, raw: '', debounced: '' });
+    setNarrowShowTypeList(false);
+    void loadSelectedTypeContext(id, undefined, listed);
+  });
   useEffect(() => {
-    if (!ontology || !selectedSummary) {
-      return;
+    if (selectedTypeId !== null) {
+      openSelectedType(selectedTypeId);
+    } else {
+      closeDrawer();
+      setResolvedMeta(null);
+      setMetaError(null);
+      setMetaLoading(false);
     }
-    void loadSelectedTypeContext(selectedSummary);
-  }, [loadSelectedTypeContext, ontology, scopeKey, selectedSummary]);
-
-  const withheldSet = useMemo(
-    () =>
-      resolvedMeta
-        ? getWithheldPropertySet(queryResult?.withheld, resolvedMeta.apiName)
-        : new Set<string>(),
-    [queryResult?.withheld, resolvedMeta],
-  );
+    return abortTypeWork;
+  }, [selectedTypeId, abortTypeWork, closeDrawer]);
 
   const visibleColumns = useMemo(
     () =>
@@ -737,6 +631,8 @@ export function ExplorePage(): ReactElement {
       if (controller.signal.aborted || reqSeq !== querySeqRef.current) {
         return;
       }
+      assertReadContext(queryResult, res);
+      setWithheldSet(getWithheldPropertySet(res.withheld, resolvedMeta.apiName));
       const nextIdx = pageIndex + 1;
       setPageStack((prev) => [
         ...prev.slice(0, nextIdx),
@@ -756,18 +652,17 @@ export function ExplorePage(): ReactElement {
       ) {
         return;
       }
-      setQueryResult(null);
-      setQueryError(classifyReadError(err));
+      handleReadFailure(err, resolvedMeta);
     } finally {
       if (reqSeq === querySeqRef.current) {
         setQueryLoading(false);
       }
     }
-  }, [pageIndex, pageStack, queryResult, requestClient, resolvedMeta]);
+  }, [handleReadFailure, pageIndex, pageStack, queryResult, requestClient, resolvedMeta]);
 
   // 键集翻页：上一页继续沿用同一读取清单
   const handlePrevPage = useCallback(async () => {
-    if (!resolvedMeta || pageIndex <= 0) {
+    if (!resolvedMeta || !queryResult || pageIndex <= 0) {
       return;
     }
     const targetIdx = pageIndex - 1;
@@ -808,6 +703,8 @@ export function ExplorePage(): ReactElement {
       if (controller.signal.aborted || reqSeq !== querySeqRef.current) {
         return;
       }
+      assertReadContext(queryResult, res);
+      setWithheldSet(getWithheldPropertySet(res.withheld, resolvedMeta.apiName));
       if (targetIdx === 0) {
         setPageStack([{ baseRequest: nextBaseForStack, cursor: undefined }]);
       }
@@ -825,14 +722,13 @@ export function ExplorePage(): ReactElement {
       ) {
         return;
       }
-      setQueryResult(null);
-      setQueryError(classifyReadError(err));
+      handleReadFailure(err, resolvedMeta);
     } finally {
       if (reqSeq === querySeqRef.current) {
         setQueryLoading(false);
       }
     }
-  }, [pageIndex, pageStack, queryResult, requestClient, resolvedMeta]);
+  }, [handleReadFailure, pageIndex, pageStack, queryResult, requestClient, resolvedMeta]);
 
   // 筛选与排序操作：始终回到第 1 页重新发起服务端查询
   function handleAddFilter(clause: ExploreFilterClause): void {
@@ -866,32 +762,26 @@ export function ExplorePage(): ReactElement {
       return;
     }
     setOrderBy(nextOrderBy);
-    void executeFreshQuery(resolvedMeta, filters, nextOrderBy, withheldSet);
+    if (queryError?.kind !== 'changed_filters') {
+      void executeFreshQuery(resolvedMeta, filters, nextOrderBy, withheldSet);
+    }
   }
 
   function handleToggleColumnSort(propertyApiName: string, additive: boolean): void {
     if (!resolvedMeta || withheldSet.has(propertyApiName)) {
       return;
     }
-    const nextOrderBy = toggleColumnOrderBy(orderBy, propertyApiName, additive);
-    setOrderBy(nextOrderBy);
-    void executeFreshQuery(resolvedMeta, filters, nextOrderBy, withheldSet);
+    handleChangeOrderBy(toggleColumnOrderBy(orderBy, propertyApiName, additive));
   }
 
-  function handleFreshRequery(): void {
-    if (!resolvedMeta) {
-      return;
-    }
-    void executeFreshQuery(resolvedMeta, filters, orderBy, withheldSet);
-  }
-
-  function handleClearFiltersAndRequery(): void {
-    if (!resolvedMeta) {
-      return;
-    }
-    setFilters([]);
-    setOrderBy([]);
-    void executeFreshQuery(resolvedMeta, [], [], withheldSet);
+  function handleFreshRequery(clearConditions = false): void {
+    if (!selectedTypeId) return;
+    void loadSelectedTypeContext(
+      selectedTypeId,
+      resolvedMeta && resolvedMeta.id === selectedTypeId && !clearConditions
+        ? { meta: resolvedMeta, filters, orderBy, withheld: withheldSet }
+        : undefined,
+    );
   }
 
   // 点击表格行：直接使用当前结果清单中的完整可见行打开详情，不重发冗余请求
@@ -912,7 +802,6 @@ export function ExplorePage(): ReactElement {
       openRootByKey(resolvedMeta, {
         objectKey: candidate.key,
         fallbackTitle: candidate.title || objectKeyToString(candidate.key),
-        release: lookupResult.release,
         dataSnapshot: lookupResult.dataSnapshot,
       });
     },
@@ -925,7 +814,6 @@ export function ExplorePage(): ReactElement {
       pushLinkedObjectByKey(targetMeta, {
         objectKey: item.key,
         fallbackTitle: item.title || objectKeyToString(item.key),
-        release: sourceResult.release,
         dataSnapshot: sourceResult.dataSnapshot,
       });
     },
@@ -957,9 +845,13 @@ export function ExplorePage(): ReactElement {
     [drawerTopFrame, pushRelationFrame],
   );
 
-  function handleSelectType(item: DefinitionSummary): void {
-    if (selectedSummary?.id !== item.id) {
-      setSelectedTypeState({ scopeKey, summary: item });
+  function handleSelectType(id: string): void {
+    if (requestedTypeId !== id) {
+      if (selectedTypeId !== id) {
+        abortTypeWork();
+        closeDrawer();
+      }
+      void navigate(buildExplorePath(selectedDomainValue, id), { replace: selectedTypeId === id });
     }
     setNarrowShowTypeList(false);
   }
@@ -1005,17 +897,18 @@ export function ExplorePage(): ReactElement {
     [],
   );
 
-  // 切域或切换身份首帧不闪现旧上下文内容
-  const scopeSynced = activeScopeKey === scopeKey;
-  const scopedResolvedMeta = scopeSynced ? resolvedMeta : null;
-  const scopedQueryResult = scopeSynced ? queryResult : null;
-  const scopedTopFrame = scopeSynced ? drawerNav.topFrame : null;
+  // 切换类型时新目录尚未就绪，先撤下旧表格、抽屉和回执。
+  const scopeSynced = !resolvedMeta || resolvedMeta.id === selectedTypeId;
+  const scopedResolvedMeta = scopeSynced && !metaLoading && !metaError ? resolvedMeta : null;
+  const scopedQueryResult = scopedResolvedMeta && queryResult?.release === scopedResolvedMeta.release
+    ? queryResult : null;
+  const scopedTopFrame = scopedResolvedMeta ? drawerNav.topFrame : null;
   const activeRelationReceipt =
     scopedTopFrame?.kind === 'relation' &&
     activeRelationReceiptState?.frameId === scopedTopFrame.id
       ? activeRelationReceiptState.receipt
       : null;
-  const scopedReceiptModal = scopeSynced ? receiptModal : null;
+  const scopedReceiptModal = scopedResolvedMeta ? receiptModal : null;
   const scopedActiveAction =
     scopeSynced &&
     activeAction &&
@@ -1195,6 +1088,7 @@ export function ExplorePage(): ReactElement {
             requestClient,
             ontology,
             target.objectType,
+            businessTimezone,
             ctrl.signal,
           );
           if (ctrl.signal.aborted || !targetMeta) {
@@ -1212,6 +1106,7 @@ export function ExplorePage(): ReactElement {
       })();
     },
     [
+      businessTimezone,
       ontology,
       openRootByKey,
       pushLinkedObjectByKey,
@@ -1221,7 +1116,20 @@ export function ExplorePage(): ReactElement {
     ],
   );
 
-  const showTypeListOnNarrow = narrowShowTypeList || !selectedSummary;
+  const showTypeListOnNarrow = narrowShowTypeList || !selectedTypeId;
+
+  // 直达的后续页或公共类型在本页缺席时补一项。续页出现同一编号后恢复原顺序，名称以目录为准。
+  const visibleTypes = useMemo(() => {
+    if (metaError?.kind === 'not_found' || metaError?.kind === 'forbidden') {
+      return types.filter((item) => item.id !== selectedTypeId);
+    }
+    if (!scopedResolvedMeta) return types;
+    const { id, name, status } = scopedResolvedMeta;
+    if (types.some((item) => item.id === id)) {
+      return types.map((item) => item.id === id ? { id, name, status } : item);
+    }
+    return debouncedTypeSearch ? types : [{ id, name, status }, ...types];
+  }, [metaError, types, selectedTypeId, scopedResolvedMeta, debouncedTypeSearch]);
 
   const visibleTableStatus = useMemo(
     () =>
@@ -1252,8 +1160,10 @@ export function ExplorePage(): ReactElement {
 
   // 当前域无已发布对象类型且无搜索词时呈现单一空状态，不渲染空双栏
   const domainHasNoTypes =
+    selectedTypeId === null &&
     scopeSynced &&
     typesLoadedOnce &&
+    !metaError &&
     !typesLoading &&
     !typesError &&
     debouncedTypeSearch.length === 0 &&
@@ -1376,6 +1286,7 @@ export function ExplorePage(): ReactElement {
 
   const receiptDialogNode = (
     <ReceiptEvidenceDialog
+      key={scopedReceiptModal?.target.receiptId}
       open={Boolean(scopedReceiptModal)}
       target={scopedReceiptModal?.target ?? null}
       meta={scopedReceiptModal?.meta ?? scopedResolvedMeta}
@@ -1391,8 +1302,8 @@ export function ExplorePage(): ReactElement {
     <div className={styles.pageShell}>
       <div className={styles.workspaceSplit}>
         <TypeListPane
-          items={types}
-          selectedId={selectedSummary?.id ?? null}
+          items={visibleTypes}
+          selectedId={selectedTypeId}
           search={typeSearch}
           loading={typesLoading}
           loadingMore={typesLoadingMore}
@@ -1478,6 +1389,7 @@ export function ExplorePage(): ReactElement {
                       relationsNode={
                         scopedTopFrame.state.status === 'ready' ? (
                           <LinkedObjectsSection
+                            key={scopedTopFrame.id}
                             ontology={ontology}
                             release={scopedTopFrame.state.result.release}
                             dataSnapshot={scopedTopFrame.state.result.dataSnapshot}
@@ -1488,17 +1400,11 @@ export function ExplorePage(): ReactElement {
                             onSelectLinkedObject={handleSelectLinkedObject}
                             onOpenRelationView={handleOpenRelationView}
                             onOpenGroupReceipt={handleOpenGroupReceipt}
+                            onRestart={() => handleFreshRequery()}
                           />
                         ) : undefined
                       }
-                      onRetryFreshByKey={(objectKey, title) =>
-                        retryObjectFrameFresh(
-                          scopedTopFrame.id,
-                          scopedTopFrame.meta,
-                          objectKey,
-                          title,
-                        )
-                      }
+                      onRestart={() => handleFreshRequery()}
                     />
                   ) : (
                     <LinkedRelationView
@@ -1509,6 +1415,7 @@ export function ExplorePage(): ReactElement {
                       scopeKey={scopeKey}
                       requestClient={requestClient}
                       onBack={popFrame}
+                      onRestart={() => handleFreshRequery()}
                       onUpdateFrame={updateRelationFrame}
                       onSelectTargetObject={handleSelectLinkedObject}
                       onActiveReceiptChange={handleActiveRelationReceiptChange}
@@ -1551,7 +1458,7 @@ export function ExplorePage(): ReactElement {
             }
           >
             <div className={styles.mainColumn}>
-              {selectedSummary && (
+              {selectedTypeId && (
                 <div className={styles.mobileBackBar}>
                   <Button
                     kind="ghost"
@@ -1560,7 +1467,7 @@ export function ExplorePage(): ReactElement {
                   >
                     ← 对象类型
                   </Button>
-                  <span className={styles.typeItemName}>{selectedSummary.name}</span>
+                  <span className={styles.typeItemName}>{scopedResolvedMeta?.name}</span>
                 </div>
               )}
 
@@ -1574,11 +1481,11 @@ export function ExplorePage(): ReactElement {
                     message={metaError.message}
                     requestId={metaError.requestId}
                     action={
-                      selectedSummary ? (
+                      selectedTypeId && metaError.retryable ? (
                         <Button
                           kind="secondary"
                           size="sm"
-                          onClick={() => void loadSelectedTypeContext(selectedSummary)}
+                          onClick={() => handleFreshRequery()}
                         >
                           重试
                         </Button>
@@ -1604,6 +1511,7 @@ export function ExplorePage(): ReactElement {
 
                     <div className={styles.explorerHeadActions}>
                       <ObjectLookupBar
+                        key={scopedResolvedMeta.id + ':' + scopedResolvedMeta.release}
                         requestClient={requestClient}
                         ontology={ontology}
                         meta={scopedResolvedMeta}
@@ -1625,7 +1533,7 @@ export function ExplorePage(): ReactElement {
                         loading={queryLoading}
                         onAddFilter={handleAddFilter}
                         onChangeOrderBy={handleChangeOrderBy}
-                        onRefresh={handleFreshRequery}
+                        onRefresh={() => handleFreshRequery()}
                       />
 
                       {scopedQueryResult && (
@@ -1665,9 +1573,9 @@ export function ExplorePage(): ReactElement {
                     onSelectRow={handleSelectTableRow}
                     onPrevPage={() => void handlePrevPage()}
                     onNextPage={() => void handleNextPage()}
-                    onFreshRequery={handleFreshRequery}
+                    onFreshRequery={() => handleFreshRequery()}
                     onClearFilters={handleClearFilters}
-                    onClearFiltersAndRequery={handleClearFiltersAndRequery}
+                    onClearFiltersAndRequery={() => handleFreshRequery(true)}
                   />
                 </>
               ) : typesLoading ? (

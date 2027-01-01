@@ -83,8 +83,9 @@
     color var(--ui-duration-fast) var(--ui-ease-standard);
 }
 
-.typeItemButton:hover {
-  background-color: var(--ui-bg-hover);
+.typeItemButton:not(.typeItemButtonActive):hover {
+  background-color: var(--ui-bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--ui-border);
   color: var(--ui-text);
 }
 
@@ -94,13 +95,9 @@
 }
 
 .typeItemButtonActive {
-  background-color: var(--ui-bg-selected);
-  color: var(--ui-text);
-  font-weight: 500;
-}
-
-.typeItemButtonActive:hover {
-  background-color: var(--ui-bg-selected);
+  background-color: var(--ui-accent-soft);
+  color: var(--ui-accent-hover);
+  font-weight: 600;
 }
 
 .typeItemIcon {
@@ -109,7 +106,7 @@
 }
 
 .typeItemButtonActive .typeItemIcon {
-  color: var(--ui-text);
+  color: currentColor;
 }
 
 .typeItemName {
@@ -668,11 +665,6 @@
   font-variant-numeric: tabular-nums;
   color: var(--ui-text-muted);
   text-align: center;
-}
-
-.timezoneLabel {
-  font-size: var(--ui-text-xs);
-  color: var(--ui-text-muted);
 }
 
 /* ── 数据结果与按需状态行 ── */

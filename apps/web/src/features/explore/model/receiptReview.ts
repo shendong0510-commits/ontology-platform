@@ -105,6 +105,8 @@ export interface ReceiptEvidenceTarget {
   readonly aggregateLabels?: {
     readonly groupByLabels: readonly string[];
     readonly metricLabels: readonly string[];
+    readonly groupBy: readonly (string | undefined)[];
+    readonly metrics: readonly (string | undefined)[];
   };
 }
 
@@ -280,7 +282,12 @@ export function buildAggregateReceiptTarget(
     objectTypeApiName: targetMeta.apiName,
     objectTypeName: targetMeta.name,
     definitionVersion: targetMeta.catalogVersion,
-    aggregateLabels,
+    aggregateLabels: {
+      ...aggregateLabels,
+      groupBy: (result.request.groupBy ?? []).map((key) => typeof key === 'string' ? key : undefined),
+      metrics: result.request.metrics.map((metric) =>
+        metric.op !== 'count' && typeof metric.value === 'string' ? metric.value : undefined),
+    },
   };
 }
 

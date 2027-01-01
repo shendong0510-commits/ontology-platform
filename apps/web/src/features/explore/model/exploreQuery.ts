@@ -1,12 +1,9 @@
-// 对象浏览查询模型与格式化工具：负责定义与目录合并、按类型筛选构树、多列排序、值域/时效格式化与错误分类。
+// 从授权目录解析对象属性，供主表、关联和重读共用。按声明构造筛选排序并格式化行值。
 import type {
   AllowedValues,
-  DefinitionDetail,
   DefinitionStatus,
-  DefinitionSummary,
   DefinitionVisibility,
   PropertyBaseType,
-  PropertyDraft,
   PropertyRole,
 } from '../../../shared/api/definitions';
 import type {
@@ -24,6 +21,7 @@ import type {
   WithheldColumn,
 } from '../../../shared/api/objects';
 import { ApiProblemError } from '../../../shared/api/requests';
+import { formatTimestampDisplay, formatTimestampExact, parseBusinessTime, validCalendarDate } from './exploreTime';
 
 export const DEFAULT_EXPLORE_PAGE_SIZE = 50;
 export const MAX_ORDER_BY_COUNT = 3;
@@ -50,7 +48,9 @@ export interface ExploreFilterClause {
 
 export interface ResolvedPropertyMeta {
   apiName: string;
-  stableId?: string;
+  timeZone?: string | null;
+  valueType?: string;
+  sharedProperty?: string;
   name: string;
   description?: string;
   baseType?: PropertyBaseType;
@@ -81,13 +81,14 @@ export interface LookupPrerequisiteMeta {
 export interface ResolvedObjectTypeMeta {
   id: string;
   apiName: string;
-  /** 来自目录接口的真实发布版本号，仅存在时用于定义复核。 */
+  /** 读取固定在目录的发布号上。单项定义版本仅用于复核。 */
+  release: number;
+  timeZone: string | null;
   catalogVersion?: string;
   name: string;
   description?: string;
   grain?: string;
   status: DefinitionStatus;
-  showApiNames: boolean;
   primaryKeyApiName: string | null;
   titleApiName: string | null;
   properties: ResolvedPropertyMeta[];
@@ -96,6 +97,7 @@ export interface ResolvedObjectTypeMeta {
 }
 
 export type ReadErrorKind =
+  | 'changed_filters'
   | 'snapshot_expired'
   | 'invalid_cursor'
   | 'data_not_ready'
@@ -149,155 +151,82 @@ export const MISSING_KEY_LABELS: Partial<Record<MissingObject['reason'], string>
   unresolved: '无法确认该对象，可能不在当前可见数据范围内或已移除。',
 };
 
-/** 将对象类型定义与目录元数据合并为统一的浏览字段清单。 */
-export function buildResolvedObjectTypeMeta(params: {
-  summary: DefinitionSummary;
-  detail: DefinitionDetail;
-  apiName: string;
-  catalogObject: CatalogDefinition | null;
-  catalogProperties: readonly CatalogDefinition[];
-  prereqCatalogMap: ReadonlyMap<string, CatalogDefinition>;
-}): ResolvedObjectTypeMeta {
-  const { summary, detail, apiName, catalogObject, catalogProperties, prereqCatalogMap } = params;
-  const doc = detail.document;
-  const showApiNames = Boolean(doc.apiName?.trim() || summary.apiName?.trim());
+/** 目录中的完整属性名必须属于指定对象，不能拿另一类型的同名列补单位。 */
+function propertyName(id: string | undefined, owner: string): string | undefined {
+  const prefix = owner + '.';
+  if (!id?.startsWith(prefix)) return;
+  const name = id.slice(prefix.length);
+  return name && !name.includes('.') ? name : undefined;
+}
 
-  const catalogPropMap = new Map<string, CatalogDefinition>();
-  for (const item of catalogProperties) {
-    const propApiName = extractPropertyApiName(item.id, apiName);
-    if (propApiName) {
-      catalogPropMap.set(propApiName, item);
-    }
+/** 直达和沿关系进入都只解释指定发布的授权目录。管理端当前草稿或定义不参与业务口径。 */
+export function buildResolvedObjectTypeMeta(
+  object: CatalogDefinition,
+  definitions: readonly CatalogDefinition[],
+  release: number,
+  timeZone: string | null,
+  id = object.id,
+): ResolvedObjectTypeMeta {
+  const apiName = object.id;
+  const primaryKeyApiName = propertyName(object.primaryKey?.property, apiName) ?? null;
+  const titleApiName = propertyName(object.displayProperty, apiName) ?? primaryKeyApiName;
+  const columns = new Map<string, CatalogDefinition>();
+  const prerequisites = new Map<string, CatalogDefinition>();
+  for (const item of definitions) {
+    if (item.kind === 'objectType') prerequisites.set(item.id, item);
+    if (item.kind !== 'property' || (item.objectType && item.objectType !== apiName)) continue;
+    const name = propertyName(item.id, apiName);
+    if (name) columns.set(name, item);
   }
-
-  const rawProps: PropertyDraft[] = Array.isArray(doc.properties) ? doc.properties : [];
-  const stableIdToApiName = new Map<string, string>();
-  for (const prop of rawProps) {
-    if (prop.stableId && prop.apiName?.trim()) {
-      stableIdToApiName.set(prop.stableId, prop.apiName.trim());
-    }
-  }
-
-  const pkFromDoc = doc.primaryKey ? stableIdToApiName.get(doc.primaryKey) ?? null : null;
-  const titleFromDoc = doc.title ? stableIdToApiName.get(doc.title) ?? null : null;
-  const rawCatalogPk = catalogObject?.primaryKey?.property?.trim();
-  const pkFromCatalog = rawCatalogPk ? extractPropertyApiName(rawCatalogPk, apiName) : '';
-  const rawCatalogDisplay = catalogObject?.displayProperty?.trim();
-  const titleFromCatalog = rawCatalogDisplay
-    ? extractPropertyApiName(rawCatalogDisplay, apiName)
-    : '';
-  const primaryKeyApiName = pkFromCatalog || pkFromDoc;
-  const titleApiName = titleFromCatalog || titleFromDoc || primaryKeyApiName;
 
   const properties: ResolvedPropertyMeta[] = [];
-  const seenApiNames = new Set<string>();
-
-  for (const prop of rawProps) {
-    const propApiName = prop.apiName?.trim();
-    if (!propApiName || seenApiNames.has(propApiName)) {
-      continue;
-    }
-    seenApiNames.add(propApiName);
-    const cat = catalogPropMap.get(propApiName);
-    const unitFromPropertyId = prop.unit?.fromProperty?.trim();
-    const unitFromPropertyApi = unitFromPropertyId
-      ? stableIdToApiName.get(unitFromPropertyId) ?? unitFromPropertyId
-      : undefined;
-
+  for (const [name, column] of columns) {
+    const unitFixed = column.unit?.trim() || undefined;
+    const unitColumn = propertyName(column.unitProperty, apiName);
+    const fromRow = !unitFixed && unitColumn && unitColumn !== name &&
+      columns.get(unitColumn)?.baseType === 'string' &&
+      (column.baseType === 'integer' || column.baseType === 'decimal');
     properties.push({
-      apiName: propApiName,
-      stableId: prop.stableId,
-      name: prop.name?.trim() || cat?.name?.trim() || propApiName,
-      description: prop.description?.trim() || cat?.description?.trim() || undefined,
-      baseType: prop.baseType ?? cat?.baseType,
-      role: prop.role ?? cat?.role,
-      unitFixed: prop.unit?.fixed?.trim() || cat?.unit?.trim() || undefined,
-      unitFromProperty: unitFromPropertyApi,
-      visibility: prop.visibility,
-      searchable: cat?.searchable ?? prop.searchable ?? false,
-      filterable: cat?.filterable ?? prop.filterable ?? false,
-      aggregatable: cat?.aggregatable ?? false,
-      oneOf: cat?.oneOf ?? prop.constraints?.oneOf,
-      isPrimaryKey: primaryKeyApiName === propApiName,
-      isTitle: titleApiName === propApiName,
+      apiName: name,
+      name: column.name,
+      description: column.description,
+      baseType: column.baseType,
+      timeZone: column.baseType === 'timestamp' ? timeZone : undefined,
+      role: column.role,
+      valueType: column.valueType,
+      sharedProperty: column.sharedProperty,
+      unitFixed,
+      unitFromProperty: fromRow ? unitColumn : undefined,
+      visibility: column.status === 'recommended' ? 'prominent' : 'normal',
+      searchable: column.searchable ?? false,
+      filterable: column.filterable ?? false,
+      aggregatable: column.aggregatable ?? false,
+      oneOf: column.oneOf,
+      isPrimaryKey: primaryKeyApiName === name,
+      isTitle: titleApiName === name,
     });
   }
-
-  // 纯业务只读视图未在定义详情中返回属性 API 名时，按目录属性清单补齐（去掉类型前缀）
-  for (const cat of catalogProperties) {
-    const propApiName = extractPropertyApiName(cat.id, apiName);
-    if (!propApiName || seenApiNames.has(propApiName)) {
-      continue;
-    }
-    seenApiNames.add(propApiName);
-    properties.push({
-      apiName: propApiName,
-      name: cat.name?.trim() || propApiName,
-      description: cat.description?.trim() || undefined,
-      baseType: cat.baseType,
-      role: cat.role,
-      unitFixed: cat.unit?.trim() || undefined,
-      visibility: cat.status === 'recommended' ? 'prominent' : 'normal',
-      searchable: cat.searchable ?? false,
-      filterable: cat.filterable ?? false,
-      aggregatable: cat.aggregatable ?? false,
-      oneOf: cat.oneOf,
-      isPrimaryKey: primaryKeyApiName === propApiName,
-      isTitle: titleApiName === propApiName,
-    });
-  }
-
-  const propertyByApiName = new Map<string, ResolvedPropertyMeta>();
-  for (const prop of properties) {
-    propertyByApiName.set(prop.apiName, prop);
-  }
-
-  const rawRequires = Array.isArray(catalogObject?.lookupRequires)
-    ? catalogObject.lookupRequires
-    : [];
-  const lookupRequires: LookupPrerequisiteMeta[] = rawRequires.map((req) => {
-    const targetDef = prereqCatalogMap.get(req.objectType);
-    return {
-      role: req.role,
-      objectType: req.objectType,
-      link: req.link,
-      objectTypeName: targetDef?.name?.trim() || req.objectType,
-      nestedRequires: Array.isArray(targetDef?.lookupRequires) ? targetDef.lookupRequires : [],
-    };
-  });
 
   return {
-    id: summary.id,
+    id,
     apiName,
-    catalogVersion: catalogObject?.version?.trim() || undefined,
-    name: doc.name?.trim() || summary.name || catalogObject?.name?.trim() || apiName,
-    description: doc.description?.trim() || catalogObject?.description?.trim() || undefined,
-    grain: doc.grain?.trim() || summary.grain?.trim() || catalogObject?.grain?.trim() || undefined,
-    status: doc.status ?? summary.status,
-    showApiNames,
+    release,
+    timeZone,
+    catalogVersion: object.version,
+    name: object.name,
+    description: object.description,
+    grain: object.grain,
+    status: object.status === 'recommended' ? 'active' : object.status,
     primaryKeyApiName,
     titleApiName,
     properties,
-    propertyByApiName,
-    lookupRequires,
+    propertyByApiName: new Map(properties.map((prop) => [prop.apiName, prop])),
+    lookupRequires: (object.lookupRequires ?? []).map((req) => ({
+      ...req,
+      objectTypeName: prerequisites.get(req.objectType)?.name ?? req.objectType,
+      nestedRequires: prerequisites.get(req.objectType)?.lookupRequires ?? [],
+    })),
   };
-}
-
-/** 从目录属性 ID（如 TypeName.propName）提取属性 API 名。 */
-export function extractPropertyApiName(catalogId: string, objectTypeApiName: string): string {
-  const trimmed = catalogId.trim();
-  if (!trimmed) {
-    return '';
-  }
-  const prefix = `${objectTypeApiName}.`;
-  if (trimmed.startsWith(prefix)) {
-    return trimmed.slice(prefix.length).trim();
-  }
-  const dotIndex = trimmed.indexOf('.');
-  if (dotIndex > 0 && dotIndex < trimmed.length - 1) {
-    return trimmed.slice(dotIndex + 1).trim();
-  }
-  return trimmed;
 }
 
 /** 提取针对指定对象类型被服务端扣下的属性集合。 */
@@ -435,38 +364,6 @@ export function isUnaryFilterOperator(op: FilterOperator): boolean {
   return op === 'isNull' || op === 'notNull';
 }
 
-/** 计算指定 IANA 时区在给定时刻的 UTC 偏移字符串（如 +08:00），失败时回退浏览器本地偏移。 */
-export function resolveTimezoneOffset(date: Date, timeZone: string | null | undefined): string {
-  if (timeZone) {
-    try {
-      const parts = new Intl.DateTimeFormat('en-US', {
-        timeZone,
-        timeZoneName: 'longOffset',
-      }).formatToParts(date);
-      const tzPart = parts.find((part) => part.type === 'timeZoneName')?.value ?? '';
-      if (tzPart === 'GMT' || tzPart === 'UTC') {
-        return '+00:00';
-      }
-      const match = /^GMT([+-])(\d{1,2})(?::?(\d{2}))?$/.exec(tzPart);
-      if (match) {
-        const sign = match[1];
-        const hours = match[2].padStart(2, '0');
-        const minutes = (match[3] ?? '00').padStart(2, '0');
-        return `${sign}${hours}:${minutes}`;
-      }
-    } catch {
-      // 忽略无效 IANA 时区名称，回退浏览器本地偏移
-    }
-  }
-
-  const offsetMinutes = -date.getTimezoneOffset();
-  const sign = offsetMinutes >= 0 ? '+' : '-';
-  const abs = Math.abs(offsetMinutes);
-  const hours = String(Math.floor(abs / 60)).padStart(2, '0');
-  const minutes = String(abs % 60).padStart(2, '0');
-  return `${sign}${hours}:${minutes}`;
-}
-
 /** 校验并按属性契约转换筛选值，返回合法 QueryValue 与展示文案。 */
 export function parseFilterInputValue(
   prop: ResolvedPropertyMeta,
@@ -517,39 +414,14 @@ export function parseFilterInputValue(
   }
 
   if (prop.baseType === 'date') {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    if (!validCalendarDate(trimmed)) {
       return { ok: false, error: '请按 YYYY-MM-DD 格式选择日期。' };
     }
     return { ok: true, value: trimmed, displayValue: trimmed };
   }
 
   if (prop.baseType === 'timestamp') {
-    // 兼容完整的 RFC 3339 文本与 datetime-local 控件值
-    if (/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d{1,6})?)?(?:Z|[+-]\d{2}:\d{2})$/.test(trimmed)) {
-      return {
-        ok: true,
-        value: trimmed,
-        displayValue: formatTimestampDisplay(trimmed),
-      };
-    }
-    const localMatch = /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})(?::(\d{2}))?$/.exec(trimmed);
-    if (!localMatch) {
-      return { ok: false, error: '请选择完整日期和时间，或输入带时区偏移的时间。' };
-    }
-    const datePart = localMatch[1];
-    const hmPart = localMatch[2];
-    const secPart = localMatch[3] ?? '00';
-    const probeDate = new Date(`${datePart}T${hmPart}:${secPart}`);
-    const offset = resolveTimezoneOffset(
-      Number.isNaN(probeDate.getTime()) ? new Date() : probeDate,
-      businessTimezone,
-    );
-    const rfc3339 = `${datePart}T${hmPart}:${secPart}${offset}`;
-    return {
-      ok: true,
-      value: rfc3339,
-      displayValue: `${datePart} ${hmPart}:${secPart} (${offset})`,
-    };
+    return parseBusinessTime(trimmed, businessTimezone);
   }
 
   // string 或其他文本
@@ -566,17 +438,53 @@ export function parseFilterInputValue(
   };
 }
 
-/** 将界面筛选条款转为后端 ObjectFilter 树，自动剔除已被扣下的属性。 */
+/** 换版时仅复用仍可读且含义相同的条件。失去筛选条件时必须暂停，排序失效不改变读取范围。 */
+export function reconcileConditions(
+  previous: ResolvedObjectTypeMeta,
+  current: ResolvedObjectTypeMeta,
+  filters: readonly ExploreFilterClause[],
+  orderBy: readonly ObjectOrder[],
+  withheld: ReadonlySet<string>,
+) {
+  function unchanged(name: string): ResolvedPropertyMeta | undefined {
+    const before = previous.propertyByApiName.get(name);
+    const after = current.propertyByApiName.get(name);
+    if (!before || !after || previous.id !== current.id || withheld.has(name)) return;
+    if (after.unitFromProperty && withheld.has(after.unitFromProperty)) return;
+    if (before.baseType !== after.baseType || before.role !== after.role ||
+        before.valueType !== after.valueType || before.sharedProperty !== after.sharedProperty ||
+        before.unitFixed !== after.unitFixed || before.unitFromProperty !== after.unitFromProperty ||
+        before.timeZone !== after.timeZone) return;
+    return after;
+  }
+
+  const validFilters = filters.filter((clause) => {
+    const prop = unchanged(clause.property);
+    if (!prop?.filterable || !getOperatorsForProperty(prop).includes(clause.op)) return false;
+    if (isUnaryFilterOperator(clause.op)) return true;
+    if (clause.value === undefined) return false;
+    if (clause.op !== 'eq' && clause.op !== 'neq') return true;
+    const value = String(clause.value);
+    const prior = previous.propertyByApiName.get(clause.property);
+    return (!prop.oneOf?.length || prop.oneOf.some((entry) => entry.value === value)) &&
+      findOneOfLabel(prop.oneOf, value) === findOneOfLabel(prior?.oneOf, value);
+  });
+  return {
+    filters: validFilters,
+    orderBy: orderBy.filter((rule) => unchanged(rule.property)),
+    needsCorrection: validFilters.length !== filters.length,
+  };
+}
+
+/** undefined 表示用户未设条件，null 表示有条件失效，调用方不能以空条件继续读取。 */
 export function buildWhereFilter(
   clauses: readonly ExploreFilterClause[],
   withheldSet: ReadonlySet<string>,
-): ObjectFilter | undefined {
+): ObjectFilter | null | undefined {
   const filters: ObjectFilter[] = [];
 
   for (const clause of clauses) {
-    if (withheldSet.has(clause.property)) {
-      continue;
-    }
+    if (withheldSet.has(clause.property)) return null;
     if (clause.op === 'isNull') {
       filters.push({ op: 'isNull', property: clause.property });
     } else if (clause.op === 'notNull') {
@@ -584,14 +492,14 @@ export function buildWhereFilter(
         op: 'not',
         condition: { op: 'isNull', property: clause.property },
       });
+    } else if (clause.value === undefined) {
+      return null;
     } else if (clause.op === 'neq') {
-      if (clause.value !== undefined) {
-        filters.push({
-          op: 'not',
-          condition: { op: 'eq', property: clause.property, value: clause.value },
-        });
-      }
-    } else if (clause.value !== undefined) {
+      filters.push({
+        op: 'not',
+        condition: { op: 'eq', property: clause.property, value: clause.value },
+      });
+    } else {
       filters.push({
         op: clause.op,
         property: clause.property,
@@ -684,130 +592,49 @@ export function findOneOfLabel(
   return label ? label : undefined;
 }
 
-/** 按用户本地时区将 RFC 3339 时间戳格式化到分钟（YYYY-MM-DD HH:mm）；纯日期文本原样返回不改日。 */
-export function formatTimestampLocalMinute(raw: string): string {
-  const trimmed = raw.trim();
-  if (!trimmed || /^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
-    return trimmed;
-  }
-  const hasTime = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(trimmed);
-  if (!hasTime) {
-    return trimmed;
-  }
-  const parsed = new Date(trimmed);
-  if (Number.isNaN(parsed.getTime())) {
-    return trimmed;
-  }
-  const yyyy = String(parsed.getFullYear());
-  const mm = String(parsed.getMonth() + 1).padStart(2, '0');
-  const dd = String(parsed.getDate()).padStart(2, '0');
-  const hh = String(parsed.getHours()).padStart(2, '0');
-  const mi = String(parsed.getMinutes()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd} ${hh}:${mi}`;
-}
-
-/** 格式化带原始偏移与秒级精度的 RFC 3339 时间戳，供详情与读取依据按需查验。 */
-export function formatTimestampExact(raw: string): string {
-  const trimmed = raw.trim();
-  const match =
-    /^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2}:\d{2}(?:\.\d+)?)(Z|[+-]\d{2}:\d{2})?$/.exec(trimmed);
-  if (!match) {
-    return trimmed;
-  }
-  const [, datePart, timePart, offset] = match;
-  if (!offset) {
-    return `${datePart} ${timePart}`;
-  }
-  return `${datePart} ${timePart} ${offset}`;
-}
-
-/** 格式化时间戳为默认界面展示文本（用户当地时区到分钟）。 */
-export function formatTimestampDisplay(raw: string): string {
-  return formatTimestampLocalMinute(raw);
-}
-
-/** 解析单元格实际展示单位：优先固定单位，其次同行引用单位列。 */
-export function resolvePropertyUnit(
+/** 同行单位只读本行可见文本。即使响应里残留被扣留的值，也不使用。 */
+function resolvePropertyUnit(
   prop: ResolvedPropertyMeta | undefined,
-  rowProperties: Readonly<Record<string, string | number | boolean | null>>,
-): string | null {
-  if (!prop) {
-    return null;
-  }
-  if (prop.unitFixed) {
-    return prop.unitFixed;
-  }
-  if (prop.unitFromProperty) {
-    const dynamicUnit = rowProperties[prop.unitFromProperty];
-    if (typeof dynamicUnit === 'string' && dynamicUnit.trim()) {
-      return dynamicUnit.trim();
-    }
-  }
-  return null;
+  row: ObjectItem['properties'],
+  withheld?: ReadonlySet<string>,
+): string | undefined {
+  if (prop?.unitFixed) return prop.unitFixed;
+  const source = prop?.unitFromProperty;
+  if (!source || withheld?.has(source) || !Object.hasOwn(row, source)) return;
+  const value = row[source];
+  return typeof value === 'string' ? value.trim() || undefined : undefined;
 }
 
-/** 格式化单元格与详情属性值；值域外的值按服务端原值显示，时间默认按当地到分并保留精确偏移文本，日期型不改日。 */
+/** 空值不带单位；固定单位已在列头时不重复，同行单位始终随行。精确时刻保留原偏移与微秒。 */
 export function formatPropertyValue(
   raw: string | number | boolean | null | undefined,
   prop: ResolvedPropertyMeta | undefined,
-  rowProperties: Readonly<Record<string, string | number | boolean | null>>,
+  rowProperties: ObjectItem['properties'],
   isOutOfDomain: boolean,
+  options: { withheld?: ReadonlySet<string>; fixedUnitInHeader?: boolean; detail?: boolean } = {},
 ): { text: string; rawText: string | null; exactText?: string; isEmpty: boolean } {
-  if (raw === null || raw === undefined) {
+  if (raw === null || raw === undefined || (prop && options.withheld?.has(prop.apiName))) {
     return { text: '—', rawText: null, isEmpty: true };
   }
-
   if (typeof raw === 'boolean') {
     return { text: raw ? '是' : '否', rawText: String(raw), isEmpty: false };
   }
-
-  const rawString = String(raw);
-  if (isOutOfDomain) {
-    return { text: rawString, rawText: rawString, isEmpty: false };
-  }
-
-  if (prop?.baseType === 'date' && typeof raw === 'string') {
-    // 日期型严禁按本地时区换算，原样保留日期
-    return {
-      text: rawString,
-      rawText: rawString,
-      isEmpty: false,
-    };
-  }
-
   if (prop?.baseType === 'timestamp' && typeof raw === 'string') {
+    const exactText = formatTimestampExact(raw);
     return {
-      text: formatTimestampLocalMinute(raw),
+      text: formatTimestampDisplay(raw, prop.timeZone, options.detail ? exactText : undefined),
       rawText: raw,
-      exactText: formatTimestampExact(raw),
+      exactText,
       isEmpty: false,
     };
   }
 
-  const oneOfLabel = findOneOfLabel(prop?.oneOf, rawString);
-  if (oneOfLabel) {
-    return {
-      text: oneOfLabel,
-      rawText: rawString,
-      isEmpty: false,
-    };
-  }
-
-  const unit = resolvePropertyUnit(prop, rowProperties);
-  // 表格列头已带固定单位时，表格内部可由调用方控制是否拼接；动态单位始终跟值显示
-  if (prop?.unitFromProperty && unit) {
-    return {
-      text: `${rawString} ${unit}`,
-      rawText: rawString,
-      isEmpty: false,
-    };
-  }
-
-  return {
-    text: rawString,
-    rawText: rawString,
-    isEmpty: false,
-  };
+  const rawText = String(raw);
+  const label = isOutOfDomain ? rawText : findOneOfLabel(prop?.oneOf, rawText) ?? rawText;
+  const unit = options.fixedUnitInHeader && prop?.unitFixed
+    ? undefined
+    : resolvePropertyUnit(prop, rowProperties, options.withheld);
+  return { text: unit ? `${label} ${unit}` : label, rawText, isEmpty: false };
 }
 
 /** 规范化对象键的字符串比较形式。 */
@@ -932,6 +759,7 @@ export function formatLagSeconds(seconds: number): string {
 export function formatFreshnessSummary(
   freshness: readonly ObjectFreshness[] | undefined,
   objectTypeApiName: string,
+  timeZone: string | null,
 ): {
   text: string | null;
   exactCoveredThrough: string | null;
@@ -950,7 +778,7 @@ export function formatFreshnessSummary(
 
   if (entry.coveredThrough) {
     return {
-      text: `覆盖至 ${formatTimestampLocalMinute(entry.coveredThrough)}`,
+      text: `覆盖至 ${formatTimestampDisplay(entry.coveredThrough, timeZone)}`,
       exactCoveredThrough: formatTimestampExact(entry.coveredThrough),
       isStale: Boolean(entry.stale),
       isBehind: Boolean(entry.behind),

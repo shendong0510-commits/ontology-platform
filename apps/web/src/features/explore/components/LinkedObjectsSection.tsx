@@ -30,6 +30,7 @@ export interface LinkedObjectsSectionProps {
   readonly sourceItem: ObjectItem;
   readonly scopeKey: string;
   readonly requestClient: RequestClient;
+  readonly onRestart: () => void;
   readonly onSelectLinkedObject: (
     item: ObjectItem,
     targetMeta: ResolvedObjectTypeMeta,
@@ -49,7 +50,8 @@ interface RelationGroupRowProps {
   readonly onSelectLinkedObject: LinkedObjectsSectionProps['onSelectLinkedObject'];
   readonly onOpenRelationView: LinkedObjectsSectionProps['onOpenRelationView'];
   readonly onOpenGroupReceipt: LinkedObjectsSectionProps['onOpenGroupReceipt'];
-  readonly onRetryGroup: (directionId: string, useLatest?: boolean) => void;
+  readonly onRestart: () => void;
+  readonly onRetryGroup: (directionId: string) => void;
 }
 
 function RelationGroupRow({
@@ -59,6 +61,7 @@ function RelationGroupRow({
   onOpenRelationView,
   onOpenGroupReceipt,
   onRetryGroup,
+  onRestart,
 }: RelationGroupRowProps): ReactElement {
   const { direction, targetMeta, status, result, error } = group;
   const items = useMemo(() => result?.items ?? [], [result?.items]);
@@ -75,8 +78,8 @@ function RelationGroupRow({
     [result?.rowScope, targetMeta.apiName],
   );
   const targetFreshness = useMemo(
-    () => formatFreshnessSummary(result?.freshness, targetMeta.apiName),
-    [result?.freshness, targetMeta.apiName],
+    () => formatFreshnessSummary(result?.freshness, targetMeta.apiName, targetMeta.timeZone),
+    [result?.freshness, targetMeta.apiName, targetMeta.timeZone],
   );
 
   const isUnresolvedEmpty = unlinked?.reason === 'unresolved' && items.length === 0;
@@ -164,15 +167,15 @@ function RelationGroupRow({
               <Button
                 kind="secondary"
                 size="sm"
-                onClick={() => onRetryGroup(direction.id, true)}
+                onClick={onRestart}
               >
-                按最新清单重查
+                重新查询对象列表
               </Button>
             ) : error.retryable ? (
               <Button
                 kind="secondary"
                 size="sm"
-                onClick={() => onRetryGroup(direction.id, false)}
+                onClick={() => onRetryGroup(direction.id)}
               >
                 重试
               </Button>
@@ -218,6 +221,7 @@ export function LinkedObjectsSection({
   sourceItem,
   scopeKey,
   requestClient,
+  onRestart,
   onSelectLinkedObject,
   onOpenRelationView,
   onOpenGroupReceipt,
@@ -228,6 +232,7 @@ export function LinkedObjectsSection({
     release,
     dataSnapshot,
     startTypeApiName: sourceMeta.apiName,
+    timeZone: sourceMeta.timeZone,
     startKey: sourceItem.key,
     scopeKey,
     requestClient,
@@ -256,9 +261,11 @@ export function LinkedObjectsSection({
           message={discoveryError.message}
           requestId={discoveryError.requestId}
           action={
-            <Button kind="secondary" size="sm" onClick={retryDiscovery}>
-              重试
-            </Button>
+            discoveryError.kind === 'snapshot_expired' ? (
+              <Button kind="secondary" size="sm" onClick={onRestart}>重新查询对象列表</Button>
+            ) : (
+              <Button kind="secondary" size="sm" onClick={retryDiscovery}>重试</Button>
+            )
           }
         />
       </section>
@@ -282,6 +289,7 @@ export function LinkedObjectsSection({
             onOpenRelationView={onOpenRelationView}
             onOpenGroupReceipt={onOpenGroupReceipt}
             onRetryGroup={retryGroup}
+            onRestart={onRestart}
           />
         ))}
       </div>

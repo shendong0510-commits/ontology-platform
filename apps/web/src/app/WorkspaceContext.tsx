@@ -11,7 +11,7 @@ import {
   useRef,
   useState,
 } from 'react';
-import { useSearchParams } from 'react-router';
+import { useMatch, useSearchParams } from 'react-router';
 import { CHANGE_RESOURCES } from '../shared/api/changes';
 import type { QueryKeyScope, SessionDomain } from '../shared/api/requests';
 import type {
@@ -20,6 +20,7 @@ import type {
   InspectorMode,
 } from '../shared/ui';
 import { ActiveChangeProvider } from './changeContext';
+import { buildExplorePath, EXPLORE_PATH } from './router/explorePath';
 import { ALL_DOMAINS_VALUE, type NavItemId } from './router/navigation';
 import { useAuthenticatedSession, useSessionState } from './session/SessionContext';
 import {
@@ -113,6 +114,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }): ReactE
   const sessionState = useSessionState();
   const queryClient = useQueryClient();
   const [searchParams, setSearchParams] = useSearchParams();
+  const inExplore = useMatch(EXPLORE_PATH) !== null;
 
   const [headerSlots, setHeaderSlots] = useState<WorkspaceHeaderSlots>({});
   const [navCounts, setNavCounts] = useState<Partial<Record<NavItemId, number>>>({});
@@ -303,6 +305,15 @@ export function WorkspaceProvider({ children }: { children: ReactNode }): ReactE
         rememberDomainWorkingDraft(scope, currentSnapshot.mainDomainId, currentSnapshot.id);
       }
 
+      // 浏览已发布对象时切组是一条新历史。清空原类型、草稿及其他旧参数，不恢复建模草稿。
+      if (inExplore) {
+        pendingAutoRestoreRef.current = null;
+        setRejectedAutoRestoreChangeId(null);
+        evictActiveChangeDetailCache();
+        setSearchParams(nextValue ? { domain: nextValue } : {});
+        return;
+      }
+
       const nextDomainCanWrite = isDomainWritableForWorkbench(nextDomainObj);
       const rememberedNextChangeId = nextDomainObj
         ? getRememberedDomainWorkingDraft(scope, nextDomainObj.id)
@@ -351,6 +362,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }): ReactE
     [
       changeSetId,
       evictActiveChangeDetailCache,
+      inExplore,
       selectedDomainValue,
       session.domains,
       session.member.isAdmin,
@@ -377,6 +389,9 @@ export function WorkspaceProvider({ children }: { children: ReactNode }): ReactE
       const existingSearch = queryIndex >= 0 ? beforeHash.slice(queryIndex + 1) : '';
       const query = new URLSearchParams(existingSearch);
 
+      if (pathname === EXPLORE_PATH) {
+        return buildExplorePath(query.get('domain') ?? selectedDomainValue, query.get('type'));
+      }
       if (selectedDomainValue && !query.has('domain')) {
         query.set('domain', selectedDomainValue);
       }

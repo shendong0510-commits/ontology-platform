@@ -19,6 +19,7 @@ import {
   type IconComponent,
   IconSettings,
 } from '../../shared/ui/icons';
+import { EXPLORE_PATH } from './explorePath';
 
 export const ALL_DOMAINS_VALUE = '__all__';
 
@@ -69,7 +70,7 @@ export const NAV_ITEMS: readonly NavItemDefinition[] = [
   { id: 'rules', group: 'ontology', label: '函数与查询', path: '/rules', icon: GRule, access: 'all' },
   { id: 'reusable', group: 'ontology', label: '可复用定义', path: '/reusable', icon: GReusable, access: 'all' },
   { id: 'data-assets', group: 'data', label: '数据资产', path: '/data-assets', icon: GData, access: 'modeler' },
-  { id: 'explore', group: 'verify', label: '对象浏览', path: '/explore', icon: GExplore, access: 'all' },
+  { id: 'explore', group: 'verify', label: '对象浏览', path: EXPLORE_PATH, icon: GExplore, access: 'all' },
   { id: 'health', group: 'verify', label: '健康检查', path: '/health', icon: GHealth, access: 'modeler' },
   { id: 'releases', group: 'governance', label: '发布与历史', path: '/releases', icon: GRelease, access: 'modeler' },
   { id: 'action-logs', group: 'governance', label: '行动记录', path: '/action-logs', icon: GLog, access: 'action-records' },

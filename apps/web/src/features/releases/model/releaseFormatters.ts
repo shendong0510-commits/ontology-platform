@@ -1,8 +1,26 @@
-// 发布核对与历史展示纯函数：将发布锁内核对项与 /definitions/{stableId}/... 指针转为业务中文。
+// 发布核对和历史展示共用的入口定位、发布核对项与定义字段名称转换。
+import { buildExplorePath } from '../../../app/router/explorePath';
+import type { SessionDomain } from '../../../shared/api/requests';
+import type { SubmissionItem } from '../../../shared/api/reviews';
 import {
   formatDefinitionKindLabel,
   formatFieldPointerLabel,
 } from './reviewFormatters';
+
+/** 只从实际新增或修改的对象类型中取唯一目标。移除项、链接和受影响引用不指定浏览类型。 */
+export function publishedExplorePath(
+  items: readonly Pick<SubmissionItem, 'kind' | 'stableId' | 'domainId' | 'difference'>[],
+  domains: readonly SessionDomain[],
+  fallbackDomain: string | null,
+): string {
+  const targets = items.filter((item) =>
+    item.kind === 'objectType' && (item.difference === 'created' || item.difference === 'changed'),
+  );
+  const target = targets.length === 1 ? targets[0] : null;
+  return target && domains.some((domain) => domain.id === target.domainId)
+    ? buildExplorePath(target.domainId, target.stableId)
+    : buildExplorePath(fallbackDomain);
+}
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

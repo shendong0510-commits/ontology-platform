@@ -43,7 +43,7 @@ import {
 } from '../../../shared/ui/icons';
 import { StatusDot } from '../../../shared/ui/StatusDot';
 import { useToast } from '../../../shared/ui/Toast';
-import { formatVerificationCheckLabel } from '../model/releaseFormatters';
+import { formatVerificationCheckLabel, publishedExplorePath } from '../model/releaseFormatters';
 import {
   buildDomainNameMap,
   formatDefinitionKindLabel,
@@ -371,14 +371,9 @@ export function ReleaseHistoryDetail({
                 size="sm"
                 kind="primary"
                 data-testid="release-open-explore-link"
-                onClick={() => {
-                  const query = new URLSearchParams();
-                  if (workspace.selectedDomainValue) {
-                    query.set('domain', workspace.selectedDomainValue);
-                  }
-                  const suffix = query.toString();
-                  void navigate(suffix ? `/explore?${suffix}` : '/explore');
-                }}
+                onClick={() => void navigate(publishedExplorePath(
+                  detail.items, session.domains, workspace.selectedDomainValue,
+                ))}
               >
                 去对象浏览
               </Button>

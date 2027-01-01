@@ -16,11 +16,10 @@ import { useCopyFeedback, useReceiptEvidence } from '../hooks/useReceiptEvidence
 import {
   formatFreshnessSummary,
   formatRowScopeSummary,
-  formatTimestampExact,
-  formatTimestampLocalMinute,
   getWithheldPropertySet,
   type ResolvedObjectTypeMeta,
 } from '../model/exploreQuery';
+import { formatTimestampDisplay, formatTimestampExact } from '../model/exploreTime';
 import {
   RECEIPT_SOURCE_LABELS,
   RECEIPT_TOOL_LABELS,
@@ -97,8 +96,8 @@ export function ReceiptEvidenceDialog({
     [target],
   );
   const targetFreshness = useMemo(
-    () => (target ? formatFreshnessSummary(target.freshness, target.objectTypeApiName) : null),
-    [target],
+    () => (target ? formatFreshnessSummary(target.freshness, target.objectTypeApiName, businessTimezone) : null),
+    [target, businessTimezone],
   );
   const targetWithheldNames = useMemo(() => {
     if (!target) {
@@ -159,7 +158,7 @@ export function ReceiptEvidenceDialog({
           />
         ) : receipt ? (
           <>
-            {/* 1. 原读取必要事实（本地到分；原始偏移时间与长回执号收纳到下方按需展开） */}
+            {/* 1. 原读取必要事实（业务时区；原始偏移时间与长回执号收纳到下方按需展开） */}
             <section className={styles.receiptSection} aria-label="读取信息">
               <dl className={styles.receiptMetaGrid}>
                 <div className={styles.receiptMetaCell}>
@@ -173,7 +172,7 @@ export function ReceiptEvidenceDialog({
                 <div className={styles.receiptMetaCell}>
                   <dt className={styles.evidenceLabel}>读取时刻</dt>
                   <dd className={styles.receiptMetaValue}>
-                    {formatTimestampLocalMinute(receipt.readAt)}
+                    {formatTimestampDisplay(receipt.readAt, businessTimezone)}
                   </dd>
                 </div>
                 <div className={styles.receiptMetaCell}>

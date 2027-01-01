@@ -209,6 +209,9 @@ export function useReceiptEvidence({
         if (controller.signal.aborted || mySeq !== receiptSeqRef.current) {
           return;
         }
+        if (fetched.receipt !== receiptId || fetched.release !== target?.release) {
+          throw new Error('回执与原查询的发布或编号不一致，请重试。');
+        }
         setReceipt(fetched);
         setReceiptError(null);
         const maxPage = Math.max(1, fetched.pages || 1);
@@ -229,7 +232,7 @@ export function useReceiptEvidence({
         }
       }
     },
-    [requestClient],
+    [requestClient, target?.release],
   );
 
   const targetReceiptId = target?.receiptId ?? null;
@@ -297,6 +300,10 @@ export function useReceiptEvidence({
       );
       if (controller.signal.aborted || mySeq !== rereadSeqRef.current) {
         return;
+      }
+      // 重读接口按原回执绑定清单，不再回传 dataSnapshot。
+      if (pageRes.receipt !== receipt.receipt || pageRes.release !== receipt.release || pageRes.page !== boundedPage) {
+        throw new Error('重读结果与原回执或页码不一致，请重试。');
       }
       setRereadData(pageRes);
       setRereadError(null);

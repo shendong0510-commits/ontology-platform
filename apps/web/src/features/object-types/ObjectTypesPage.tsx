@@ -10,6 +10,7 @@ import {
   useState,
 } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router';
+import { buildExplorePath } from '../../app/router/explorePath';
 import {
   useAuthenticatedSession,
   useRequestClient,
@@ -1889,6 +1890,15 @@ export function ObjectTypesPage({
   const showDetailTitle = viewMode === 'detail';
   const editingDraft = editorOwnsSelectedId ? activeEditorSession?.initialDraft : null;
   const detailDraft = typeof loadedReadonlyDetail?.revision === 'number';
+  // 只读页的计数和实例入口共用同一次发布身份核对，编辑中或草稿详情不能进入实例。
+  const detailPublishedId =
+    countsEnabled && !editorOwnsSelectedId && !willHandoffDetailToEditor &&
+    detailDoc?.kind === 'objectType' && loadedDetailStableId === selectedId && !detailDraft
+      ? loadedDetailStableId
+      : null;
+  const detailExplorePath = detailPublishedId && detailDomain
+    ? buildExplorePath(detailDomain.id, detailPublishedId)
+    : null;
   const liveEditingName =
     editingDraft && liveDraftOverlay?.editorKey === activeEditorSession?.editorKey
       ? liveDraftOverlay?.summary.name
@@ -1952,10 +1962,23 @@ export function ObjectTypesPage({
             {createButtonLabel}
           </Button>
         </div>
-      ) : canEditDetail ? (
-        <Button size="sm" kind="secondary" data-testid="object-readonly-edit" onClick={handleEditDetail}>
-          编辑
-        </Button>
+      ) : detailExplorePath || canEditDetail ? (
+        <div className={styles.headerActionGroup}>
+          {detailExplorePath && (
+            <Button
+              size="sm"
+              kind="secondary"
+              onClick={() => void navigate(detailExplorePath)}
+            >
+              查看对象
+            </Button>
+          )}
+          {canEditDetail && (
+            <Button size="sm" kind="secondary" data-testid="object-readonly-edit" onClick={handleEditDetail}>
+              编辑
+            </Button>
+          )}
+        </div>
       ) : undefined,
     });
     return () => {
@@ -1964,18 +1987,8 @@ export function ObjectTypesPage({
   }, [
     setHeaderSlots, showHeaderCreateButton, createFromTableLabel, createButtonLabel,
     showDetailTitle, editorOwnsSelectedId, detailLoaded, detailName, detailDomain, detailIcon, detailColor,
-    showDraftMark, handleBackToList, canEditDetail, handleEditDetail,
+    showDraftMark, handleBackToList, canEditDetail, handleEditDetail, detailExplorePath, navigate,
   ]);
-
-  const detailPublishedId =
-    countsEnabled &&
-    !editorOwnsSelectedId &&
-    !willHandoffDetailToEditor &&
-    loadedReadonlyDetail &&
-    loadedDetailStableId &&
-    typeof loadedReadonlyDetail.revision !== 'number'
-      ? loadedDetailStableId
-      : null;
 
   const objectCounts = useObjectCounts({
     queryScope,

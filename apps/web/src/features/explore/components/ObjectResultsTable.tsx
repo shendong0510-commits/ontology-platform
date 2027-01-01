@@ -69,8 +69,8 @@ export function ObjectResultsTable({
   );
 
   const freshnessInfo = useMemo(
-    () => formatFreshnessSummary(queryResult?.freshness, meta.apiName),
-    [queryResult?.freshness, meta.apiName],
+    () => formatFreshnessSummary(queryResult?.freshness, meta.apiName, meta.timeZone),
+    [queryResult?.freshness, meta.apiName, meta.timeZone],
   );
 
   const withheldSet = useMemo(
@@ -198,7 +198,9 @@ export function ObjectResultsTable({
                 </Button>
               ) : (
                 <Button kind="primary" size="sm" onClick={onFreshRequery}>
-                  重新查询
+                  {queryError.kind === 'changed_filters'
+                    ? hasActiveFilters ? '按保留条件查询' : '查询全部可见对象'
+                    : '重新查询'}
                 </Button>
               )
             }
@@ -315,6 +317,7 @@ export function ObjectResultsTable({
                           col,
                           item.properties,
                           Boolean(issue),
+                          { withheld: withheldSet, fixedUnitInHeader: true },
                         );
 
                         return (

@@ -30,8 +30,9 @@ export interface RelationPreviewGroup {
 export interface UseObjectRelationsOptions {
   readonly enabled: boolean;
   readonly ontology: string;
-  readonly release: number | undefined;
-  readonly dataSnapshot: string | undefined;
+  readonly release: number;
+  readonly dataSnapshot: string;
+  readonly timeZone: string | null;
   readonly startTypeApiName: string | null;
   readonly startKey: ObjectKey | null;
   readonly scopeKey: string;
@@ -43,7 +44,7 @@ export interface UseObjectRelationsResult {
   readonly discoveryError: ClassifiedReadError | null;
   readonly groups: readonly RelationPreviewGroup[];
   readonly retryDiscovery: () => void;
-  readonly retryGroup: (directionId: string, useLatest?: boolean) => void;
+  readonly retryGroup: (directionId: string) => void;
 }
 
 /** 对当前选中对象异步发现可见关系并有限并发预取最多 6 条关联对象，切对象或切域立即中止并丢弃过时响应。 */
@@ -52,6 +53,7 @@ export function useObjectRelations({
   ontology,
   release,
   dataSnapshot,
+  timeZone,
   startTypeApiName,
   startKey,
   scopeKey,
@@ -106,6 +108,7 @@ export function useObjectRelations({
           ontology,
           release,
           startTypeApiName,
+          timeZone,
           controller.signal,
         );
         if (controller.signal.aborted || mySeq !== mainSeqRef.current) {
@@ -144,8 +147,8 @@ export function useObjectRelations({
                 requestClient,
                 {
                   ontology,
-                  ...(release !== undefined ? { release } : {}),
-                  ...(dataSnapshot ? { dataSnapshot } : {}),
+                  release,
+                  dataSnapshot,
                   objectSet: {
                     objectType: startTypeApiName,
                     keys: [startKey],
@@ -214,6 +217,7 @@ export function useObjectRelations({
     startKey,
     startKeyString,
     startTypeApiName,
+    timeZone,
   ]);
 
   const retryDiscovery = useCallback(() => {
@@ -221,7 +225,7 @@ export function useObjectRelations({
   }, []);
 
   const retryGroup = useCallback(
-    (directionId: string, useLatest = false) => {
+    (directionId: string) => {
       if (!ontology || !startTypeApiName || startKey === null) {
         return;
       }
@@ -249,8 +253,8 @@ export function useObjectRelations({
             requestClient,
             {
               ontology,
-              ...(!useLatest && release !== undefined ? { release } : {}),
-              ...(!useLatest && dataSnapshot ? { dataSnapshot } : {}),
+              release,
+              dataSnapshot,
               objectSet: {
                 objectType: startTypeApiName,
                 keys: [startKey],

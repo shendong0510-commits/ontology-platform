@@ -11,6 +11,7 @@ import {
   useState,
 } from 'react';
 import {
+  assertReadContext,
   type LookupResult,
   lookupObjects,
   type ObjectCandidate,
@@ -71,6 +72,7 @@ export interface ObjectLookupBarProps {
 interface PrereqPickerProps {
   requestClient: RequestClient;
   ontology: string;
+  release: number;
   prerequisite: LookupPrerequisiteMeta;
   displayLabel: string;
   selected: SelectedConstraintValue | null;
@@ -84,6 +86,7 @@ interface PrereqPickerProps {
 function PrerequisitePicker({
   requestClient,
   ontology,
+  release,
   prerequisite,
   displayLabel,
   selected,
@@ -104,6 +107,8 @@ function PrerequisitePicker({
   const [lookupStatus, setLookupStatus] = useState<'ok' | 'no_index' | null>(null);
   const [lookupNext, setLookupNext] = useState<string | undefined>(undefined);
   const [lastLookupReq, setLastLookupReq] = useState<ObjectLookup | null>(null);
+  const browseSnapshot = useRef<string | undefined>(undefined);
+  const lookupSnapshot = useRef<string | undefined>(undefined);
 
   const abortRef = useRef<AbortController | null>(null);
   const seqRef = useRef(0);
@@ -150,6 +155,7 @@ function PrerequisitePicker({
           requestClient,
           {
             ontology,
+            release,
             objectSet: { objectType: prerequisite.objectType },
             pageSize: 20,
             ...(cursor ? { cursor } : {}),
@@ -159,6 +165,8 @@ function PrerequisitePicker({
         if (controller.signal.aborted || reqSeq !== seqRef.current) {
           return;
         }
+        if (cursor) assertReadContext({ dataSnapshot: browseSnapshot.current }, res);
+        browseSnapshot.current = res.dataSnapshot;
         setMode('browse');
         setBrowseItems((prev) => (cursor ? [...prev, ...res.items] : res.items));
         setBrowseNext(res.next);
@@ -174,7 +182,7 @@ function PrerequisitePicker({
         }
       }
     },
-    [abortInFlight, ontology, prerequisite.objectType, requestClient],
+    [abortInFlight, ontology, prerequisite.objectType, release, requestClient],
   );
 
   const runLookup = useCallback(
@@ -200,6 +208,7 @@ function PrerequisitePicker({
           ? lastLookupReq
           : {
               ontology,
+              release,
               objectType: prerequisite.objectType,
               text: trimmed,
               constraints: upstreamCheck.upstreamConstraints,
@@ -224,6 +233,8 @@ function PrerequisitePicker({
         if (controller.signal.aborted || reqSeq !== seqRef.current) {
           return;
         }
+        if (cursor) assertReadContext({ dataSnapshot: lookupSnapshot.current }, res);
+        lookupSnapshot.current = res.dataSnapshot;
         setMode('lookup');
         setLookupStatus(res.status);
         setLookupItems((prev) => (cursor ? [...prev, ...res.items] : res.items));
@@ -247,6 +258,7 @@ function PrerequisitePicker({
       ontology,
       prerequisite.nestedRequires.length,
       prerequisite.objectType,
+      release,
       requestClient,
       upstreamCheck,
     ],
@@ -676,7 +688,6 @@ export function ObjectLookupBar({
       queryText: string;
       by?: 'name' | 'code';
       cursor?: string;
-      release?: number;
       dataSnapshot?: string;
       constraintsOverride?: Readonly<Record<string, SelectedConstraintValue>>;
       force?: boolean;
@@ -721,7 +732,7 @@ export function ObjectLookupBar({
               text: trimmed,
               constraints: constraintCheck.payload,
               ...(options.by ? { by: options.by } : {}),
-              ...(options.release !== undefined ? { release: options.release } : {}),
+              release: meta.release,
               ...(options.dataSnapshot ? { dataSnapshot: options.dataSnapshot } : {}),
               pageSize: 20,
             };
@@ -747,6 +758,7 @@ export function ObjectLookupBar({
         if (controller.signal.aborted || reqSeq !== seqRef.current) {
           return;
         }
+        if (options.cursor && lookupResult) assertReadContext(lookupResult, res);
         setLookupResult(res);
         setCandidates((prev) => (options.cursor ? [...prev, ...res.items] : res.items));
         setLookupError(null);
@@ -771,6 +783,7 @@ export function ObjectLookupBar({
       lastBaseRequest,
       lookupResult,
       meta.apiName,
+      meta.release,
       ontology,
       requestClient,
     ],
@@ -955,6 +968,7 @@ export function ObjectLookupBar({
               key={`${meta.apiName}:${req.role}`}
               requestClient={requestClient}
               ontology={ontology}
+              release={meta.release}
               prerequisite={req}
               displayLabel={getPrereqLabel(req)}
               selected={constraints[req.role] ?? null}
@@ -1200,19 +1214,15 @@ export function ObjectLookupBar({
                                     propMeta,
                                     candidate.properties,
                                     Boolean(issue),
+                                    { withheld: lookupWithheldSet },
                                   );
-                                  const fixedUnit =
-                                    !formatted.isEmpty && propMeta?.unitFixed && !issue
-                                      ? ` ${propMeta.unitFixed}`
-                                      : '';
                                   return (
                                     <span key={propKey} className={styles.lookupCandidatePropPair}>
                                       <span className={styles.lookupCandidatePropName}>
                                         {propMeta?.name ?? propKey}：
                                       </span>
-                                      <span className={styles.lookupCandidatePropVal}>
+                                      <span className={styles.lookupCandidatePropVal} title={formatted.exactText}>
                                         {formatted.text}
-                                        {fixedUnit}
                                       </span>
                                       {issue && (
                                         <span
@@ -1240,7 +1250,6 @@ export function ObjectLookupBar({
                                   void executeLookup({
                                     queryText: exactRecheckTarget.value,
                                     by: exactRecheckTarget.by,
-                                    release: lookupResult.release,
                                     dataSnapshot: lookupResult.dataSnapshot,
                                     force: true,
                                   });

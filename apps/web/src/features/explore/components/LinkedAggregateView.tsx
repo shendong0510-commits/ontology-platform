@@ -81,7 +81,7 @@ export interface LinkedAggregateViewProps {
     metrics: readonly AggregateMetricDraft[],
   ) => void;
   readonly leadingControls: ReactElement;
-  readonly onManifestRenewed: (release: number, dataSnapshot: string) => void;
+  readonly onRestart: () => void;
   readonly onSourceListInvalidated: (reason: 'authz' | 'stale') => void;
   readonly onActiveEvidenceChange: (evidence: ActiveAggregateEvidence | null) => void;
 }
@@ -166,7 +166,7 @@ export function LinkedAggregateView({
   requestClient,
   onSaveConfig,
   leadingControls,
-  onManifestRenewed,
+  onRestart,
   onSourceListInvalidated,
   onActiveEvidenceChange,
 }: LinkedAggregateViewProps): ReactElement {
@@ -298,7 +298,6 @@ export function LinkedAggregateView({
     async (
       nextGroupBy: readonly string[],
       nextDrafts: readonly AggregateMetricDraft[],
-      options?: { readonly useLatestManifest?: boolean },
     ) => {
       if (!ontology || !authzReady) {
         return;
@@ -336,11 +335,16 @@ export function LinkedAggregateView({
       const mySeq = ++seqRef.current;
 
       const where = buildWhereFilter(activeFilters, effectiveWithheld);
-      const useLatest = Boolean(options?.useLatestManifest);
+      if (where === null) {
+        setFormError('筛选条件已失效，请回到明细重新设置。');
+        setLoading(false);
+        return;
+      }
 
       const baseRequest: ObjectAggregate = {
         ontology,
-        ...(!useLatest ? { release: frame.release, dataSnapshot: frame.dataSnapshot } : {}),
+        release: frame.release,
+        dataSnapshot: frame.dataSnapshot,
         objectSet: {
           objectType: frame.sourceMeta.apiName,
           keys: [frame.sourceKey],
@@ -371,21 +375,8 @@ export function LinkedAggregateView({
         setExecutedSpecs(prepared.specs);
         setExecutedGroupProps(nextGroupCols);
         setPageIndex(0);
-        setPageStack([
-          {
-            baseRequest: {
-              ...baseRequest,
-              release: res.release,
-              dataSnapshot: res.dataSnapshot,
-            },
-            cursor: undefined,
-          },
-        ]);
+        setPageStack([{ baseRequest, cursor: undefined }]);
         setQueryError(null);
-
-        if (useLatest && (res.release !== frame.release || res.dataSnapshot !== frame.dataSnapshot)) {
-          onManifestRenewed(res.release, res.dataSnapshot);
-        }
 
         const returnedWithheld = getWithheldPropertySet(res.withheld, targetMeta.apiName);
         if (returnedWithheld.size > 0) {
@@ -443,7 +434,6 @@ export function LinkedAggregateView({
       frame.sourceMeta.apiName,
       knownTargetWithheld,
       onActiveEvidenceChange,
-      onManifestRenewed,
       onSourceListInvalidated,
       ontology,
       requestClient,
@@ -739,8 +729,8 @@ export function LinkedAggregateView({
     [activeStatusSource?.rowScope, targetMeta.apiName],
   );
   const freshnessInfo = useMemo(
-    () => formatFreshnessSummary(activeStatusSource?.freshness, targetMeta.apiName),
-    [activeStatusSource?.freshness, targetMeta.apiName],
+    () => formatFreshnessSummary(activeStatusSource?.freshness, targetMeta.apiName, targetMeta.timeZone),
+    [activeStatusSource?.freshness, targetMeta.apiName, targetMeta.timeZone],
   );
   const withheldNames = useMemo(
     () =>
@@ -1001,9 +991,9 @@ export function LinkedAggregateView({
               <Button
                 kind="primary"
                 size="sm"
-                onClick={() => void executeAggregate(groupBy, metrics, { useLatestManifest: true })}
+                onClick={onRestart}
               >
-                按最新清单重查
+                重新查询对象列表
               </Button>
             ) : queryError.retryable ? (
               <Button
